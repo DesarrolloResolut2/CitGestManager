@@ -52,11 +52,6 @@ export default function AuthPage() {
   const { user, loginMutation, registerMutation } = useAuth();
   const [location] = useLocation();
 
-  // Si el usuario ya está autenticado, redirigir al dashboard
-  if (user) {
-    return <Redirect to="/" />;
-  }
-
   // Configuración del formulario de inicio de sesión
   const loginForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -78,6 +73,11 @@ export default function AuthPage() {
       role: "user",
     },
   });
+  
+  // Si el usuario ya está autenticado, redirigir al dashboard
+  if (user) {
+    return <Redirect to="/" />;
+  }
 
   // Funciones para manejar el envío de formularios
   const onLogin = (values: LoginFormValues) => {

@@ -1,0 +1,35 @@
+chunk-RPCDYKBN.js?v=e5a11719:11595 Uncaught Error: Rendered fewer hooks than expected. This may be caused by an accidental early return statement.
+    at renderWithHooks (chunk-RPCDYKBN.js?v=e5a11719:11595:19)
+    at updateFunctionComponent (chunk-RPCDYKBN.js?v=e5a11719:14582:28)
+    at beginWork (chunk-RPCDYKBN.js?v=e5a11719:15924:22)
+    at HTMLUnknownElement.callCallback2 (chunk-RPCDYKBN.js?v=e5a11719:3674:22)
+    at Object.invokeGuardedCallbackDev (chunk-RPCDYKBN.js?v=e5a11719:3699:24)
+    at invokeGuardedCallback (chunk-RPCDYKBN.js?v=e5a11719:3733:39)
+    at beginWork$1 (chunk-RPCDYKBN.js?v=e5a11719:19765:15)
+    at performUnitOfWork (chunk-RPCDYKBN.js?v=e5a11719:19198:20)
+    at workLoopSync (chunk-RPCDYKBN.js?v=e5a11719:19137:13)
+    at renderRootSync (chunk-RPCDYKBN.js?v=e5a11719:19116:15)Understand this errorAI
+chunk-RPCDYKBN.js?v=e5a11719:14032 The above error occurred in the <AuthPage> component:
+
+    at AuthPage (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/src/pages/auth-page.tsx:62:37)
+    at Route (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=e5a11719:323:16)
+    at Switch (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=e5a11719:379:17)
+    at Router
+    at AuthProvider (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/src/hooks/use-auth.tsx:26:32)
+    at QueryClientProvider (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=e5a11719:2805:3)
+    at App
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://reactjs.org/link/error-boundaries to learn more about error boundaries.
+logCapturedError @ chunk-RPCDYKBN.js?v=e5a11719:14032Understand this errorAI
+chunk-RPCDYKBN.js?v=e5a11719:9129 Uncaught Error: Rendered fewer hooks than expected. This may be caused by an accidental early return statement.
+    at renderWithHooks (chunk-RPCDYKBN.js?v=e5a11719:11595:19)
+    at updateFunctionComponent (chunk-RPCDYKBN.js?v=e5a11719:14582:28)
+    at beginWork (chunk-RPCDYKBN.js?v=e5a11719:15924:22)
+    at beginWork$1 (chunk-RPCDYKBN.js?v=e5a11719:19753:22)
+    at performUnitOfWork (chunk-RPCDYKBN.js?v=e5a11719:19198:20)
+    at workLoopSync (chunk-RPCDYKBN.js?v=e5a11719:19137:13)
+    at renderRootSync (chunk-RPCDYKBN.js?v=e5a11719:19116:15)
+    at recoverFromConcurrentError (chunk-RPCDYKBN.js?v=e5a11719:18736:28)
+    at performSyncWorkOnRoot (chunk-RPCDYKBN.js?v=e5a11719:18879:28)
+    at flushSyncCallbacks (chunk-RPCDYKBN.js?v=e5a11719:9119:30)

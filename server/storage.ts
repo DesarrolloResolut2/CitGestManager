@@ -490,8 +490,8 @@ export class MemStorage implements IStorage {
       description: "Proyecto piloto para implementar tecnologías IoT en cultivos tradicionales",
       responsibleId: 1, // admin
       status: "activo",
-      startDate: new Date("2024-01-15"),
-      endDate: new Date("2025-06-30"),
+      startDate: "2024-01-15",
+      endDate: "2025-06-30",
       indicators: {
         "hectareas_cubiertas": 250,
         "sensores_instalados": 45,
@@ -506,7 +506,7 @@ export class MemStorage implements IStorage {
       description: "Implementación de sistema integral de gestión de residuos urbanos",
       responsibleId: 2, // usuario
       status: "planificación",
-      startDate: new Date("2024-04-01"),
+      startDate: "2024-04-01",
       municipalityId: 3, // Almazán
     });
     
@@ -515,19 +515,26 @@ export class MemStorage implements IStorage {
       description: "Espacio de co-creación para soluciones adaptadas a territorios rurales",
       responsibleId: 1, // admin
       status: "completado",
-      startDate: new Date("2023-07-10"),
-      endDate: new Date("2024-02-28"),
+      startDate: "2023-07-10",
+      endDate: "2024-02-28",
       municipalityId: 2, // Villaverde de Montejo
     });
     
     // Crear eventos de ejemplo
+    const formatDate = (date: Date): string => {
+      return date.toISOString().split('T')[0] + 'T' + date.toTimeString().split(' ')[0];
+    };
+    
     const fechaHoy = new Date();
+    const fecha7dias = new Date(fechaHoy.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const fecha14dias = new Date(fechaHoy.getTime() + 14 * 24 * 60 * 60 * 1000);
+    const fecha3dias = new Date(fechaHoy.getTime() + 3 * 24 * 60 * 60 * 1000);
     
     const evento1 = this.createEvent({
       title: "Workshop: Innovación territorial participativa",
       description: "Taller práctico sobre metodologías de innovación territorial con enfoque participativo",
       location: "Sede CIT Norte",
-      eventDate: new Date(fechaHoy.getTime() + 7 * 24 * 60 * 60 * 1000), // 7 días después
+      eventDate: formatDate(fecha7dias),
       duration: 180, // 3 horas
       capacity: 30,
       organizerId: 1, // admin
@@ -537,7 +544,7 @@ export class MemStorage implements IStorage {
       title: "Seminario virtual: Financiación de proyectos rurales",
       description: "Presentación de oportunidades de financiación para iniciativas de desarrollo rural",
       location: "Online",
-      eventDate: new Date(fechaHoy.getTime() + 14 * 24 * 60 * 60 * 1000), // 14 días después
+      eventDate: formatDate(fecha14dias),
       isVirtual: true,
       virtualLink: "https://meet.citgest.org/seminario-financiacion",
       organizerId: 2, // usuario
@@ -547,7 +554,7 @@ export class MemStorage implements IStorage {
       title: "Presentación de resultados: Proyectos piloto 2024",
       description: "Presentación oficial de los resultados de los proyectos piloto realizados durante 2024",
       location: "Salón de actos, Ministerio de Innovación",
-      eventDate: new Date(fechaHoy.getTime() + 3 * 24 * 60 * 60 * 1000), // 3 días después
+      eventDate: formatDate(fecha3dias),
       duration: 240, // 4 horas
       organizerId: 1, // admin
     });

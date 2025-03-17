@@ -51,9 +51,16 @@ app.use((req, res, next) => {
   // importantly only setup vite in development and after
   // setting up all the other routes so the catch-all route
   // doesn't interfere with the other routes
+  
+  // Forzamos el modo de desarrollo para usar setupVite
+  app.set("env", "development");
+  console.log("Entorno de la aplicación:", app.get("env"));
+  
   if (app.get("env") === "development") {
     await setupVite(app, server);
+    console.log("Configuración de desarrollo (Vite) aplicada correctamente");
   } else {
+    console.log("Configuración de producción (Static) aplicada");
     serveStatic(app);
   }
 

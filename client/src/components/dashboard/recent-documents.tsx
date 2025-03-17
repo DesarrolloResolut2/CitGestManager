@@ -4,8 +4,7 @@ import { Document } from "@shared/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
   FileTextIcon, 
-  FileIcon, 
-  FilePdfIcon 
+  FileIcon
 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -13,10 +12,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 const getDocumentIcon = (fileType: string) => {
   switch (fileType.toLowerCase()) {
     case 'pdf':
-      return <FilePdfIcon className="h-5 w-5" />;
+      return <FileTextIcon className="h-5 w-5 text-red-500" />;
     case 'doc':
     case 'docx':
-      return <FileTextIcon className="h-5 w-5" />;
+      return <FileTextIcon className="h-5 w-5 text-blue-500" />;
     default:
       return <FileIcon className="h-5 w-5" />;
   }

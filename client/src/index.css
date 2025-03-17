@@ -6,33 +6,23 @@
   :root {
     --background: 0 0% 96%;
     --foreground: 222.2 47.4% 11.2%;
-
     --muted: 210 40% 96.1%;
     --muted-foreground: 215.4 16.3% 46.9%;
-
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 47.4% 11.2%;
-
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-
     --card: 0 0% 100%;
     --card-foreground: 222.2 47.4% 11.2%;
-
     --primary: 212 77% 40%;
     --primary-foreground: 210 40% 98%;
-
     --secondary: 174 59% 41%;
     --secondary-foreground: 210 40% 98%;
-
     --accent: 36 100% 50%;
     --accent-foreground: 210 40% 98%;
-
     --destructive: 0 100% 50%;
     --destructive-foreground: 210 40% 98%;
-
     --ring: 215 20.2% 65.1%;
-
     --radius: 0.375rem;
     
     /* Colores para gráficos */
@@ -53,64 +43,25 @@
     --sidebar-ring: 216 34% 17%;
     
     /* Colores de estado */
-    --status-active: 142, 71%, 45%;
-    --status-pending: 36, 100%, 50%;
-    --status-planning: 212, 77%, 40%;
-    --status-delayed: 0, 100%, 50%;
-    --status-completed: 262, 83%, 58%;
+    --status-active: 142 71% 45%;
+    --status-pending: 36 100% 50%;
+    --status-planning: 212 77% 40%;
+    --status-delayed: 0 100% 50%;
+    --status-completed: 262 83% 58%;
   }
 
   * {
-    @apply border-border;
+    border-color: hsl(var(--border));
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
   }
   
   h1, h2, h3, h4, h5, h6 {
-    @apply font-heading;
-  }
-}
-
-@layer components {
-  .card-shadow {
-    @apply shadow-sm;
-  }
-  
-  .drawer-overlay {
-    @apply bg-black/50 transition-opacity;
-  }
-  
-  .sidebar {
-    @apply transition-transform duration-300 ease-in-out;
-  }
-  
-  .sidebar.closed {
-    @apply -translate-x-full;
-  }
-  
-  .fade-in {
-    @apply animate-in fade-in duration-300;
-  }
-  
-  .status-badge-active {
-    @apply bg-[hsl(var(--status-active)/0.1)] text-[hsl(var(--status-active))];
-  }
-  
-  .status-badge-pending {
-    @apply bg-[hsl(var(--status-pending)/0.1)] text-[hsl(var(--status-pending))];
-  }
-  
-  .status-badge-planning {
-    @apply bg-[hsl(var(--status-planning)/0.1)] text-[hsl(var(--status-planning))];
-  }
-  
-  .status-badge-delayed {
-    @apply bg-[hsl(var(--status-delayed)/0.1)] text-[hsl(var(--status-delayed))];
-  }
-  
-  .status-badge-completed {
-    @apply bg-[hsl(var(--status-completed)/0.1)] text-[hsl(var(--status-completed))];
+    font-family: 'Montserrat', sans-serif;
   }
 }

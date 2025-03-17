@@ -12,7 +12,6 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { 
   FileIcon, 
-  FilePdfIcon, 
   FileTextIcon, 
   SearchIcon, 
   FilterIcon, 
@@ -33,7 +32,7 @@ const DocumentCard = ({ document, isLoading = false }: DocumentCardProps) => {
   const getDocumentIcon = (fileType: string) => {
     switch (fileType?.toLowerCase()) {
       case 'pdf':
-        return <FilePdfIcon className="h-8 w-8 text-red-500" />;
+        return <FileTextIcon className="h-8 w-8 text-red-500" />;
       case 'doc':
       case 'docx':
         return <FileTextIcon className="h-8 w-8 text-blue-500" />;
@@ -300,7 +299,7 @@ export default function Documents() {
                   ) : (
                     // Mensaje cuando no hay reportes
                     <div className="text-center py-12">
-                      <FilePdfIcon className="h-12 w-12 text-neutral-300 mx-auto mb-4" />
+                      <FileTextIcon className="h-12 w-12 text-neutral-300 mx-auto mb-4" />
                       <h3 className="text-lg font-medium text-neutral-800 mb-1">No hay reportes</h3>
                       <p className="text-neutral-500">Sube un nuevo reporte usando el botón "Subir Documento"</p>
                     </div>

@@ -50,13 +50,17 @@ export default function Governance() {
   };
 
   // Filtrar stakeholders por término de búsqueda
-  const filteredStakeholders = stakeholders?.filter(stakeholder => 
-    stakeholder.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (stakeholder.contactPerson && stakeholder.contactPerson.toLowerCase().includes(searchTerm.toLowerCase()))
-  ) || [];
+  const filteredStakeholders = stakeholders 
+    ? stakeholders.filter(stakeholder => 
+        stakeholder.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (stakeholder.contactPerson && stakeholder.contactPerson.toLowerCase().includes(searchTerm.toLowerCase()))
+      ) 
+    : [];
 
   // Recuperar documentos normativos
-  const normativas = documents?.filter(doc => doc.type === 'normativa') || [];
+  const normativas = documents 
+    ? documents.filter(doc => doc.type === 'normativa') 
+    : [];
 
   return (
     <div className="flex h-screen overflow-hidden">
@@ -99,9 +103,9 @@ export default function Governance() {
                       </CardContent>
                     </Card>
                   ))
-                ) : citCenters?.length > 0 ? (
+                ) : citCenters && Array.isArray(citCenters) && citCenters.length > 0 ? (
                   // Mostrar centros CIT
-                  citCenters.map(center => (
+                  citCenters.map((center: any) => (
                     <Card key={center.id} className="card-shadow">
                       <CardHeader>
                         <CardTitle>{center.name}</CardTitle>
@@ -199,7 +203,7 @@ export default function Governance() {
                   ))
                 ) : normativas.length > 0 ? (
                   // Mostrar documentos normativos
-                  normativas.map(doc => (
+                  normativas.map((doc: any) => (
                     <Card key={doc.id} className="card-shadow hover:shadow-md transition-shadow">
                       <CardContent className="p-4">
                         <div className="flex items-start">
@@ -269,7 +273,7 @@ export default function Governance() {
                   ))
                 ) : filteredStakeholders.length > 0 ? (
                   // Mostrar stakeholders
-                  filteredStakeholders.map(stakeholder => (
+                  filteredStakeholders.map((stakeholder: any) => (
                     <Card key={stakeholder.id} className="card-shadow">
                       <CardContent className="p-4">
                         <div className="flex items-center mb-3">

@@ -282,7 +282,7 @@ export default function Projects() {
 
 // Componente para mostrar una tarjeta de proyecto
 const ProjectCard = ({ project }: { project: Project }) => {
-  const formatDate = (date: Date) => {
+  const formatDate = (date: string | Date) => {
     return new Date(date).toLocaleDateString('es-ES', {
       day: 'numeric',
       month: 'short',
@@ -337,7 +337,7 @@ const ProjectCard = ({ project }: { project: Project }) => {
           </Button>
         </div>
         
-        {project.indicators && (
+        {project.indicators && typeof project.indicators === 'object' && (
           <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-4 pt-4 border-t border-t-neutral-100">
             <div className="flex items-center gap-1.5">
               <BarChart2Icon className="h-4 w-4 text-neutral-500" />

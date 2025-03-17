@@ -1,0 +1,343 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { setupAuth } from "./auth";
+import { insertDocumentSchema, insertProjectSchema, insertEventSchema, insertEventRegistrationSchema, insertStakeholderSchema, insertCitCenterSchema, insertMunicipalitySchema } from "@shared/schema";
+import { ZodError } from "zod";
+import { fromZodError } from "zod-validation-error";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Configurar autenticación
+  setupAuth(app);
+
+  // Middleware para validar autenticación en rutas protegidas
+  const requireAuth = (req: any, res: any, next: any) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Autenticación requerida" });
+    }
+    next();
+  };
+
+  // Middleware para validar rol de administrador
+  const requireAdmin = (req: any, res: any, next: any) => {
+    if (!req.isAuthenticated() || req.user.role !== "admin") {
+      return res.status(403).json({ message: "Permisos insuficientes" });
+    }
+    next();
+  };
+
+  // Middleware para manejar errores de validación
+  const validateRequest = (schema: any) => (req: any, res: any, next: any) => {
+    try {
+      schema.parse(req.body);
+      next();
+    } catch (error) {
+      if (error instanceof ZodError) {
+        const validationError = fromZodError(error);
+        return res.status(400).json({ message: validationError.message });
+      }
+      next(error);
+    }
+  };
+
+  // Rutas para documentos
+  app.get("/api/documents", async (req, res, next) => {
+    try {
+      const documents = await storage.getDocuments();
+      res.json(documents);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/documents/:id", async (req, res, next) => {
+    try {
+      const document = await storage.getDocument(Number(req.params.id));
+      if (!document) {
+        return res.status(404).json({ message: "Documento no encontrado" });
+      }
+      res.json(document);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/api/documents", requireAuth, validateRequest(insertDocumentSchema), async (req, res, next) => {
+    try {
+      // Después de requireAuth, sabemos que req.user existe
+      const document = await storage.createDocument({ 
+        ...req.body, 
+        uploadedBy: req.user!.id 
+      });
+      res.status(201).json(document);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Rutas para centros CIT
+  app.get("/api/cit-centers", async (req, res, next) => {
+    try {
+      const centers = await storage.getCITCenters();
+      res.json(centers);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/cit-centers/:id", async (req, res, next) => {
+    try {
+      const center = await storage.getCITCenter(Number(req.params.id));
+      if (!center) {
+        return res.status(404).json({ message: "Centro CIT no encontrado" });
+      }
+      res.json(center);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/api/cit-centers", requireAdmin, validateRequest(insertCitCenterSchema), async (req, res, next) => {
+    try {
+      const center = await storage.createCITCenter(req.body);
+      res.status(201).json(center);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.patch("/api/cit-centers/:id", requireAdmin, async (req, res, next) => {
+    try {
+      const center = await storage.updateCITCenter(Number(req.params.id), req.body);
+      if (!center) {
+        return res.status(404).json({ message: "Centro CIT no encontrado" });
+      }
+      res.json(center);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Rutas para stakeholders
+  app.get("/api/stakeholders", async (req, res, next) => {
+    try {
+      const stakeholders = await storage.getStakeholders();
+      res.json(stakeholders);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/stakeholders/:id", async (req, res, next) => {
+    try {
+      const stakeholder = await storage.getStakeholder(Number(req.params.id));
+      if (!stakeholder) {
+        return res.status(404).json({ message: "Stakeholder no encontrado" });
+      }
+      res.json(stakeholder);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/api/stakeholders", requireAuth, validateRequest(insertStakeholderSchema), async (req, res, next) => {
+    try {
+      const stakeholder = await storage.createStakeholder(req.body);
+      res.status(201).json(stakeholder);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Rutas para proyectos
+  app.get("/api/projects", async (req, res, next) => {
+    try {
+      if (req.query.status) {
+        const projects = await storage.getProjectsWithStatus(req.query.status as string);
+        return res.json(projects);
+      }
+      
+      if (req.query.exemplary === 'true') {
+        const projects = await storage.getExemplaryProjects();
+        return res.json(projects);
+      }
+      
+      const projects = await storage.getProjects();
+      res.json(projects);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/projects/:id", async (req, res, next) => {
+    try {
+      const project = await storage.getProject(Number(req.params.id));
+      if (!project) {
+        return res.status(404).json({ message: "Proyecto no encontrado" });
+      }
+      res.json(project);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/api/projects", requireAuth, validateRequest(insertProjectSchema), async (req, res, next) => {
+    try {
+      const project = await storage.createProject(req.body);
+      res.status(201).json(project);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.patch("/api/projects/:id", requireAuth, async (req, res, next) => {
+    try {
+      const project = await storage.updateProject(Number(req.params.id), req.body);
+      if (!project) {
+        return res.status(404).json({ message: "Proyecto no encontrado" });
+      }
+      res.json(project);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Rutas para eventos
+  app.get("/api/events", async (req, res, next) => {
+    try {
+      if (req.query.upcoming === 'true') {
+        const events = await storage.getUpcomingEvents();
+        return res.json(events);
+      }
+      
+      const events = await storage.getEvents();
+      res.json(events);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/events/:id", async (req, res, next) => {
+    try {
+      const event = await storage.getEvent(Number(req.params.id));
+      if (!event) {
+        return res.status(404).json({ message: "Evento no encontrado" });
+      }
+      res.json(event);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/api/events", requireAuth, validateRequest(insertEventSchema), async (req, res, next) => {
+    try {
+      const event = await storage.createEvent({
+        ...req.body,
+        organizerId: req.user!.id
+      });
+      res.status(201).json(event);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Rutas para inscripciones a eventos
+  app.get("/api/events/:eventId/registrations", async (req, res, next) => {
+    try {
+      const registrations = await storage.getEventRegistrations(Number(req.params.eventId));
+      res.json(registrations);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/api/events/:eventId/registrations", requireAuth, validateRequest(insertEventRegistrationSchema), async (req, res, next) => {
+    try {
+      const eventId = Number(req.params.eventId);
+      const event = await storage.getEvent(eventId);
+      if (!event) {
+        return res.status(404).json({ message: "Evento no encontrado" });
+      }
+      
+      const registration = await storage.createEventRegistration({
+        ...req.body,
+        eventId,
+        userId: req.user!.id
+      });
+      res.status(201).json(registration);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Rutas para municipios
+  app.get("/api/municipalities", async (req, res, next) => {
+    try {
+      if (req.query.strategic === 'true') {
+        const municipalities = await storage.getStrategicMunicipalities();
+        return res.json(municipalities);
+      }
+      
+      const municipalities = await storage.getMunicipalities();
+      res.json(municipalities);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/municipalities/:id", async (req, res, next) => {
+    try {
+      const municipality = await storage.getMunicipality(Number(req.params.id));
+      if (!municipality) {
+        return res.status(404).json({ message: "Municipio no encontrado" });
+      }
+      res.json(municipality);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/api/municipalities", requireAdmin, validateRequest(insertMunicipalitySchema), async (req, res, next) => {
+    try {
+      const municipality = await storage.createMunicipality(req.body);
+      res.status(201).json(municipality);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Ruta para obtener métricas resumidas para el dashboard
+  app.get("/api/dashboard-metrics", async (req, res, next) => {
+    try {
+      const projects = await storage.getProjects();
+      const activeProjects = projects.filter(p => p.status === "activo").length;
+      
+      const municipalities = await storage.getMunicipalities();
+      const strategicMunicipalities = municipalities.filter(m => m.isStrategic).length;
+      const smallMunicipalities = municipalities.filter(m => m.population !== null && m.population < 5000).length;
+      
+      const upcomingEvents = await storage.getUpcomingEvents();
+      
+      const stakeholders = await storage.getStakeholders();
+      const activeStakeholders = stakeholders.filter(s => s.isActive).length;
+      
+      const centers = await storage.getCITCenters();
+      
+      res.json({
+        activeProjects,
+        totalMunicipalities: municipalities.length,
+        strategicMunicipalities,
+        smallMunicipalities,
+        upcomingEventsCount: upcomingEvents.length,
+        activeStakeholders,
+        citCentersCount: centers.length
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  const httpServer = createServer(app);
+
+  return httpServer;
+}

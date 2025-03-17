@@ -365,6 +365,205 @@ export class MemStorage implements IStorage {
   // Inicializar datos de ejemplo
   private initDemoData() {
     // Esta función se usa solo para desarrollo - En producción, los datos vendrían de la base de datos
+    
+    // Crear usuarios de ejemplo
+    const adminUser = this.createUser({
+      username: "admin",
+      password: "admin123", // En producción usaríamos contraseñas hasheadas
+      fullName: "Administrador Sistema",
+      email: "admin@citgest.org",
+      role: "admin",
+    });
+    
+    const userNormal = this.createUser({
+      username: "usuario",
+      password: "usuario123",
+      fullName: "Usuario General",
+      email: "usuario@citgest.org",
+      role: "user",
+    });
+    
+    // Crear centros CIT de ejemplo
+    const centro1 = this.createCITCenter({
+      name: "CIT Región Norte",
+      mission: "Potenciar la innovación territorial en la zona norte del país",
+      vision: "Ser un referente de desarrollo territorial sostenible",
+      objectives: "Mejorar la calidad de vida, desarrollar tecnologías apropiadas, fortalecer capacidades locales",
+      location: "Zona Norte",
+      contactEmail: "citnorte@citgest.org",
+      contactPhone: "+34 912 345 678",
+      latitude: "41.6561",
+      longitude: "-4.7231",
+    });
+    
+    const centro2 = this.createCITCenter({
+      name: "CIT Región Sur",
+      location: "Zona Sur",
+      contactEmail: "citsur@citgest.org",
+    });
+    
+    // Crear documentos de ejemplo
+    const doc1 = this.createDocument({
+      title: "Guía de Innovación Territorial",
+      description: "Documento con lineamientos para la innovación en territorios rurales",
+      type: "guía",
+      filePath: "/documentos/guia-innovacion-v1.pdf",
+      fileType: "application/pdf",
+      uploadedBy: 1, // admin
+    });
+    
+    const doc2 = this.createDocument({
+      title: "Normativa de Centros CIT 2025",
+      description: "Marco regulatorio oficial para los centros de innovación territorial",
+      type: "normativa",
+      filePath: "/documentos/normativa-cit-2025.pdf",
+      fileType: "application/pdf",
+      uploadedBy: 1, // admin
+    });
+    
+    const doc3 = this.createDocument({
+      title: "Informe anual de impacto territorial",
+      type: "reporte",
+      filePath: "/documentos/informe-2024.pdf",
+      fileType: "application/pdf",
+      uploadedBy: 2, // usuario
+    });
+    
+    // Crear stakeholders de ejemplo
+    const stakeholder1 = this.createStakeholder({
+      name: "Ministerio de Innovación",
+      type: "gobierno",
+      contactPerson: "Dra. María López",
+      contactEmail: "mlopez@gobierno.org",
+      contactPhone: "+34 911 222 333",
+      description: "Entidad gubernamental encargada de las políticas de innovación",
+      isActive: true,
+    });
+    
+    const stakeholder2 = this.createStakeholder({
+      name: "Universidad Politécnica",
+      type: "academia",
+      contactPerson: "Dr. Carlos Martínez",
+      contactEmail: "cmartinez@unipolitecnica.edu",
+      description: "Institución educativa con foco en investigación aplicada",
+      isActive: true,
+    });
+    
+    const stakeholder3 = this.createStakeholder({
+      name: "Asociación de Municipios",
+      type: "sociedad civil",
+      contactEmail: "info@asocmunicipios.org",
+      isActive: true,
+    });
+    
+    // Crear municipios de ejemplo
+    const municipio1 = this.createMunicipality({
+      name: "San Martín de la Vega",
+      population: 18952,
+      area: 105,
+      isStrategic: true,
+      latitude: "40.2085",
+      longitude: "-3.5681",
+    });
+    
+    const municipio2 = this.createMunicipality({
+      name: "Villaverde de Montejo",
+      population: 823,
+      area: 25,
+      isStrategic: false,
+      latitude: "41.5229",
+      longitude: "-3.6742",
+    });
+    
+    const municipio3 = this.createMunicipality({
+      name: "Almazán",
+      population: 4500,
+      area: 166,
+      isStrategic: true,
+      latitude: "41.4836",
+      longitude: "-2.5307",
+    });
+    
+    // Crear proyectos de ejemplo
+    const proyecto1 = this.createProject({
+      name: "Digitalización de la agricultura",
+      description: "Proyecto piloto para implementar tecnologías IoT en cultivos tradicionales",
+      responsibleId: 1, // admin
+      status: "activo",
+      startDate: new Date("2024-01-15"),
+      endDate: new Date("2025-06-30"),
+      indicators: {
+        "hectareas_cubiertas": 250,
+        "sensores_instalados": 45,
+        "agricultores_capacitados": 120
+      },
+      municipalityId: 1, // San Martín de la Vega
+      isExemplary: true,
+    });
+    
+    const proyecto2 = this.createProject({
+      name: "Gestión sostenible de residuos",
+      description: "Implementación de sistema integral de gestión de residuos urbanos",
+      responsibleId: 2, // usuario
+      status: "planificación",
+      startDate: new Date("2024-04-01"),
+      municipalityId: 3, // Almazán
+    });
+    
+    const proyecto3 = this.createProject({
+      name: "Laboratorio de innovación rural",
+      description: "Espacio de co-creación para soluciones adaptadas a territorios rurales",
+      responsibleId: 1, // admin
+      status: "completado",
+      startDate: new Date("2023-07-10"),
+      endDate: new Date("2024-02-28"),
+      municipalityId: 2, // Villaverde de Montejo
+    });
+    
+    // Crear eventos de ejemplo
+    const fechaHoy = new Date();
+    
+    const evento1 = this.createEvent({
+      title: "Workshop: Innovación territorial participativa",
+      description: "Taller práctico sobre metodologías de innovación territorial con enfoque participativo",
+      location: "Sede CIT Norte",
+      eventDate: new Date(fechaHoy.getTime() + 7 * 24 * 60 * 60 * 1000), // 7 días después
+      duration: 180, // 3 horas
+      capacity: 30,
+      organizerId: 1, // admin
+    });
+    
+    const evento2 = this.createEvent({
+      title: "Seminario virtual: Financiación de proyectos rurales",
+      description: "Presentación de oportunidades de financiación para iniciativas de desarrollo rural",
+      location: "Online",
+      eventDate: new Date(fechaHoy.getTime() + 14 * 24 * 60 * 60 * 1000), // 14 días después
+      isVirtual: true,
+      virtualLink: "https://meet.citgest.org/seminario-financiacion",
+      organizerId: 2, // usuario
+    });
+    
+    const evento3 = this.createEvent({
+      title: "Presentación de resultados: Proyectos piloto 2024",
+      description: "Presentación oficial de los resultados de los proyectos piloto realizados durante 2024",
+      location: "Salón de actos, Ministerio de Innovación",
+      eventDate: new Date(fechaHoy.getTime() + 3 * 24 * 60 * 60 * 1000), // 3 días después
+      duration: 240, // 4 horas
+      organizerId: 1, // admin
+    });
+    
+    // Crear inscripciones a eventos de ejemplo
+    const inscripcion1 = this.createEventRegistration({
+      eventId: 1, // Workshop
+      userId: 2, // usuario
+      attended: null,
+    });
+    
+    const inscripcion2 = this.createEventRegistration({
+      eventId: 2, // Seminario virtual
+      userId: 1, // admin
+      attended: null,
+    });
   }
 }
 

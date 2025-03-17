@@ -44,7 +44,8 @@ app.use((req, res, next) => {
     const message = err.message || "Internal Server Error";
 
     res.status(status).json({ message });
-    throw err;
+    console.error("Error en la aplicación:", err);
+    // No lanzamos el error de nuevo para evitar que la aplicación se bloquee
   });
 
   // importantly only setup vite in development and after

@@ -1,14 +1,59 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Project } from "@shared/schema";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { 
+  SearchIcon, 
+  PlusIcon, 
+  FilterIcon, 
+  CalendarIcon, 
+  UserIcon,
+  BarChart2Icon,
+  StarIcon, 
+  ChevronRightIcon,
+  ImageIcon,
+  FileBarChartIcon,
+  ClockIcon,
+  MapPinIcon
+} from "lucide-react";
 
 export default function Projects() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  
+  // Consulta para obtener proyectos
+  const { data: projects, isLoading } = useQuery<Project[]>({
+    queryKey: ["/api/projects"],
+  });
+
+  // Consulta para obtener proyectos ejemplares
+  const { data: exemplaryProjects } = useQuery<Project[]>({
+    queryKey: ["/api/projects/exemplary"],
+  });
   
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
   };
+
+  // Filtrar proyectos por término de búsqueda
+  const filteredProjects = projects?.filter(project => 
+    project.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (project.description && project.description.toLowerCase().includes(searchTerm.toLowerCase()))
+  ) || [];
+
+  // Proyectos activos
+  const activeProjects = projects?.filter(project => project.status === "active") || [];
+  // Proyectos completados
+  const completedProjects = projects?.filter(project => project.status === "completed") || [];
 
   return (
     <div className="flex h-screen overflow-hidden">
@@ -17,14 +62,216 @@ export default function Projects() {
       <main className="flex-1 flex flex-col overflow-y-auto bg-background">
         <Header onToggleSidebar={toggleSidebar} />
         
-        <div className="p-4 md:p-6 flex-1">
-          <h1 className="text-2xl font-heading font-semibold mb-6">Proyectos</h1>
-          
-          <div className="text-center py-12">
-            <p className="text-neutral-500">
-              Sección en desarrollo. Aquí se mostrará la gestión de proyectos e innovación.
-            </p>
+        <div className="p-4 md:p-6 space-y-6 flex-1">
+          <div className="flex justify-between items-center mb-6">
+            <h1 className="text-2xl font-heading font-semibold">Gestión de Proyectos</h1>
+            <Button>
+              <PlusIcon className="h-4 w-4 mr-2" />
+              Nuevo Proyecto
+            </Button>
           </div>
+          
+          {/* Experiencias ejemplares */}
+          {exemplaryProjects && exemplaryProjects.length > 0 && (
+            <div className="mb-8">
+              <h2 className="text-lg font-medium mb-4 flex items-center">
+                <StarIcon className="h-5 w-5 text-primary mr-2" />
+                Experiencias Ejemplares
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {exemplaryProjects.map(project => (
+                  <Card key={project.id} className="card-shadow overflow-hidden border-t-4 border-t-primary">
+                    <div className="h-32 bg-neutral-100 flex items-center justify-center">
+                      <ImageIcon className="h-12 w-12 text-neutral-300" />
+                    </div>
+                    <CardContent className="p-4">
+                      <h3 className="font-medium text-lg truncate">{project.name}</h3>
+                      <p className="text-sm text-neutral-600 line-clamp-2 mb-4">
+                        {project.description}
+                      </p>
+                      <div className="flex justify-between items-center">
+                        <StatusBadge status={project.status} />
+                        <Button size="sm" variant="outline" className="gap-1">
+                          Ver detalle
+                          <ChevronRightIcon className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+          
+          {/* Barra de búsqueda y filtros */}
+          <div className="flex flex-col sm:flex-row gap-4 mb-6">
+            <div className="relative flex-1">
+              <SearchIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400 h-4 w-4" />
+              <Input 
+                placeholder="Buscar proyectos..." 
+                className="pl-10"
+                value={searchTerm}
+                onChange={e => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <Button variant="outline" className="shrink-0">
+              <FilterIcon className="h-4 w-4 mr-2" />
+              Filtros
+            </Button>
+          </div>
+          
+          {/* Lista de proyectos */}
+          <Tabs defaultValue="all" className="w-full">
+            <TabsList className="mb-6">
+              <TabsTrigger value="all">Todos los Proyectos</TabsTrigger>
+              <TabsTrigger value="active">Activos</TabsTrigger>
+              <TabsTrigger value="completed">Completados</TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="all">
+              <div className="space-y-4">
+                {isLoading ? (
+                  // Mostrar skeletons durante la carga
+                  [...Array(3)].map((_, index) => (
+                    <Card key={index} className="card-shadow">
+                      <CardContent className="p-4">
+                        <div className="flex justify-between items-start mb-3">
+                          <div>
+                            <Skeleton className="h-6 w-48 mb-1" />
+                            <Skeleton className="h-4 w-32" />
+                          </div>
+                          <Skeleton className="h-6 w-24 rounded-full" />
+                        </div>
+                        <Skeleton className="h-4 w-full mb-1" />
+                        <Skeleton className="h-4 w-4/5 mb-4" />
+                        <div className="flex justify-between items-center">
+                          <div className="flex gap-2">
+                            <Skeleton className="h-8 w-8 rounded-full" />
+                            <Skeleton className="h-8 w-8 rounded-full" />
+                          </div>
+                          <Skeleton className="h-9 w-28 rounded" />
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))
+                ) : searchTerm ? (
+                  // Mostrar resultados de búsqueda
+                  filteredProjects.length > 0 ? (
+                    <>
+                      <div className="text-sm text-neutral-500 mb-2">
+                        Mostrando {filteredProjects.length} resultado{filteredProjects.length !== 1 ? 's' : ''} para "{searchTerm}"
+                      </div>
+                      {filteredProjects.map(project => (
+                        <ProjectCard key={project.id} project={project} />
+                      ))}
+                    </>
+                  ) : (
+                    <div className="text-center py-12">
+                      <SearchIcon className="h-12 w-12 text-neutral-300 mx-auto mb-4" />
+                      <h3 className="text-lg font-medium text-neutral-800 mb-1">No se encontraron proyectos</h3>
+                      <p className="text-neutral-500">No hay proyectos que coincidan con "{searchTerm}"</p>
+                    </div>
+                  )
+                ) : projects && projects.length > 0 ? (
+                  // Mostrar todos los proyectos
+                  projects.map(project => (
+                    <ProjectCard key={project.id} project={project} />
+                  ))
+                ) : (
+                  // Mensaje cuando no hay proyectos
+                  <div className="text-center py-12">
+                    <FileBarChartIcon className="h-12 w-12 text-neutral-300 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-neutral-800 mb-1">No hay proyectos registrados</h3>
+                    <p className="text-neutral-500">Crea un nuevo proyecto usando el botón "Nuevo Proyecto"</p>
+                  </div>
+                )}
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="active">
+              <div className="space-y-4">
+                {isLoading ? (
+                  // Mostrar skeletons durante la carga
+                  [...Array(2)].map((_, index) => (
+                    <Card key={index} className="card-shadow">
+                      <CardContent className="p-4">
+                        <div className="flex justify-between items-start mb-3">
+                          <div>
+                            <Skeleton className="h-6 w-48 mb-1" />
+                            <Skeleton className="h-4 w-32" />
+                          </div>
+                          <Skeleton className="h-6 w-24 rounded-full" />
+                        </div>
+                        <Skeleton className="h-4 w-full mb-1" />
+                        <Skeleton className="h-4 w-4/5 mb-4" />
+                        <div className="flex justify-between items-center">
+                          <div className="flex gap-2">
+                            <Skeleton className="h-8 w-8 rounded-full" />
+                            <Skeleton className="h-8 w-8 rounded-full" />
+                          </div>
+                          <Skeleton className="h-9 w-28 rounded" />
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))
+                ) : activeProjects.length > 0 ? (
+                  // Mostrar proyectos activos
+                  activeProjects.map(project => (
+                    <ProjectCard key={project.id} project={project} />
+                  ))
+                ) : (
+                  // Mensaje cuando no hay proyectos activos
+                  <div className="text-center py-12">
+                    <ClockIcon className="h-12 w-12 text-neutral-300 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-neutral-800 mb-1">No hay proyectos activos</h3>
+                    <p className="text-neutral-500">Los proyectos en curso aparecerán aquí</p>
+                  </div>
+                )}
+              </div>
+            </TabsContent>
+            
+            <TabsContent value="completed">
+              <div className="space-y-4">
+                {isLoading ? (
+                  // Mostrar skeletons durante la carga
+                  [...Array(2)].map((_, index) => (
+                    <Card key={index} className="card-shadow">
+                      <CardContent className="p-4">
+                        <div className="flex justify-between items-start mb-3">
+                          <div>
+                            <Skeleton className="h-6 w-48 mb-1" />
+                            <Skeleton className="h-4 w-32" />
+                          </div>
+                          <Skeleton className="h-6 w-24 rounded-full" />
+                        </div>
+                        <Skeleton className="h-4 w-full mb-1" />
+                        <Skeleton className="h-4 w-4/5 mb-4" />
+                        <div className="flex justify-between items-center">
+                          <div className="flex gap-2">
+                            <Skeleton className="h-8 w-8 rounded-full" />
+                            <Skeleton className="h-8 w-8 rounded-full" />
+                          </div>
+                          <Skeleton className="h-9 w-28 rounded" />
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))
+                ) : completedProjects.length > 0 ? (
+                  // Mostrar proyectos completados
+                  completedProjects.map(project => (
+                    <ProjectCard key={project.id} project={project} />
+                  ))
+                ) : (
+                  // Mensaje cuando no hay proyectos completados
+                  <div className="text-center py-12">
+                    <FileBarChartIcon className="h-12 w-12 text-neutral-300 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-neutral-800 mb-1">No hay proyectos completados</h3>
+                    <p className="text-neutral-500">Los proyectos finalizados aparecerán aquí</p>
+                  </div>
+                )}
+              </div>
+            </TabsContent>
+          </Tabs>
         </div>
         
         <Footer />
@@ -32,3 +279,75 @@ export default function Projects() {
     </div>
   );
 }
+
+// Componente para mostrar una tarjeta de proyecto
+const ProjectCard = ({ project }: { project: Project }) => {
+  const formatDate = (date: Date) => {
+    return new Date(date).toLocaleDateString('es-ES', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    });
+  };
+
+  return (
+    <Card className="card-shadow">
+      <CardContent className="p-4">
+        <div className="flex justify-between items-start mb-3">
+          <div>
+            <h3 className="font-medium text-lg line-clamp-1">{project.name}</h3>
+            <div className="flex items-center text-sm text-neutral-500 mt-1">
+              <CalendarIcon className="h-3.5 w-3.5 mr-1.5" />
+              {formatDate(project.startDate)}
+              {project.endDate && <> - {formatDate(project.endDate)}</>}
+            </div>
+          </div>
+          <StatusBadge status={project.status} />
+        </div>
+        
+        <p className="text-sm text-neutral-600 line-clamp-2 mb-4">
+          {project.description}
+        </p>
+        
+        <div className="flex justify-between items-center">
+          <div className="flex items-center gap-4">
+            <div className="flex items-center text-xs text-neutral-600">
+              <UserIcon className="h-3.5 w-3.5 mr-1.5 text-neutral-500" />
+              ID: {project.responsibleId}
+            </div>
+            
+            {project.municipalityId && (
+              <div className="flex items-center text-xs text-neutral-600">
+                <MapPinIcon className="h-3.5 w-3.5 mr-1.5 text-neutral-500" />
+                Municipio: {project.municipalityId}
+              </div>
+            )}
+            
+            {project.isExemplary && (
+              <Badge variant="secondary" className="text-xs">
+                <StarIcon className="h-3 w-3 mr-1 fill-current" />
+                Ejemplar
+              </Badge>
+            )}
+          </div>
+          
+          <Button size="sm" variant="outline" className="gap-1">
+            Ver detalles
+            <ChevronRightIcon className="h-4 w-4" />
+          </Button>
+        </div>
+        
+        {project.indicators && (
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-4 pt-4 border-t border-t-neutral-100">
+            <div className="flex items-center gap-1.5">
+              <BarChart2Icon className="h-4 w-4 text-neutral-500" />
+              <div className="text-xs overflow-hidden">
+                <p className="text-neutral-500 truncate">Indicadores: {Object.keys(project.indicators).length}</p>
+              </div>
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+};

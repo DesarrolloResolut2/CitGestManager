@@ -1,42 +1,63 @@
-import { cn } from "@/lib/utils";
+import React from "react";
 import { Badge } from "@/components/ui/badge";
+import { cva } from "class-variance-authority";
 
 type StatusBadgeProps = {
   status: string;
   className?: string;
 };
 
-export function StatusBadge({ status, className }: StatusBadgeProps) {
-  // Mapear el estado a su clase CSS correspondiente
-  let statusClass = "";
-  let statusLabel = status;
+const getStatusConfig = (status: string) => {
+  status = status.toLowerCase();
   
-  switch (status.toLowerCase()) {
+  switch (status) {
+    case "active":
     case "activo":
-      statusClass = "status-badge-active";
-      break;
-    case "pendiente":
-      statusClass = "status-badge-pending";
-      break;
-    case "planificación":
-      statusClass = "status-badge-planning";
-      break;
-    case "retrasado":
-      statusClass = "status-badge-delayed";
-      break;
+    case "en curso":
+      return {
+        label: "Activo",
+        variant: "default" as const,
+      };
+    case "completed":
     case "completado":
-      statusClass = "status-badge-completed";
-      break;
+    case "finalizado":
+      return {
+        label: "Completado",
+        variant: "success" as const,
+      };
+    case "pending":
+    case "pendiente":
+      return {
+        label: "Pendiente",
+        variant: "secondary" as const,
+      };
+    case "paused":
+    case "pausado":
+      return {
+        label: "Pausado",
+        variant: "warning" as const,
+      };
+    case "cancelled":
+    case "canceled":
+    case "cancelado":
+      return {
+        label: "Cancelado",
+        variant: "destructive" as const,
+      };
     default:
-      statusClass = "bg-neutral-100 text-neutral-800";
+      return {
+        label: status.charAt(0).toUpperCase() + status.slice(1),
+        variant: "outline" as const,
+      };
   }
-  
+};
+
+export function StatusBadge({ status, className }: StatusBadgeProps) {
+  const config = getStatusConfig(status);
+
   return (
-    <Badge 
-      variant="outline" 
-      className={cn("px-2 py-1 rounded-full text-xs font-medium", statusClass, className)}
-    >
-      {statusLabel}
+    <Badge variant={config.variant} className={className}>
+      {config.label}
     </Badge>
   );
 }

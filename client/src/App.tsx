@@ -18,14 +18,14 @@ import { AuthProvider } from "@/hooks/use-auth";
 function Router() {
   return (
     <Switch>
-      <ProtectedRoute path="/" component={Dashboard} />
-      <ProtectedRoute path="/gobernanza" component={Governance} />
-      <ProtectedRoute path="/proyectos" component={Projects} />
-      <ProtectedRoute path="/territorio" component={Territory} />
-      <ProtectedRoute path="/eventos" component={Events} />
-      <ProtectedRoute path="/evaluacion" component={Evaluation} />
-      <ProtectedRoute path="/documentos" component={Documents} />
-      <ProtectedRoute path="/soporte" component={Support} />
+      <ProtectedRoute path="/" component={Dashboard} requiredModule="dashboard" />
+      <ProtectedRoute path="/gobernanza" component={Governance} requiredModule="governance" />
+      <ProtectedRoute path="/proyectos" component={Projects} requiredModule="projects" />
+      <ProtectedRoute path="/territorio" component={Territory} requiredModule="territory" />
+      <ProtectedRoute path="/eventos" component={Events} requiredModule="events" />
+      <ProtectedRoute path="/evaluacion" component={Evaluation} requiredModule="evaluation" />
+      <ProtectedRoute path="/documentos" component={Documents} requiredModule="documents" />
+      <ProtectedRoute path="/soporte" component={Support} requiredModule="support" />
       <Route path="/auth" component={AuthPage} />
       <Route component={NotFound} />
     </Switch>

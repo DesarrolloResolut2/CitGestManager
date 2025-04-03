@@ -30,10 +30,72 @@ export const citCenters = pgTable("cit_centers", {
   contactPhone: text("contact_phone"),
   latitude: text("latitude"),
   longitude: text("longitude"),
+  // Datos territoriales
+  demographicData: json("demographic_data"), // Datos demográficos
+  economicData: json("economic_data"), // Datos económicos
+  infrastructureData: json("infrastructure_data"), // Datos de infraestructura
+  associativeData: json("associative_data"), // Tejido asociativo
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
 export const insertCitCenterSchema = createInsertSchema(citCenters).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Equipo de un centro CIT
+export const citCenterTeamMembers = pgTable("cit_center_team_members", {
+  id: serial("id").primaryKey(),
+  citCenterId: integer("cit_center_id").notNull().references(() => citCenters.id),
+  name: text("name").notNull(),
+  position: text("position").notNull(),
+  description: text("description"),
+  contactEmail: text("contact_email"),
+  imagePath: text("image_path"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertCitCenterTeamMemberSchema = createInsertSchema(citCenterTeamMembers).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Alianzas de un centro CIT
+export const citCenterAlliances = pgTable("cit_center_alliances", {
+  id: serial("id").primaryKey(),
+  citCenterId: integer("cit_center_id").notNull().references(() => citCenters.id),
+  name: text("name").notNull(),
+  type: text("type").notNull(), // pública, privada, academia, etc.
+  description: text("description"),
+  startDate: date("start_date"),
+  endDate: date("end_date"),
+  status: text("status").notNull().default("activa"), // activa, finalizada, en negociación
+  contactPerson: text("contact_person"),
+  contactEmail: text("contact_email"),
+  logoPath: text("logo_path"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertCitCenterAllianceSchema = createInsertSchema(citCenterAlliances).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Líneas de trabajo de un centro CIT
+export const citCenterWorkLines = pgTable("cit_center_work_lines", {
+  id: serial("id").primaryKey(),
+  citCenterId: integer("cit_center_id").notNull().references(() => citCenters.id),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  objectives: text("objectives"),
+  status: text("status").notNull().default("activa"), // activa, planificada, finalizada
+  responsibleId: integer("responsible_id"), // id del miembro del equipo responsable
+  startDate: date("start_date"),
+  endDate: date("end_date"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertCitCenterWorkLineSchema = createInsertSchema(citCenterWorkLines).omit({
   id: true,
   createdAt: true,
 });
@@ -152,6 +214,15 @@ export type InsertUser = z.infer<typeof insertUserSchema>;
 
 export type CITCenter = typeof citCenters.$inferSelect;
 export type InsertCITCenter = z.infer<typeof insertCitCenterSchema>;
+
+export type CITCenterTeamMember = typeof citCenterTeamMembers.$inferSelect;
+export type InsertCITCenterTeamMember = z.infer<typeof insertCitCenterTeamMemberSchema>;
+
+export type CITCenterAlliance = typeof citCenterAlliances.$inferSelect;
+export type InsertCITCenterAlliance = z.infer<typeof insertCitCenterAllianceSchema>;
+
+export type CITCenterWorkLine = typeof citCenterWorkLines.$inferSelect;
+export type InsertCITCenterWorkLine = z.infer<typeof insertCitCenterWorkLineSchema>;
 
 export type Document = typeof documents.$inferSelect;
 export type InsertDocument = z.infer<typeof insertDocumentSchema>;

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
+import { usePermissions } from "@/hooks/use-permissions";
 import { 
   HomeIcon, 
   ScrollIcon, 
@@ -13,12 +14,15 @@ import {
   UserIcon,
   SettingsIcon,
   LogOutIcon,
-  ChevronRightIcon
+  ChevronRightIcon,
+  ShieldIcon,
+  AlertTriangleIcon
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { UserRole } from "@/lib/protected-route";
 
 type NavItemProps = {
   href: string;
@@ -79,7 +83,21 @@ type SidebarProps = {
 export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const [location] = useLocation();
   const { user, logoutMutation } = useAuth();
+  const { can, getRole } = usePermissions();
   const isMobile = useIsMobile();
+  
+  // Obtener el rol del usuario
+  const userRole = getRole();
+  
+  // Mapeo de roles a etiquetas legibles
+  const roleLabels: Record<UserRole, string> = {
+    admin: "Administrador",
+    manager: "Gerente",
+    coordinator: "Coordinador",
+    collaborator: "Colaborador",
+    guest: "Invitado",
+    user: "Usuario"
+  };
   
   // Efecto para cerrar la barra lateral en dispositivos móviles cuando se cambia de página
   useEffect(() => {
@@ -137,86 +155,126 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 Principal
               </div>
               
-              <NavItem 
-                href="/" 
-                icon={<HomeIcon className="h-4 w-4" />} 
-                label="Dashboard" 
-                active={location === "/"} 
-                onClick={onClose}
-              />
+              {/* Dashboard - accesible para todos los usuarios autenticados */}
+              {can("dashboard") && (
+                <NavItem 
+                  href="/" 
+                  icon={<HomeIcon className="h-4 w-4" />} 
+                  label="Dashboard" 
+                  active={location === "/"} 
+                  onClick={onClose}
+                />
+              )}
               
-              <NavItem 
-                href="/gobernanza" 
-                icon={<ScrollIcon className="h-4 w-4" />} 
-                label="Gobernanza" 
-                active={location === "/gobernanza"} 
-                onClick={onClose}
-              />
+              {/* Gobernanza - solo administradores y gerentes */}
+              {can("governance") && (
+                <NavItem 
+                  href="/gobernanza" 
+                  icon={<ScrollIcon className="h-4 w-4" />} 
+                  label="Gobernanza" 
+                  active={location === "/gobernanza"} 
+                  onClick={onClose}
+                />
+              )}
               
-              <NavItem 
-                href="/proyectos" 
-                icon={<ClipboardListIcon className="h-4 w-4" />} 
-                label="Proyectos" 
-                active={location === "/proyectos"} 
-                onClick={onClose}
-                badge="2"
-              />
+              {/* Proyectos - admin, manager, coordinator, collaborator */}
+              {can("projects") && (
+                <NavItem 
+                  href="/proyectos" 
+                  icon={<ClipboardListIcon className="h-4 w-4" />} 
+                  label="Proyectos" 
+                  active={location === "/proyectos"} 
+                  onClick={onClose}
+                  badge="2"
+                />
+              )}
               
-              <NavItem 
-                href="/territorio" 
-                icon={<MapIcon className="h-4 w-4" />} 
-                label="Territorio" 
-                active={location === "/territorio"} 
-                onClick={onClose}
-              />
+              {/* Territorio - todos excepto usuario básico */}
+              {can("territory") && (
+                <NavItem 
+                  href="/territorio" 
+                  icon={<MapIcon className="h-4 w-4" />} 
+                  label="Territorio" 
+                  active={location === "/territorio"} 
+                  onClick={onClose}
+                />
+              )}
               
-              <NavItem 
-                href="/eventos" 
-                icon={<CalendarIcon className="h-4 w-4" />} 
-                label="Eventos" 
-                active={location === "/eventos"} 
-                onClick={onClose}
-              />
+              {/* Eventos - accesible para todos los usuarios autenticados */}
+              {can("events") && (
+                <NavItem 
+                  href="/eventos" 
+                  icon={<CalendarIcon className="h-4 w-4" />} 
+                  label="Eventos" 
+                  active={location === "/eventos"} 
+                  onClick={onClose}
+                />
+              )}
               
-              <NavItem 
-                href="/evaluacion" 
-                icon={<BarChart3Icon className="h-4 w-4" />} 
-                label="Evaluación" 
-                active={location === "/evaluacion"} 
-                onClick={onClose}
-              />
+              {/* Evaluación - solo admin, manager, coordinator */}
+              {can("evaluation") && (
+                <NavItem 
+                  href="/evaluacion" 
+                  icon={<BarChart3Icon className="h-4 w-4" />} 
+                  label="Evaluación" 
+                  active={location === "/evaluacion"} 
+                  onClick={onClose}
+                />
+              )}
               
-              <NavItem 
-                href="/documentos" 
-                icon={<FolderIcon className="h-4 w-4" />} 
-                label="Documentos" 
-                active={location === "/documentos"} 
-                onClick={onClose}
-              />
+              {/* Documentos - accesible para todos los usuarios autenticados */}
+              {can("documents") && (
+                <NavItem 
+                  href="/documentos" 
+                  icon={<FolderIcon className="h-4 w-4" />} 
+                  label="Documentos" 
+                  active={location === "/documentos"} 
+                  onClick={onClose}
+                />
+              )}
               
-              <NavItem 
-                href="/soporte" 
-                icon={<HelpCircleIcon className="h-4 w-4" />} 
-                label="Soporte" 
-                active={location === "/soporte"} 
-                onClick={onClose}
-              />
+              {/* Soporte - accesible para todos los usuarios autenticados */}
+              {can("support") && (
+                <NavItem 
+                  href="/soporte" 
+                  icon={<HelpCircleIcon className="h-4 w-4" />} 
+                  label="Soporte" 
+                  active={location === "/soporte"} 
+                  onClick={onClose}
+                />
+              )}
 
+              {/* Mostrar sección de administración solo para admin y manager */}
+              {(userRole === "admin" || userRole === "manager") && (
+                <>
+                  <div className="px-3 py-2 mt-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                    Administración
+                  </div>
+                  
+                  <NavItem 
+                    href="#" 
+                    icon={<ShieldIcon className="h-4 w-4" />} 
+                    label="Gestión de Usuarios" 
+                    onClick={onClose}
+                  />
+                  
+                  <NavItem 
+                    href="#" 
+                    icon={<SettingsIcon className="h-4 w-4" />} 
+                    label="Configuración" 
+                    onClick={onClose}
+                  />
+                </>
+              )}
+              
               <div className="px-3 py-2 mt-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                Configuración
+                Mi Cuenta
               </div>
               
               <NavItem 
                 href="#" 
                 icon={<UserIcon className="h-4 w-4" />} 
                 label="Perfil" 
-                onClick={onClose}
-              />
-              
-              <NavItem 
-                href="#" 
-                icon={<SettingsIcon className="h-4 w-4" />} 
-                label="Ajustes" 
                 onClick={onClose}
               />
             </nav>
@@ -233,8 +291,10 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate">{user.username}</p>
-                  <p className="text-xs text-gray-500 truncate">Administrador</p>
+                  <p className="text-sm font-medium text-gray-900 truncate">{user.fullName || user.username}</p>
+                  <p className="text-xs text-gray-500 truncate">
+                    {userRole ? roleLabels[userRole as UserRole] : "Usuario"}
+                  </p>
                 </div>
                 <Button 
                   variant="ghost" 

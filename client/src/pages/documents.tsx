@@ -10,7 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { 
+import { usePermissions } from "@/hooks/use-permissions";
+import {
+  AlertCircleIcon,
   FileIcon, 
   FileTextIcon, 
   SearchIcon, 
@@ -18,7 +20,9 @@ import {
   DownloadIcon, 
   PlusIcon,
   Clock,
-  CalendarIcon
+  CalendarIcon,
+  TrashIcon,
+  PencilIcon
 } from "lucide-react";
 
 // Componente para un documento individual
@@ -28,6 +32,9 @@ type DocumentCardProps = {
 };
 
 const DocumentCard = ({ document, isLoading = false }: DocumentCardProps) => {
+  // Hook para verificar permisos
+  const { can } = usePermissions();
+  
   // Función para seleccionar el icono según el tipo de archivo
   const getDocumentIcon = (fileType: string) => {
     switch (fileType?.toLowerCase()) {
@@ -93,10 +100,28 @@ const DocumentCard = ({ document, isLoading = false }: DocumentCardProps) => {
                 <Clock className="h-3 w-3 mr-1" />
                 {getTimeAgo(document.updatedAt)}
               </div>
-              <Button size="sm" variant="outline" className="gap-1">
-                <DownloadIcon className="h-4 w-4" />
-                Descargar
-              </Button>
+              
+              <div className="flex space-x-2">
+                {/* Solo mostrar opciones de eliminar si el usuario tiene permisos */}
+                {can("documents/delete") && (
+                  <Button size="sm" variant="outline" className="gap-1 text-red-600 hover:text-red-700 hover:bg-red-50">
+                    <TrashIcon className="h-4 w-4" />
+                  </Button>
+                )}
+                
+                {/* Mostrar botón de editar para usuarios con permisos de subida */}
+                {can("documents/upload") && (
+                  <Button size="sm" variant="outline" className="gap-1">
+                    <PencilIcon className="h-4 w-4" />
+                  </Button>
+                )}
+                
+                {/* El botón de descargar está disponible para todos los usuarios */}
+                <Button size="sm" variant="outline" className="gap-1">
+                  <DownloadIcon className="h-4 w-4" />
+                  Descargar
+                </Button>
+              </div>
             </div>
           </div>
         </div>
@@ -108,6 +133,9 @@ const DocumentCard = ({ document, isLoading = false }: DocumentCardProps) => {
 export default function Documents() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  
+  // Usar el hook de permisos
+  const { can } = usePermissions();
   
   // Consulta para obtener documentos
   const { data: documents, isLoading } = useQuery<Document[]>({
@@ -140,10 +168,19 @@ export default function Documents() {
         <div className="p-4 md:p-6 space-y-6 flex-1">
           <div className="flex justify-between items-center mb-6">
             <h1 className="text-2xl font-heading font-semibold">Gestión de Documentos</h1>
-            <Button>
-              <PlusIcon className="h-4 w-4 mr-2" />
-              Subir Documento
-            </Button>
+            
+            {/* Mostrar el botón "Subir Documento" solo si el usuario tiene permisos */}
+            {can("documents/upload") ? (
+              <Button>
+                <PlusIcon className="h-4 w-4 mr-2" />
+                Subir Documento
+              </Button>
+            ) : (
+              <div className="flex items-center text-sm text-amber-600">
+                <AlertCircleIcon className="h-4 w-4 mr-1" />
+                <span>Permisos limitados</span>
+              </div>
+            )}
           </div>
           
           {/* Barra de búsqueda y filtros */}

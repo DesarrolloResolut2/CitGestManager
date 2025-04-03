@@ -1,6 +1,9 @@
 import { 
   users, type User, type InsertUser, 
   citCenters, type CITCenter, type InsertCITCenter,
+  citCenterTeamMembers, type CITCenterTeamMember, type InsertCITCenterTeamMember,
+  citCenterAlliances, type CITCenterAlliance, type InsertCITCenterAlliance,
+  citCenterWorkLines, type CITCenterWorkLine, type InsertCITCenterWorkLine,
   documents, type Document, type InsertDocument,
   stakeholders, type Stakeholder, type InsertStakeholder,
   projects, type Project, type InsertProject,
@@ -25,6 +28,24 @@ export interface IStorage {
   getCITCenter(id: number): Promise<CITCenter | undefined>;
   createCITCenter(center: InsertCITCenter): Promise<CITCenter>;
   updateCITCenter(id: number, center: Partial<InsertCITCenter>): Promise<CITCenter | undefined>;
+  
+  // Equipo de Centros CIT
+  getCITCenterTeamMembers(citCenterId: number): Promise<CITCenterTeamMember[]>;
+  getCITCenterTeamMember(id: number): Promise<CITCenterTeamMember | undefined>;
+  createCITCenterTeamMember(member: InsertCITCenterTeamMember): Promise<CITCenterTeamMember>;
+  updateCITCenterTeamMember(id: number, member: Partial<InsertCITCenterTeamMember>): Promise<CITCenterTeamMember | undefined>;
+  
+  // Alianzas de Centros CIT
+  getCITCenterAlliances(citCenterId: number): Promise<CITCenterAlliance[]>;
+  getCITCenterAlliance(id: number): Promise<CITCenterAlliance | undefined>;
+  createCITCenterAlliance(alliance: InsertCITCenterAlliance): Promise<CITCenterAlliance>;
+  updateCITCenterAlliance(id: number, alliance: Partial<InsertCITCenterAlliance>): Promise<CITCenterAlliance | undefined>;
+  
+  // Líneas de trabajo de Centros CIT
+  getCITCenterWorkLines(citCenterId: number): Promise<CITCenterWorkLine[]>;
+  getCITCenterWorkLine(id: number): Promise<CITCenterWorkLine | undefined>;
+  createCITCenterWorkLine(workLine: InsertCITCenterWorkLine): Promise<CITCenterWorkLine>;
+  updateCITCenterWorkLine(id: number, workLine: Partial<InsertCITCenterWorkLine>): Promise<CITCenterWorkLine | undefined>;
   
   // Documentos
   getDocuments(): Promise<Document[]>;
@@ -68,6 +89,9 @@ export interface IStorage {
 export class MemStorage implements IStorage {
   private usersMap: Map<number, User>;
   private citCentersMap: Map<number, CITCenter>;
+  private citCenterTeamMembersMap: Map<number, CITCenterTeamMember>;
+  private citCenterAlliancesMap: Map<number, CITCenterAlliance>;
+  private citCenterWorkLinesMap: Map<number, CITCenterWorkLine>;
   private documentsMap: Map<number, Document>;
   private stakeholdersMap: Map<number, Stakeholder>;
   private projectsMap: Map<number, Project>;
@@ -80,6 +104,9 @@ export class MemStorage implements IStorage {
   private currentId: {
     users: number;
     citCenters: number;
+    citCenterTeamMembers: number;
+    citCenterAlliances: number;
+    citCenterWorkLines: number;
     documents: number;
     stakeholders: number;
     projects: number;
@@ -91,6 +118,9 @@ export class MemStorage implements IStorage {
   constructor() {
     this.usersMap = new Map();
     this.citCentersMap = new Map();
+    this.citCenterTeamMembersMap = new Map();
+    this.citCenterAlliancesMap = new Map();
+    this.citCenterWorkLinesMap = new Map();
     this.documentsMap = new Map();
     this.stakeholdersMap = new Map();
     this.projectsMap = new Map();
@@ -101,6 +131,9 @@ export class MemStorage implements IStorage {
     this.currentId = {
       users: 1,
       citCenters: 1,
+      citCenterTeamMembers: 1,
+      citCenterAlliances: 1,
+      citCenterWorkLines: 1,
       documents: 1,
       stakeholders: 1,
       projects: 1,
@@ -162,7 +195,11 @@ export class MemStorage implements IStorage {
       objectives: center.objectives || null,
       contactPhone: center.contactPhone || null,
       latitude: center.latitude || null,
-      longitude: center.longitude || null
+      longitude: center.longitude || null,
+      demographicData: center.demographicData || null,
+      economicData: center.economicData || null,
+      infrastructureData: center.infrastructureData || null,
+      associativeData: center.associativeData || null
     };
     this.citCentersMap.set(id, citCenter);
     return citCenter;
@@ -175,6 +212,112 @@ export class MemStorage implements IStorage {
     const updatedCenter = { ...existingCenter, ...center };
     this.citCentersMap.set(id, updatedCenter);
     return updatedCenter;
+  }
+  
+  // Implementación de equipos de centros CIT
+  async getCITCenterTeamMembers(citCenterId: number): Promise<CITCenterTeamMember[]> {
+    return Array.from(this.citCenterTeamMembersMap.values())
+      .filter(member => member.citCenterId === citCenterId);
+  }
+  
+  async getCITCenterTeamMember(id: number): Promise<CITCenterTeamMember | undefined> {
+    return this.citCenterTeamMembersMap.get(id);
+  }
+  
+  async createCITCenterTeamMember(member: InsertCITCenterTeamMember): Promise<CITCenterTeamMember> {
+    const id = this.currentId.citCenterTeamMembers++;
+    const now = new Date();
+    const newMember: CITCenterTeamMember = {
+      ...member,
+      id,
+      createdAt: now,
+      description: member.description || null,
+      contactEmail: member.contactEmail || null,
+      imagePath: member.imagePath || null
+    };
+    this.citCenterTeamMembersMap.set(id, newMember);
+    return newMember;
+  }
+  
+  async updateCITCenterTeamMember(id: number, member: Partial<InsertCITCenterTeamMember>): Promise<CITCenterTeamMember | undefined> {
+    const existingMember = this.citCenterTeamMembersMap.get(id);
+    if (!existingMember) return undefined;
+    
+    const updatedMember = { ...existingMember, ...member };
+    this.citCenterTeamMembersMap.set(id, updatedMember);
+    return updatedMember;
+  }
+  
+  // Implementación de alianzas de centros CIT
+  async getCITCenterAlliances(citCenterId: number): Promise<CITCenterAlliance[]> {
+    return Array.from(this.citCenterAlliancesMap.values())
+      .filter(alliance => alliance.citCenterId === citCenterId);
+  }
+  
+  async getCITCenterAlliance(id: number): Promise<CITCenterAlliance | undefined> {
+    return this.citCenterAlliancesMap.get(id);
+  }
+  
+  async createCITCenterAlliance(alliance: InsertCITCenterAlliance): Promise<CITCenterAlliance> {
+    const id = this.currentId.citCenterAlliances++;
+    const now = new Date();
+    const newAlliance: CITCenterAlliance = {
+      ...alliance,
+      id,
+      createdAt: now,
+      description: alliance.description || null,
+      startDate: alliance.startDate || null,
+      endDate: alliance.endDate || null,
+      contactPerson: alliance.contactPerson || null,
+      contactEmail: alliance.contactEmail || null,
+      logoPath: alliance.logoPath || null
+    };
+    this.citCenterAlliancesMap.set(id, newAlliance);
+    return newAlliance;
+  }
+  
+  async updateCITCenterAlliance(id: number, alliance: Partial<InsertCITCenterAlliance>): Promise<CITCenterAlliance | undefined> {
+    const existingAlliance = this.citCenterAlliancesMap.get(id);
+    if (!existingAlliance) return undefined;
+    
+    const updatedAlliance = { ...existingAlliance, ...alliance };
+    this.citCenterAlliancesMap.set(id, updatedAlliance);
+    return updatedAlliance;
+  }
+  
+  // Implementación de líneas de trabajo de centros CIT
+  async getCITCenterWorkLines(citCenterId: number): Promise<CITCenterWorkLine[]> {
+    return Array.from(this.citCenterWorkLinesMap.values())
+      .filter(workLine => workLine.citCenterId === citCenterId);
+  }
+  
+  async getCITCenterWorkLine(id: number): Promise<CITCenterWorkLine | undefined> {
+    return this.citCenterWorkLinesMap.get(id);
+  }
+  
+  async createCITCenterWorkLine(workLine: InsertCITCenterWorkLine): Promise<CITCenterWorkLine> {
+    const id = this.currentId.citCenterWorkLines++;
+    const now = new Date();
+    const newWorkLine: CITCenterWorkLine = {
+      ...workLine,
+      id,
+      createdAt: now,
+      objectives: workLine.objectives || null,
+      responsibleId: workLine.responsibleId || null,
+      startDate: workLine.startDate || null,
+      endDate: workLine.endDate || null
+    };
+    this.citCenterWorkLinesMap.set(id, newWorkLine);
+    return newWorkLine;
+  }
+  
+  async updateCITCenterWorkLine(id: number, workLine: Partial<InsertCITCenterWorkLine>): Promise<CITCenterWorkLine | undefined> {
+    const existingWorkLine = this.citCenterWorkLinesMap.get(id);
+    if (!existingWorkLine) return undefined;
+    
+    const updatedWorkLine = { ...existingWorkLine, ...workLine };
+    this.citCenterWorkLinesMap.set(id, updatedWorkLine);
+    return updatedWorkLine;
   }
   
   // Implementación de documentos
@@ -385,21 +528,243 @@ export class MemStorage implements IStorage {
     
     // Crear centros CIT de ejemplo
     const centro1 = this.createCITCenter({
-      name: "CIT Región Norte",
-      mission: "Potenciar la innovación territorial en la zona norte del país",
-      vision: "Ser un referente de desarrollo territorial sostenible",
+      name: "CIT Teruel",
+      mission: "Potenciar la innovación territorial en la zona de Teruel",
+      vision: "Ser un referente de desarrollo territorial sostenible y lucha contra la despoblación",
       objectives: "Mejorar la calidad de vida, desarrollar tecnologías apropiadas, fortalecer capacidades locales",
-      location: "Zona Norte",
-      contactEmail: "citnorte@citgest.org",
-      contactPhone: "+34 912 345 678",
-      latitude: "41.6561",
-      longitude: "-4.7231",
+      location: "Teruel",
+      contactEmail: "citteruel@citgest.org",
+      contactPhone: "+34 978 345 678",
+      latitude: "40.3456",
+      longitude: "-1.1065",
+      demographicData: {
+        poblacion_total: 142368,
+        densidad: 9.1,
+        poblacion_rural: "68%",
+        envejecimiento: "32%",
+        despoblacion_anual: "-1.8%"
+      },
+      economicData: {
+        pib_per_capita: "19.800€",
+        tasa_paro: "11.3%",
+        sectores: {
+          agricultura: "12%",
+          industria: "18%",
+          construccion: "8%",
+          servicios: "62%"
+        },
+        empresas_innovadoras: 87
+      },
+      infrastructureData: {
+        km_carreteras: 3245,
+        hospitales: 3,
+        centros_educativos: 78,
+        cobertura_internet: "86%"
+      },
+      associativeData: {
+        asociaciones_vecinales: 45,
+        cooperativas: 23,
+        fundaciones: 12,
+        grupos_accion_local: 7
+      }
     });
     
     const centro2 = this.createCITCenter({
-      name: "CIT Región Sur",
-      location: "Zona Sur",
-      contactEmail: "citsur@citgest.org",
+      name: "CIT Badajoz",
+      mission: "Impulsar el desarrollo económico y social sostenible de la región a través de la innovación territorial",
+      vision: "Convertir a Badajoz en un polo de atracción para emprendedores y proyectos innovadores",
+      objectives: "Dinamizar la economía local, fomentar el emprendimiento, mejorar la conectividad territorial",
+      location: "Badajoz",
+      contactEmail: "citbadajoz@citgest.org",
+      contactPhone: "+34 924 567 890",
+      latitude: "38.8786",
+      longitude: "-6.9701", 
+      demographicData: {
+        poblacion_total: 676376,
+        densidad: 32.5,
+        poblacion_rural: "42%",
+        envejecimiento: "22%",
+        despoblacion_anual: "-0.5%"
+      },
+      economicData: {
+        pib_per_capita: "21.500€",
+        tasa_paro: "14.2%",
+        sectores: {
+          agricultura: "15%",
+          industria: "12%",
+          construccion: "9%",
+          servicios: "64%"
+        },
+        empresas_innovadoras: 134
+      },
+      infrastructureData: {
+        km_carreteras: 5120,
+        hospitales: 8,
+        centros_educativos: 256,
+        cobertura_internet: "92%"
+      },
+      associativeData: {
+        asociaciones_vecinales: 87,
+        cooperativas: 56,
+        fundaciones: 23,
+        grupos_accion_local: 12
+      }
+    });
+    
+    const centro3 = this.createCITCenter({
+      name: "CIT Cáceres",
+      mission: "Promover la innovación y el desarrollo sostenible en áreas rurales",
+      vision: "Transformar los desafíos territoriales en oportunidades de desarrollo",
+      objectives: "Mejorar la calidad de vida, reducir la brecha digital, fortalecer el tejido empresarial local",
+      location: "Cáceres",
+      contactEmail: "citcaceres@citgest.org",
+      contactPhone: "+34 927 789 012",
+      latitude: "39.4759",
+      longitude: "-6.3727",
+      demographicData: {
+        poblacion_total: 395825,
+        densidad: 20.8,
+        poblacion_rural: "48%",
+        envejecimiento: "24%",
+        despoblacion_anual: "-0.8%"
+      },
+      economicData: {
+        pib_per_capita: "20.700€",
+        tasa_paro: "15.1%",
+        sectores: {
+          agricultura: "16%",
+          industria: "11%",
+          construccion: "8%",
+          servicios: "65%"
+        },
+        empresas_innovadoras: 98
+      },
+      infrastructureData: {
+        km_carreteras: 4230,
+        hospitales: 5,
+        centros_educativos: 189,
+        cobertura_internet: "88%"
+      },
+      associativeData: {
+        asociaciones_vecinales: 65,
+        cooperativas: 43,
+        fundaciones: 18,
+        grupos_accion_local: 9
+      }
+    });
+    
+    // Crear equipos de los centros CIT
+    const miembro1_centro1 = this.createCITCenterTeamMember({
+      citCenterId: 1, // CIT Teruel
+      name: "Ana García Martínez",
+      position: "Directora",
+      description: "Doctora en Desarrollo Rural con más de 15 años de experiencia en gestión de proyectos de innovación territorial.",
+      contactEmail: "agarcia@citteruel.org",
+      imagePath: "/images/team/agarcia.jpg"
+    });
+    
+    const miembro2_centro1 = this.createCITCenterTeamMember({
+      citCenterId: 1, // CIT Teruel
+      name: "Carlos Sánchez López",
+      position: "Responsable de Proyectos",
+      description: "Ingeniero agrónomo especializado en tecnologías aplicadas al sector primario.",
+      contactEmail: "csanchez@citteruel.org",
+      imagePath: "/images/team/csanchez.jpg"
+    });
+    
+    const miembro3_centro1 = this.createCITCenterTeamMember({
+      citCenterId: 1, // CIT Teruel
+      name: "Laura Fernández Ruiz",
+      position: "Técnica de Innovación",
+      description: "Especialista en metodologías participativas y procesos de co-creación.",
+      contactEmail: "lfernandez@citteruel.org",
+      imagePath: "/images/team/lfernandez.jpg"
+    });
+    
+    const miembro1_centro2 = this.createCITCenterTeamMember({
+      citCenterId: 2, // CIT Badajoz
+      name: "Javier Rodríguez Torres",
+      position: "Director",
+      description: "MBA con especialización en desarrollo regional. Amplia experiencia en gestión de fondos europeos.",
+      contactEmail: "jrodriguez@citbadajoz.org",
+      imagePath: "/images/team/jrodriguez.jpg"
+    });
+    
+    const miembro2_centro2 = this.createCITCenterTeamMember({
+      citCenterId: 2, // CIT Badajoz
+      name: "Elena Moreno Gil",
+      position: "Coordinadora de Alianzas",
+      description: "Especialista en creación de redes y ecosistemas de innovación.",
+      contactEmail: "emoreno@citbadajoz.org",
+      imagePath: "/images/team/emoreno.jpg"
+    });
+    
+    // Crear alianzas de los centros CIT
+    const alianza1_centro1 = this.createCITCenterAlliance({
+      citCenterId: 1, // CIT Teruel
+      name: "Universidad de Zaragoza",
+      type: "academia",
+      description: "Colaboración en investigación aplicada y transferencia de conocimiento.",
+      startDate: new Date(2022, 3, 15),
+      status: "activa",
+      contactPerson: "Dr. Miguel Álvarez",
+      contactEmail: "malvarez@unizar.es",
+      logoPath: "/images/alliances/unizar.png"
+    });
+    
+    const alianza2_centro1 = this.createCITCenterAlliance({
+      citCenterId: 1, // CIT Teruel
+      name: "Cooperativa Agrícola Teruel",
+      type: "privada",
+      description: "Alianza para la implementación de tecnologías en el sector agrícola.",
+      startDate: new Date(2023, 1, 10),
+      status: "activa",
+      contactPerson: "Lucía Pérez",
+      contactEmail: "lperez@coopteruel.com",
+      logoPath: "/images/alliances/coopteruel.png"
+    });
+    
+    const alianza1_centro2 = this.createCITCenterAlliance({
+      citCenterId: 2, // CIT Badajoz
+      name: "Junta de Extremadura",
+      type: "pública",
+      description: "Marco de colaboración para el desarrollo de políticas de innovación territorial.",
+      startDate: new Date(2021, 9, 5),
+      status: "activa",
+      contactPerson: "Manuel Vega",
+      contactEmail: "mvega@juntaex.es",
+      logoPath: "/images/alliances/juntaex.png"
+    });
+    
+    // Crear líneas de trabajo de los centros CIT
+    const linea1_centro1 = this.createCITCenterWorkLine({
+      citCenterId: 1, // CIT Teruel
+      name: "Digitalización del sector agroalimentario",
+      description: "Implementación de tecnologías digitales en la cadena de valor agroalimentaria.",
+      objectives: "Mejorar la productividad, optimizar recursos, reducir el impacto ambiental.",
+      status: "activa",
+      responsibleId: 2, // Carlos Sánchez
+      startDate: new Date(2022, 5, 1)
+    });
+    
+    const linea2_centro1 = this.createCITCenterWorkLine({
+      citCenterId: 1, // CIT Teruel
+      name: "Turismo sostenible e innovador",
+      description: "Desarrollo de nuevos modelos de turismo rural basados en la identidad territorial.",
+      objectives: "Diversificar la economía local, preservar el patrimonio cultural, generar nuevas oportunidades de empleo.",
+      status: "activa",
+      responsibleId: 3, // Laura Fernández
+      startDate: new Date(2023, 2, 15)
+    });
+    
+    const linea1_centro2 = this.createCITCenterWorkLine({
+      citCenterId: 2, // CIT Badajoz
+      name: "Hub de emprendimiento rural",
+      description: "Creación de espacios de coworking y aceleración de proyectos en entornos rurales.",
+      objectives: "Atraer y retener talento, generar nuevas iniciativas empresariales, crear redes de colaboración.",
+      status: "activa",
+      responsibleId: 4, // Javier Rodríguez
+      startDate: new Date(2022, 8, 1)
     });
     
     // Crear documentos de ejemplo

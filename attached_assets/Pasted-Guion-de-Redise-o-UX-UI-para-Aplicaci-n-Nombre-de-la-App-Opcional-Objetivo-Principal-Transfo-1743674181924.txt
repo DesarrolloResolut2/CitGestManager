@@ -1,0 +1,268 @@
+Guion de Rediseño UX/UI para Aplicación [Nombre de la App - Opcional]
+
+Objetivo Principal: Transformar la interfaz de usuario actual ("antigua y fea") en una experiencia moderna, visualmente atractiva (con paleta de colores cálidos), intuitiva y eficiente, alineada con las mejores prácticas de UX/UI y aprovechando la tecnología existente (React, TypeScript, Tailwind CSS).
+
+Filosofía de Diseño:
+
+Centrado en el Usuario: Cada decisión de diseño debe priorizar la facilidad de uso, la claridad y la eficiencia para los roles de usuario definidos (usuario/admin).
+
+Modernidad y Profesionalismo: Adoptar estéticas actuales, limpias y organizadas, que transmitan confianza y competencia.
+
+Calidez y Cercanía: Utilizar una paleta de colores cálidos y elementos visuales amigables para crear un ambiente acogedor, sin sacrificar la profesionalidad.
+
+Consistencia: Mantener una coherencia visual y de interacción en toda la aplicación mediante un sistema de diseño robusto basado en Tailwind CSS.
+
+Intuición: Diseñar flujos de navegación y elementos interactivos que sean fáciles de entender y usar sin necesidad de extensas explicaciones.
+
+Rendimiento y Accesibilidad: Asegurar que la interfaz sea rápida, responsiva y accesible para todos los usuarios.
+
+I. Sistema de Diseño y Identidad Visual (Basado en Tailwind CSS)
+
+Paleta de Colores (Cálida y Moderna):
+
+Primario: Un tono cálido principal (ej. terracota suave, naranja quemado apagado, o un marrón claro sofisticado). Se usará en elementos clave como botones principales, cabeceras activas, elementos destacados.
+
+Secundario: Un color complementario o análogo cálido (ej. un beige arena, un amarillo ocre, o un gris cálido oscuro). Para elementos secundarios, fondos de sección, tags.
+
+Acentos: Un color más vibrante (quizás un azul petróleo suave o un verde musgo para contraste, o un coral brillante) para llamadas a la acción específicas, notificaciones o indicadores importantes. Usar con moderación.
+
+Neutrales: Una gama de grises cálidos (desde casi blanco hasta un gris oscuro para texto) para fondos, bordes, texto principal y secundario. Evitar grises fríos/azulados.
+
+Colores Semánticos: Definir colores específicos y consistentes para estados:
+
+Éxito: Verde cálido/apagado.
+
+Error: Rojo terracota o similar (evitar rojo puro brillante).
+
+Advertencia: Ámbar o naranja suave.
+
+Información: Azul suave o el color de acento si encaja.
+
+Implementación: Definir esta paleta extendiendo el tema de Tailwind en tailwind.config.js.
+
+Tipografía:
+
+Fuente Principal: Elegir una fuente Sans Serif moderna, legible y con buena variedad de pesos (Ej. Inter, Nunito Sans, Poppins). Disponible en Google Fonts para fácil integración.
+
+Jerarquía: Establecer una escala tipográfica clara usando las utilidades de Tailwind (text-xs, text-sm, text-base, text-lg, text-xl, etc.) para títulos, subtítulos, cuerpo de texto, etiquetas, etc. Asegurar suficiente contraste entre el texto y el fondo.
+
+Consistencia: Aplicar consistentemente la jerarquía en toda la app.
+
+Iconografía:
+
+Set de Iconos: Seleccionar un set de iconos moderno y coherente (Ej. Heroicons - ya integrado en Tailwind UI, Feather Icons, Tabler Icons). Usar iconos SVG para escalabilidad y personalización de color/tamaño.
+
+Uso: Utilizar iconos para mejorar la comprensión visual en botones, menús, indicadores de estado, listas, etc., siempre acompañados de texto si la claridad lo requiere (especialmente en la navegación principal).
+
+Espaciado y Rejilla (Layout Grid):
+
+Base: Utilizar la escala de espaciado de Tailwind (basada en rem, a menudo con una base de 4px u 8px) de forma consistente para márgenes, paddings y espacios entre elementos.
+
+Consistencia: Definir patrones de espaciado para componentes comunes (cards, formularios, listas) para mantener un ritmo visual agradable.
+
+Rejilla: Aprovechar las utilidades de Flexbox y Grid de Tailwind para crear layouts estructurados y responsivos.
+
+Bordes y Sombras:
+
+Bordes: Usar bordes sutiles (border-gray-200 o un gris cálido equivalente) para definir contenedores o separar elementos. Considerar radios de borde consistentes (rounded-md, rounded-lg) para suavizar la apariencia.
+
+Sombras: Aplicar sombras sutiles (shadow-sm, shadow-md) para dar profundidad a elementos elevados como cards, modales, dropdowns. Evitar sombras muy oscuras o difusas.
+
+II. Layout Principal y Navegación
+
+Header:
+
+Diseño: Minimalista y fijo (o sticky).
+
+Contenido: Logo de la aplicación (izquierda), quizás el nombre del módulo actual. A la derecha: Icono de notificaciones, menú de usuario (avatar, nombre, opción de perfil/configuración, cerrar sesión). Opcional: un campo de búsqueda global si aplica.
+
+Estilo: Fondo neutro claro o usando el color secundario sutilmente.
+
+Sidebar (Menú Principal):
+
+Diseño: Permanente en escritorio, colapsable a iconos para ganar espacio, y tipo "drawer" (oculto y deslizable) en móvil.
+
+Contenido: Enlaces a los 7 módulos principales (Gobernanza, Proyectos, Territorio, etc.). Usar Icono + Texto. Indicar claramente la sección activa.
+
+Estilo: Fondo ligeramente distinto al área de contenido (quizás un gris cálido muy claro o el secundario). Transiciones suaves al colapsar/expandir.
+
+Roles: Mostrar/ocultar opciones según el rol del usuario (usuario/admin).
+
+Área de Contenido Principal:
+
+Diseño: Espaciosa, limpia, con buen padding alrededor.
+
+Estructura: Título de la página/sección claro y prominente. Uso de "breadcrumbs" (migas de pan) debajo del título si la navegación es profunda dentro de un módulo (Ej: Proyectos > Proyecto X > Tarea Y).
+
+Componentes: Contendrá los componentes específicos de cada módulo (tablas, formularios, mapas, dashboards).
+
+III. Diseño de Componentes Reutilizables (/components)
+
+Botones (Button):
+
+Variantes claras: Primario (color primario), Secundario (outline del primario o color secundario), Terciario/Texto (sin fondo ni borde), Peligro (color de error).
+
+Estados definidos: Default, Hover (ligero cambio de tono/sombra), Focus (outline visible), Disabled (opaco, sin interacción).
+
+Tamaños: Pequeño, Mediano (default), Grande.
+
+Opcional: Con icono (izquierda o derecha).
+
+Formularios (Input, Select, Textarea, Checkbox, Radio):
+
+Diseño limpio, etiquetas claras (encima o al lado).
+
+Espacio adecuado entre campos.
+
+Indicadores visuales para campos requeridos.
+
+Estados claros: Default, Focus (borde acentuado), Error (borde color error, mensaje de error debajo - usar Zod para mensajes), Success, Disabled.
+
+Validación en tiempo real (on blur) sutil. Mensajes de error claros y concisos.
+
+Cards (Card):
+
+Contenedor base para mostrar información encapsulada (ej. resumen de proyecto, detalle de centro CIT).
+
+Padding interno consistente.
+
+Borde sutil o sombra ligera para definición.
+
+Estructura flexible: Header (opcional), Body, Footer (opcional, para acciones).
+
+Tablas (Table):
+
+Diseño limpio, buena legibilidad. Filas con hover sutil. Bordes horizontales opcionales.
+
+Responsividad: En pantallas pequeñas, considerar scroll horizontal o transformar filas en formato "card".
+
+Funcionalidad: Opciones de ordenación (iconos en cabeceras), paginación clara, filtros (si aplica).
+
+Modales (Modal):
+
+Superposición oscura semitransparente.
+
+Contenedor centrado con sombra.
+
+Estructura: Header (título, botón de cerrar X), Body (contenido), Footer (botones de acción: primario y cancelar/secundario).
+
+Cierre al hacer clic fuera o presionar ESC.
+
+Notificaciones/Toasts (Toast - usar useToast hook):
+
+Posición consistente (ej. esquina superior derecha).
+
+Diseño claro con icono y color según el tipo (éxito, error, info, warning).
+
+Desaparición automática con opción de cierre manual.
+
+Indicadores de Carga (Spinner, Skeleton):
+
+Spinners sutiles para acciones cortas.
+
+Skeleton screens (marcadores de posición con animación sutil) para cargas de datos iniciales o secciones completas, mejorando la percepción de rendimiento.
+
+IV. Experiencia de Usuario (UX) y Mejoras
+
+Flujos Intuitivos: Simplificar procesos complejos (creación de proyectos, inscripción a eventos). Usar pasos claros si es necesario (wizards).
+
+Feedback Inmediato: Confirmación visual para acciones (guardado exitoso, error, etc.) mediante toasts o mensajes inline. Estados de carga claros.
+
+Microinteracciones: Animaciones sutiles en hovers, clics, transiciones de página para dar vida a la interfaz sin ser distractivas. (Usar utilidades de transition y animation de Tailwind).
+
+Manejo de Errores: Mensajes de error humanos y útiles. Indicar claramente qué salió mal y cómo solucionarlo. Evitar códigos de error técnicos para el usuario final.
+
+Accesibilidad (A11y):
+
+Usar HTML semántico ( <nav>, <main>, <article>, <aside>, <button>, etc.).
+
+Asegurar contraste de color suficiente (herramientas online para verificar).
+
+Añadir atributos alt descriptivos a las imágenes.
+
+Asegurar navegación completa por teclado (orden de focus lógico, estilos de focus visibles).
+
+Usar atributos ARIA donde sea necesario, especialmente para componentes complejos (modales, dropdowns).
+
+Responsividad: Diseño mobile-first o desktop-first, pero probar exhaustivamente en diferentes tamaños de pantalla (móvil, tablet, escritorio). Asegurar que la funcionalidad clave sea accesible y usable en todas las plataformas.
+
+Onboarding y Ayuda:
+
+Para nuevas funcionalidades complejas, considerar tooltips guiados o un pequeño tour la primera vez.
+
+Sección de Soporte (/soporte) bien organizada y fácil de buscar (FAQs, tutoriales).
+
+V. Consideraciones Específicas por Módulo
+
+Gobernanza: Enfoque en la claridad de la información. Jerarquía visual fuerte para Misión/Visión/Objetivos. Directorio fácil de buscar/filtrar.
+
+Proyectos:
+
+Vista de lista/tabla clara con estados (colores/tags).
+
+Vista de detalle del proyecto bien estructurada.
+
+Posible vista Kanban (tablero) para seguimiento de estados si aplica.
+
+Destacar visualmente los "Proyectos Ejemplares".
+
+Territorio:
+
+El mapa interactivo es clave. Usar una librería moderna (Leaflet, Mapbox GL JS) estilizada acorde al tema.
+
+Marcadores claros para centros CIT. Popups/tooltips informativos al hacer clic/hover.
+
+Filtros para municipios/indicadores fáciles de usar.
+
+Buena performance del mapa, incluso con muchos datos.
+
+Eventos:
+
+Vista de Calendario intuitiva (librería como FullCalendar o similar, estilizada). Vistas mes/semana/día.
+
+Formulario de inscripción simple y claro.
+
+Gestión de asistencia fácil (posiblemente con códigos QR o check-in simple).
+
+Evaluación y Monitoreo:
+
+Dashboards visualmente atractivos y fáciles de entender. Usar gráficos (Chart.js, Recharts) estilizados con la paleta de colores.
+
+Opciones claras para generar y exportar reportes.
+
+Indicadores clave (KPIs) destacados.
+
+Documentos:
+
+Interfaz tipo explorador de archivos o lista robusta.
+
+Potente funcionalidad de búsqueda y filtrado por categorías/metadatos.
+
+Previsualización de documentos si es posible. Iconos claros por tipo de archivo.
+
+Indicadores visuales de control de acceso/permisos.
+
+Soporte:
+
+Sección de FAQs fácilmente navegable/buscable.
+
+Tutoriales en video incrustados de forma limpia.
+
+Formulario de contacto/ayuda claro.
+
+VI. Proceso de Implementación Sugerido
+
+Definir Paleta y Tipografía: Configurar tailwind.config.js.
+
+Desarrollar Componentes Base: Crear/actualizar los componentes en /components aplicando los nuevos estilos y estructura.
+
+Refactorizar Layout Principal: Actualizar Header, Sidebar, estructura de página principal.
+
+Rediseñar Módulo por Módulo: Aplicar los nuevos estilos y componentes a cada una de las 7 páginas/secciones principales. Prestar atención a la UX específica de cada módulo.
+
+Implementar Mejoras UX: Añadir microinteracciones, mejorar feedback, implementar skeleton screens.
+
+Pruebas: Realizar pruebas exhaustivas de usabilidad, responsividad y accesibilidad en diferentes dispositivos y navegadores.
+
+Iterar: Recoger feedback (si es posible de usuarios reales) y realizar ajustes.
+

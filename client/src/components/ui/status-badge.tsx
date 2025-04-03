@@ -1,87 +1,75 @@
-import React from "react";
-import { Badge } from "@/components/ui/badge";
-import { cva } from "class-variance-authority";
+import { HTMLAttributes } from "react";
+import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 
-type StatusBadgeProps = {
-  status: string;
-  className?: string;
-};
-
-// Definir estilos propios para los badges de estado ya que shadcn solo tiene
-// default, secondary, destructive y outline como variantes
-const statusVariants = cva(
-  "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
+// Definir las variantes de status badge
+const statusBadgeVariants = cva(
+  "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/80", // para Activo
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80", // para Pendiente
-        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/80", // para Cancelado
-        outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground", // para estado no reconocido
-        success: "bg-green-100 text-green-800 hover:bg-green-200/90", // para Completado
-        warning: "bg-yellow-100 text-yellow-800 hover:bg-yellow-200/90", // para Pausado
+        active: "bg-success-light text-success",
+        pending: "bg-warning-light text-warning",
+        delayed: "bg-warning text-warning-foreground",
+        completed: "bg-info-light text-info",
+        cancelled: "bg-destructive-light text-destructive",
+        planning: "bg-primary-light text-primary-dark",
+        high: "bg-destructive-light text-destructive",
+        medium: "bg-warning-light text-warning",
+        low: "bg-success-light text-success",
+        strategic: "bg-accent text-accent-foreground",
+        normal: "bg-secondary text-secondary-foreground",
+        limited: "bg-muted text-muted-foreground",
       },
     },
     defaultVariants: {
-      variant: "default",
+      variant: "active",
     },
   }
 );
 
-// Función para obtener configuración de estado
-const getStatusConfig = (status: string) => {
-  status = status.toLowerCase();
-  
-  switch (status) {
-    case "active":
-    case "activo":
-    case "en curso":
-      return {
-        label: "Activo",
-        variant: "default" as const,
-      };
-    case "completed":
-    case "completado":
-    case "finalizado":
-      return {
-        label: "Completado",
-        variant: "success" as const,
-      };
-    case "pending":
-    case "pendiente":
-      return {
-        label: "Pendiente",
-        variant: "secondary" as const,
-      };
-    case "paused":
-    case "pausado":
-      return {
-        label: "Pausado",
-        variant: "warning" as const,
-      };
-    case "cancelled":
-    case "canceled":
-    case "cancelado":
-      return {
-        label: "Cancelado",
-        variant: "destructive" as const,
-      };
-    default:
-      return {
-        label: status.charAt(0).toUpperCase() + status.slice(1),
-        variant: "outline" as const,
-      };
-  }
+export interface StatusBadgeProps
+  extends HTMLAttributes<HTMLDivElement>,
+    VariantProps<typeof statusBadgeVariants> {
+  dot?: boolean;
+}
+
+// Mapa para traducir status a español
+const statusTranslations: Record<string, string> = {
+  active: "Activo",
+  pending: "Pendiente",
+  delayed: "Retrasado",
+  completed: "Completado",
+  cancelled: "Cancelado",
+  planning: "Planificación",
+  high: "Alta",
+  medium: "Media",
+  low: "Baja",
+  strategic: "Estratégico",
+  normal: "Normal",
+  limited: "Limitado",
 };
 
-export function StatusBadge({ status, className }: StatusBadgeProps) {
-  const config = getStatusConfig(status);
-  
-  // Usar nuestros propios estilos en lugar de Badge de shadcn
+export function StatusBadge({
+  className,
+  variant,
+  dot = true,
+  children,
+  ...props
+}: StatusBadgeProps) {
+  // Si no hay children explícitos, usar la traducción del variant
+  const displayText = children || (variant && statusTranslations[variant]) || "";
+
   return (
-    <span className={cn(statusVariants({ variant: config.variant }), className)}>
-      {config.label}
-    </span>
+    <Badge
+      className={cn(statusBadgeVariants({ variant }), className)}
+      {...props}
+    >
+      {dot && (
+        <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-current" />
+      )}
+      {displayText}
+    </Badge>
   );
 }

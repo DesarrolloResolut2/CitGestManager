@@ -1,0 +1,943 @@
+import { 
+  users, type User, type InsertUser, 
+  citCenters, type CITCenter, type InsertCITCenter,
+  citCenterTeamMembers, type CITCenterTeamMember, type InsertCITCenterTeamMember,
+  citCenterAlliances, type CITCenterAlliance, type InsertCITCenterAlliance,
+  citCenterWorkLines, type CITCenterWorkLine, type InsertCITCenterWorkLine,
+  documents, type Document, type InsertDocument,
+  stakeholders, type Stakeholder, type InsertStakeholder,
+  projects, type Project, type InsertProject,
+  events, type Event, type InsertEvent,
+  eventRegistrations, type EventRegistration, type InsertEventRegistration,
+  municipalities, type Municipality, type InsertMunicipality
+} from "@shared/schema";
+import session from "express-session";
+import createMemoryStore from "memorystore";
+import { createCITCenters } from "./citCenters";
+
+// Creamos el tipo MemoryStore
+const MemoryStore = createMemoryStore(session);
+
+export interface IStorage {
+  // Usuarios
+  getUser(id: number): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  
+  // Centros CIT
+  getCITCenters(): Promise<CITCenter[]>;
+  getCITCenter(id: number): Promise<CITCenter | undefined>;
+  createCITCenter(center: InsertCITCenter): Promise<CITCenter>;
+  updateCITCenter(id: number, center: Partial<InsertCITCenter>): Promise<CITCenter | undefined>;
+  
+  // Equipo de Centros CIT
+  getCITCenterTeamMembers(citCenterId: number): Promise<CITCenterTeamMember[]>;
+  getCITCenterTeamMember(id: number): Promise<CITCenterTeamMember | undefined>;
+  createCITCenterTeamMember(member: InsertCITCenterTeamMember): Promise<CITCenterTeamMember>;
+  updateCITCenterTeamMember(id: number, member: Partial<InsertCITCenterTeamMember>): Promise<CITCenterTeamMember | undefined>;
+  
+  // Alianzas de Centros CIT
+  getCITCenterAlliances(citCenterId: number): Promise<CITCenterAlliance[]>;
+  getCITCenterAlliance(id: number): Promise<CITCenterAlliance | undefined>;
+  createCITCenterAlliance(alliance: InsertCITCenterAlliance): Promise<CITCenterAlliance>;
+  updateCITCenterAlliance(id: number, alliance: Partial<InsertCITCenterAlliance>): Promise<CITCenterAlliance | undefined>;
+  
+  // Líneas de trabajo de Centros CIT
+  getCITCenterWorkLines(citCenterId: number): Promise<CITCenterWorkLine[]>;
+  getCITCenterWorkLine(id: number): Promise<CITCenterWorkLine | undefined>;
+  createCITCenterWorkLine(workLine: InsertCITCenterWorkLine): Promise<CITCenterWorkLine>;
+  updateCITCenterWorkLine(id: number, workLine: Partial<InsertCITCenterWorkLine>): Promise<CITCenterWorkLine | undefined>;
+  
+  // Documentos
+  getDocuments(): Promise<Document[]>;
+  getDocumentsByType(type: string): Promise<Document[]>;
+  getDocument(id: number): Promise<Document | undefined>;
+  createDocument(document: InsertDocument): Promise<Document>;
+  
+  // Stakeholders
+  getStakeholders(): Promise<Stakeholder[]>;
+  getStakeholder(id: number): Promise<Stakeholder | undefined>;
+  createStakeholder(stakeholder: InsertStakeholder): Promise<Stakeholder>;
+  
+  // Proyectos
+  getProjects(): Promise<Project[]>;
+  getProjectsWithStatus(status: string): Promise<Project[]>;
+  getExemplaryProjects(): Promise<Project[]>;
+  getProject(id: number): Promise<Project | undefined>;
+  createProject(project: InsertProject): Promise<Project>;
+  updateProject(id: number, project: Partial<InsertProject>): Promise<Project | undefined>;
+  
+  // Eventos
+  getEvents(): Promise<Event[]>;
+  getEvent(id: number): Promise<Event | undefined>;
+  getUpcomingEvents(): Promise<Event[]>;
+  createEvent(event: InsertEvent): Promise<Event>;
+  
+  // Inscripciones a eventos
+  getEventRegistrations(eventId: number): Promise<EventRegistration[]>;
+  getEventRegistration(id: number): Promise<EventRegistration | undefined>;
+  createEventRegistration(registration: InsertEventRegistration): Promise<EventRegistration>;
+  
+  // Municipios
+  getMunicipalities(): Promise<Municipality[]>;
+  getStrategicMunicipalities(): Promise<Municipality[]>;
+  getMunicipality(id: number): Promise<Municipality | undefined>;
+  createMunicipality(municipality: InsertMunicipality): Promise<Municipality>;
+  
+  sessionStore: session.Store;
+}
+
+export class MemStorage implements IStorage {
+  private usersMap: Map<number, User>;
+  private citCentersMap: Map<number, CITCenter>;
+  private citCenterTeamMembersMap: Map<number, CITCenterTeamMember>;
+  private citCenterAlliancesMap: Map<number, CITCenterAlliance>;
+  private citCenterWorkLinesMap: Map<number, CITCenterWorkLine>;
+  private documentsMap: Map<number, Document>;
+  private stakeholdersMap: Map<number, Stakeholder>;
+  private projectsMap: Map<number, Project>;
+  private eventsMap: Map<number, Event>;
+  private eventRegistrationsMap: Map<number, EventRegistration>;
+  private municipalitiesMap: Map<number, Municipality>;
+  
+  sessionStore: session.Store;
+  
+  private currentId: {
+    users: number;
+    citCenters: number;
+    citCenterTeamMembers: number;
+    citCenterAlliances: number;
+    citCenterWorkLines: number;
+    documents: number;
+    stakeholders: number;
+    projects: number;
+    events: number;
+    eventRegistrations: number;
+    municipalities: number;
+  };
+
+  constructor() {
+    this.usersMap = new Map();
+    this.citCentersMap = new Map();
+    this.citCenterTeamMembersMap = new Map();
+    this.citCenterAlliancesMap = new Map();
+    this.citCenterWorkLinesMap = new Map();
+    this.documentsMap = new Map();
+    this.stakeholdersMap = new Map();
+    this.projectsMap = new Map();
+    this.eventsMap = new Map();
+    this.eventRegistrationsMap = new Map();
+    this.municipalitiesMap = new Map();
+    
+    this.currentId = {
+      users: 1,
+      citCenters: 1,
+      citCenterTeamMembers: 1,
+      citCenterAlliances: 1,
+      citCenterWorkLines: 1,
+      documents: 1,
+      stakeholders: 1,
+      projects: 1,
+      events: 1,
+      eventRegistrations: 1,
+      municipalities: 1,
+    };
+    
+    this.sessionStore = new MemoryStore({
+      checkPeriod: 86400000, // limpia sesiones expiradas cada 24h
+    });
+    
+    // Inicializar datos de ejemplo para desarrollo
+    this.initDemoData();
+  }
+
+  // Implementación de usuarios
+  async getUser(id: number): Promise<User | undefined> {
+    return this.usersMap.get(id);
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    return Array.from(this.usersMap.values()).find(
+      (user) => user.username === username,
+    );
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const id = this.currentId.users++;
+    const now = new Date();
+    const user: User = { 
+      ...insertUser, 
+      id,
+      createdAt: now,
+      role: insertUser.role || 'user' // Valor por defecto
+    };
+    this.usersMap.set(id, user);
+    return user;
+  }
+  
+  // Implementación de centros CIT
+  async getCITCenters(): Promise<CITCenter[]> {
+    return Array.from(this.citCentersMap.values());
+  }
+  
+  async getCITCenter(id: number): Promise<CITCenter | undefined> {
+    return this.citCentersMap.get(id);
+  }
+  
+  async createCITCenter(center: InsertCITCenter): Promise<CITCenter> {
+    const id = this.currentId.citCenters++;
+    const now = new Date();
+    const citCenter: CITCenter = {
+      ...center,
+      id,
+      createdAt: now,
+      mission: center.mission || null,
+      vision: center.vision || null,
+      objectives: center.objectives || null,
+      contactPhone: center.contactPhone || null,
+      latitude: center.latitude || null,
+      longitude: center.longitude || null,
+      demographicData: center.demographicData || null,
+      economicData: center.economicData || null,
+      infrastructureData: center.infrastructureData || null,
+      associativeData: center.associativeData || null
+    };
+    this.citCentersMap.set(id, citCenter);
+    return citCenter;
+  }
+  
+  async updateCITCenter(id: number, center: Partial<InsertCITCenter>): Promise<CITCenter | undefined> {
+    const existingCenter = this.citCentersMap.get(id);
+    if (!existingCenter) return undefined;
+    
+    const updatedCenter = { ...existingCenter, ...center };
+    this.citCentersMap.set(id, updatedCenter);
+    return updatedCenter;
+  }
+  
+  // Implementación de equipos de centros CIT
+  async getCITCenterTeamMembers(citCenterId: number): Promise<CITCenterTeamMember[]> {
+    return Array.from(this.citCenterTeamMembersMap.values())
+      .filter(member => member.citCenterId === citCenterId);
+  }
+  
+  async getCITCenterTeamMember(id: number): Promise<CITCenterTeamMember | undefined> {
+    return this.citCenterTeamMembersMap.get(id);
+  }
+  
+  async createCITCenterTeamMember(member: InsertCITCenterTeamMember): Promise<CITCenterTeamMember> {
+    const id = this.currentId.citCenterTeamMembers++;
+    const now = new Date();
+    const newMember: CITCenterTeamMember = {
+      ...member,
+      id,
+      createdAt: now,
+      description: member.description || null,
+      contactEmail: member.contactEmail || null,
+      imagePath: member.imagePath || null
+    };
+    this.citCenterTeamMembersMap.set(id, newMember);
+    return newMember;
+  }
+  
+  async updateCITCenterTeamMember(id: number, member: Partial<InsertCITCenterTeamMember>): Promise<CITCenterTeamMember | undefined> {
+    const existingMember = this.citCenterTeamMembersMap.get(id);
+    if (!existingMember) return undefined;
+    
+    const updatedMember = { ...existingMember, ...member };
+    this.citCenterTeamMembersMap.set(id, updatedMember);
+    return updatedMember;
+  }
+  
+  // Implementación de alianzas de centros CIT
+  async getCITCenterAlliances(citCenterId: number): Promise<CITCenterAlliance[]> {
+    return Array.from(this.citCenterAlliancesMap.values())
+      .filter(alliance => alliance.citCenterId === citCenterId);
+  }
+  
+  async getCITCenterAlliance(id: number): Promise<CITCenterAlliance | undefined> {
+    return this.citCenterAlliancesMap.get(id);
+  }
+  
+  async createCITCenterAlliance(alliance: InsertCITCenterAlliance): Promise<CITCenterAlliance> {
+    const id = this.currentId.citCenterAlliances++;
+    const now = new Date();
+    const newAlliance: CITCenterAlliance = {
+      ...alliance,
+      id,
+      createdAt: now,
+      description: alliance.description || null,
+      startDate: alliance.startDate || null,
+      endDate: alliance.endDate || null,
+      contactPerson: alliance.contactPerson || null,
+      contactEmail: alliance.contactEmail || null,
+      logoPath: alliance.logoPath || null
+    };
+    this.citCenterAlliancesMap.set(id, newAlliance);
+    return newAlliance;
+  }
+  
+  async updateCITCenterAlliance(id: number, alliance: Partial<InsertCITCenterAlliance>): Promise<CITCenterAlliance | undefined> {
+    const existingAlliance = this.citCenterAlliancesMap.get(id);
+    if (!existingAlliance) return undefined;
+    
+    const updatedAlliance = { ...existingAlliance, ...alliance };
+    this.citCenterAlliancesMap.set(id, updatedAlliance);
+    return updatedAlliance;
+  }
+  
+  // Implementación de líneas de trabajo de centros CIT
+  async getCITCenterWorkLines(citCenterId: number): Promise<CITCenterWorkLine[]> {
+    return Array.from(this.citCenterWorkLinesMap.values())
+      .filter(workLine => workLine.citCenterId === citCenterId);
+  }
+  
+  async getCITCenterWorkLine(id: number): Promise<CITCenterWorkLine | undefined> {
+    return this.citCenterWorkLinesMap.get(id);
+  }
+  
+  async createCITCenterWorkLine(workLine: InsertCITCenterWorkLine): Promise<CITCenterWorkLine> {
+    const id = this.currentId.citCenterWorkLines++;
+    const now = new Date();
+    const newWorkLine: CITCenterWorkLine = {
+      ...workLine,
+      id,
+      createdAt: now,
+      objectives: workLine.objectives || null,
+      responsibleId: workLine.responsibleId || null,
+      startDate: workLine.startDate || null,
+      endDate: workLine.endDate || null
+    };
+    this.citCenterWorkLinesMap.set(id, newWorkLine);
+    return newWorkLine;
+  }
+  
+  async updateCITCenterWorkLine(id: number, workLine: Partial<InsertCITCenterWorkLine>): Promise<CITCenterWorkLine | undefined> {
+    const existingWorkLine = this.citCenterWorkLinesMap.get(id);
+    if (!existingWorkLine) return undefined;
+    
+    const updatedWorkLine = { ...existingWorkLine, ...workLine };
+    this.citCenterWorkLinesMap.set(id, updatedWorkLine);
+    return updatedWorkLine;
+  }
+  
+  // Implementación de documentos
+  async getDocuments(): Promise<Document[]> {
+    return Array.from(this.documentsMap.values());
+  }
+  
+  async getDocumentsByType(type: string): Promise<Document[]> {
+    return Array.from(this.documentsMap.values()).filter(doc => doc.type === type);
+  }
+  
+  async getDocument(id: number): Promise<Document | undefined> {
+    return this.documentsMap.get(id);
+  }
+  
+  async createDocument(document: InsertDocument): Promise<Document> {
+    const id = this.currentId.documents++;
+    const now = new Date();
+    const newDocument: Document = {
+      ...document,
+      id,
+      updatedAt: now,
+      createdAt: now,
+      description: document.description || null
+    };
+    this.documentsMap.set(id, newDocument);
+    return newDocument;
+  }
+  
+  // Implementación de stakeholders
+  async getStakeholders(): Promise<Stakeholder[]> {
+    return Array.from(this.stakeholdersMap.values());
+  }
+  
+  async getStakeholder(id: number): Promise<Stakeholder | undefined> {
+    return this.stakeholdersMap.get(id);
+  }
+  
+  async createStakeholder(stakeholder: InsertStakeholder): Promise<Stakeholder> {
+    const id = this.currentId.stakeholders++;
+    const now = new Date();
+    const newStakeholder: Stakeholder = {
+      ...stakeholder,
+      id,
+      createdAt: now,
+      contactEmail: stakeholder.contactEmail || null,
+      contactPhone: stakeholder.contactPhone || null,
+      description: stakeholder.description || null,
+      contactPerson: stakeholder.contactPerson || null,
+      isActive: stakeholder.isActive ?? true
+    };
+    this.stakeholdersMap.set(id, newStakeholder);
+    return newStakeholder;
+  }
+  
+  // Implementación de proyectos
+  async getProjects(): Promise<Project[]> {
+    return Array.from(this.projectsMap.values());
+  }
+  
+  async getProjectsWithStatus(status: string): Promise<Project[]> {
+    return Array.from(this.projectsMap.values()).filter(project => project.status === status);
+  }
+  
+  async getExemplaryProjects(): Promise<Project[]> {
+    return Array.from(this.projectsMap.values()).filter(project => project.isExemplary);
+  }
+  
+  async getProject(id: number): Promise<Project | undefined> {
+    return this.projectsMap.get(id);
+  }
+  
+  async createProject(project: InsertProject): Promise<Project> {
+    const id = this.currentId.projects++;
+    const now = new Date();
+    const newProject: Project = {
+      ...project,
+      id,
+      createdAt: now,
+      updatedAt: now,
+      endDate: project.endDate || null,
+      indicators: project.indicators || null,
+      municipalityId: project.municipalityId || null,
+      isExemplary: project.isExemplary || null
+    };
+    this.projectsMap.set(id, newProject);
+    return newProject;
+  }
+  
+  async updateProject(id: number, project: Partial<InsertProject>): Promise<Project | undefined> {
+    const existingProject = this.projectsMap.get(id);
+    if (!existingProject) return undefined;
+    
+    const now = new Date();
+    const updatedProject = { 
+      ...existingProject, 
+      ...project,
+      updatedAt: now 
+    };
+    this.projectsMap.set(id, updatedProject);
+    return updatedProject;
+  }
+  
+  // Implementación de eventos
+  async getEvents(): Promise<Event[]> {
+    return Array.from(this.eventsMap.values());
+  }
+  
+  async getEvent(id: number): Promise<Event | undefined> {
+    return this.eventsMap.get(id);
+  }
+  
+  async getUpcomingEvents(): Promise<Event[]> {
+    const now = new Date();
+    return Array.from(this.eventsMap.values())
+      .filter(event => new Date(event.eventDate) >= now)
+      .sort((a, b) => new Date(a.eventDate).getTime() - new Date(b.eventDate).getTime());
+  }
+  
+  async createEvent(event: InsertEvent): Promise<Event> {
+    const id = this.currentId.events++;
+    const now = new Date();
+    const newEvent: Event = {
+      ...event,
+      id,
+      createdAt: now,
+      duration: event.duration || null,
+      capacity: event.capacity || null,
+      isVirtual: event.isVirtual || null,
+      virtualLink: event.virtualLink || null
+    };
+    this.eventsMap.set(id, newEvent);
+    return newEvent;
+  }
+  
+  // Implementación de inscripciones a eventos
+  async getEventRegistrations(eventId: number): Promise<EventRegistration[]> {
+    return Array.from(this.eventRegistrationsMap.values())
+      .filter(registration => registration.eventId === eventId);
+  }
+  
+  async getEventRegistration(id: number): Promise<EventRegistration | undefined> {
+    return this.eventRegistrationsMap.get(id);
+  }
+  
+  async createEventRegistration(registration: InsertEventRegistration): Promise<EventRegistration> {
+    const id = this.currentId.eventRegistrations++;
+    const now = new Date();
+    const newRegistration: EventRegistration = {
+      ...registration,
+      id,
+      registrationDate: now,
+      attended: registration.attended || null
+    };
+    this.eventRegistrationsMap.set(id, newRegistration);
+    return newRegistration;
+  }
+  
+  // Implementación de municipios
+  async getMunicipalities(): Promise<Municipality[]> {
+    return Array.from(this.municipalitiesMap.values());
+  }
+  
+  async getStrategicMunicipalities(): Promise<Municipality[]> {
+    return Array.from(this.municipalitiesMap.values())
+      .filter(municipality => municipality.isStrategic);
+  }
+  
+  async getMunicipality(id: number): Promise<Municipality | undefined> {
+    return this.municipalitiesMap.get(id);
+  }
+  
+  async createMunicipality(municipality: InsertMunicipality): Promise<Municipality> {
+    const id = this.currentId.municipalities++;
+    const newMunicipality: Municipality = {
+      ...municipality,
+      id,
+      latitude: municipality.latitude || null,
+      longitude: municipality.longitude || null,
+      population: municipality.population || null,
+      area: municipality.area || null,
+      isStrategic: municipality.isStrategic || null
+    };
+    this.municipalitiesMap.set(id, newMunicipality);
+    return newMunicipality;
+  }
+  
+  // Inicializar datos de ejemplo
+  private initDemoData() {
+    // Esta función se usa solo para desarrollo - En producción, los datos vendrían de la base de datos
+    
+    // Crear usuarios de ejemplo
+    const adminUser = this.createUser({
+      username: "admin",
+      password: "admin123", // En producción usaríamos contraseñas hasheadas
+      fullName: "Administrador Sistema",
+      email: "admin@citgest.org",
+      role: "admin",
+    });
+    
+    const userNormal = this.createUser({
+      username: "usuario",
+      password: "usuario123",
+      fullName: "Usuario General",
+      email: "usuario@citgest.org",
+      role: "user",
+    });
+    
+    // Crear centros CIT de ejemplo
+    const centro1 = this.createCITCenter({
+      name: "CIT Teruel",
+      mission: "Potenciar la innovación territorial en la zona de Teruel",
+      vision: "Ser un referente de desarrollo territorial sostenible y lucha contra la despoblación",
+      objectives: "Mejorar la calidad de vida, desarrollar tecnologías apropiadas, fortalecer capacidades locales",
+      location: "Teruel",
+      contactEmail: "citteruel@citgest.org",
+      contactPhone: "+34 978 345 678",
+      latitude: "40.3456",
+      longitude: "-1.1065",
+      demographicData: {
+        poblacion_total: 142368,
+        densidad: 9.1,
+        poblacion_rural: "68%",
+        envejecimiento: "32%",
+        despoblacion_anual: "-1.8%"
+      },
+      economicData: {
+        pib_per_capita: "19.800€",
+        tasa_paro: "11.3%",
+        sectores: {
+          agricultura: "12%",
+          industria: "18%",
+          construccion: "8%",
+          servicios: "62%"
+        },
+        empresas_innovadoras: 87
+      },
+      infrastructureData: {
+        km_carreteras: 3245,
+        hospitales: 3,
+        centros_educativos: 78,
+        cobertura_internet: "86%"
+      },
+      associativeData: {
+        asociaciones_vecinales: 45,
+        cooperativas: 23,
+        fundaciones: 12,
+        grupos_accion_local: 7
+      }
+    });
+    
+    const centro2 = this.createCITCenter({
+      name: "CIT Badajoz",
+      mission: "Impulsar el desarrollo económico y social sostenible de la región a través de la innovación territorial",
+      vision: "Convertir a Badajoz en un polo de atracción para emprendedores y proyectos innovadores",
+      objectives: "Dinamizar la economía local, fomentar el emprendimiento, mejorar la conectividad territorial",
+      location: "Badajoz",
+      contactEmail: "citbadajoz@citgest.org",
+      contactPhone: "+34 924 567 890",
+      latitude: "38.8786",
+      longitude: "-6.9701", 
+      demographicData: {
+        poblacion_total: 676376,
+        densidad: 32.5,
+        poblacion_rural: "42%",
+        envejecimiento: "22%",
+        despoblacion_anual: "-0.5%"
+      },
+      economicData: {
+        pib_per_capita: "21.500€",
+        tasa_paro: "14.2%",
+        sectores: {
+          agricultura: "15%",
+          industria: "12%",
+          construccion: "9%",
+          servicios: "64%"
+        },
+        empresas_innovadoras: 134
+      },
+      infrastructureData: {
+        km_carreteras: 5120,
+        hospitales: 8,
+        centros_educativos: 256,
+        cobertura_internet: "92%"
+      },
+      associativeData: {
+        asociaciones_vecinales: 87,
+        cooperativas: 56,
+        fundaciones: 23,
+        grupos_accion_local: 12
+      }
+    });
+    
+    const centro3 = this.createCITCenter({
+      name: "CIT Cáceres",
+      mission: "Promover la innovación y el desarrollo sostenible en áreas rurales",
+      vision: "Transformar los desafíos territoriales en oportunidades de desarrollo",
+      objectives: "Mejorar la calidad de vida, reducir la brecha digital, fortalecer el tejido empresarial local",
+      location: "Cáceres",
+      contactEmail: "citcaceres@citgest.org",
+      contactPhone: "+34 927 789 012",
+      latitude: "39.4759",
+      longitude: "-6.3727",
+      demographicData: {
+        poblacion_total: 395825,
+        densidad: 20.8,
+        poblacion_rural: "48%",
+        envejecimiento: "24%",
+        despoblacion_anual: "-0.8%"
+      },
+      economicData: {
+        pib_per_capita: "20.700€",
+        tasa_paro: "15.1%",
+        sectores: {
+          agricultura: "16%",
+          industria: "11%",
+          construccion: "8%",
+          servicios: "65%"
+        },
+        empresas_innovadoras: 98
+      },
+      infrastructureData: {
+        km_carreteras: 4230,
+        hospitales: 5,
+        centros_educativos: 189,
+        cobertura_internet: "88%"
+      },
+      associativeData: {
+        asociaciones_vecinales: 65,
+        cooperativas: 43,
+        fundaciones: 18,
+        grupos_accion_local: 9
+      }
+    });
+    
+    // Crear equipos de los centros CIT
+    const miembro1_centro1 = this.createCITCenterTeamMember({
+      citCenterId: 1, // CIT Teruel
+      name: "Ana García Martínez",
+      position: "Directora",
+      description: "Doctora en Desarrollo Rural con más de 15 años de experiencia en gestión de proyectos de innovación territorial.",
+      contactEmail: "agarcia@citteruel.org",
+      imagePath: "/images/team/agarcia.jpg"
+    });
+    
+    const miembro2_centro1 = this.createCITCenterTeamMember({
+      citCenterId: 1, // CIT Teruel
+      name: "Carlos Sánchez López",
+      position: "Responsable de Proyectos",
+      description: "Ingeniero agrónomo especializado en tecnologías aplicadas al sector primario.",
+      contactEmail: "csanchez@citteruel.org",
+      imagePath: "/images/team/csanchez.jpg"
+    });
+    
+    const miembro3_centro1 = this.createCITCenterTeamMember({
+      citCenterId: 1, // CIT Teruel
+      name: "Laura Fernández Ruiz",
+      position: "Técnica de Innovación",
+      description: "Especialista en metodologías participativas y procesos de co-creación.",
+      contactEmail: "lfernandez@citteruel.org",
+      imagePath: "/images/team/lfernandez.jpg"
+    });
+    
+    const miembro1_centro2 = this.createCITCenterTeamMember({
+      citCenterId: 2, // CIT Badajoz
+      name: "Javier Rodríguez Torres",
+      position: "Director",
+      description: "MBA con especialización en desarrollo regional. Amplia experiencia en gestión de fondos europeos.",
+      contactEmail: "jrodriguez@citbadajoz.org",
+      imagePath: "/images/team/jrodriguez.jpg"
+    });
+    
+    const miembro2_centro2 = this.createCITCenterTeamMember({
+      citCenterId: 2, // CIT Badajoz
+      name: "Elena Moreno Gil",
+      position: "Coordinadora de Alianzas",
+      description: "Especialista en creación de redes y ecosistemas de innovación.",
+      contactEmail: "emoreno@citbadajoz.org",
+      imagePath: "/images/team/emoreno.jpg"
+    });
+    
+    // Crear alianzas de los centros CIT
+    const alianza1_centro1 = this.createCITCenterAlliance({
+      citCenterId: 1, // CIT Teruel
+      name: "Universidad de Zaragoza",
+      type: "academia",
+      description: "Colaboración en investigación aplicada y transferencia de conocimiento.",
+      startDate: new Date(2022, 3, 15),
+      status: "activa",
+      contactPerson: "Dr. Miguel Álvarez",
+      contactEmail: "malvarez@unizar.es",
+      logoPath: "/images/alliances/unizar.png"
+    });
+    
+    const alianza2_centro1 = this.createCITCenterAlliance({
+      citCenterId: 1, // CIT Teruel
+      name: "Cooperativa Agrícola Teruel",
+      type: "privada",
+      description: "Alianza para la implementación de tecnologías en el sector agrícola.",
+      startDate: new Date(2023, 1, 10),
+      status: "activa",
+      contactPerson: "Lucía Pérez",
+      contactEmail: "lperez@coopteruel.com",
+      logoPath: "/images/alliances/coopteruel.png"
+    });
+    
+    const alianza1_centro2 = this.createCITCenterAlliance({
+      citCenterId: 2, // CIT Badajoz
+      name: "Junta de Extremadura",
+      type: "pública",
+      description: "Marco de colaboración para el desarrollo de políticas de innovación territorial.",
+      startDate: new Date(2021, 9, 5),
+      status: "activa",
+      contactPerson: "Manuel Vega",
+      contactEmail: "mvega@juntaex.es",
+      logoPath: "/images/alliances/juntaex.png"
+    });
+    
+    // Crear líneas de trabajo de los centros CIT
+    const linea1_centro1 = this.createCITCenterWorkLine({
+      citCenterId: 1, // CIT Teruel
+      name: "Digitalización del sector agroalimentario",
+      description: "Implementación de tecnologías digitales en la cadena de valor agroalimentaria.",
+      objectives: "Mejorar la productividad, optimizar recursos, reducir el impacto ambiental.",
+      status: "activa",
+      responsibleId: 2, // Carlos Sánchez
+      startDate: new Date(2022, 5, 1)
+    });
+    
+    const linea2_centro1 = this.createCITCenterWorkLine({
+      citCenterId: 1, // CIT Teruel
+      name: "Turismo sostenible e innovador",
+      description: "Desarrollo de nuevos modelos de turismo rural basados en la identidad territorial.",
+      objectives: "Diversificar la economía local, preservar el patrimonio cultural, generar nuevas oportunidades de empleo.",
+      status: "activa",
+      responsibleId: 3, // Laura Fernández
+      startDate: new Date(2023, 2, 15)
+    });
+    
+    const linea1_centro2 = this.createCITCenterWorkLine({
+      citCenterId: 2, // CIT Badajoz
+      name: "Hub de emprendimiento rural",
+      description: "Creación de espacios de coworking y aceleración de proyectos en entornos rurales.",
+      objectives: "Atraer y retener talento, generar nuevas iniciativas empresariales, crear redes de colaboración.",
+      status: "activa",
+      responsibleId: 4, // Javier Rodríguez
+      startDate: new Date(2022, 8, 1)
+    });
+    
+    // Crear documentos de ejemplo
+    const doc1 = this.createDocument({
+      title: "Guía de Innovación Territorial",
+      description: "Documento con lineamientos para la innovación en territorios rurales",
+      type: "guía",
+      filePath: "/documentos/guia-innovacion-v1.pdf",
+      fileType: "application/pdf",
+      uploadedBy: 1, // admin
+    });
+    
+    const doc2 = this.createDocument({
+      title: "Normativa de Centros CIT 2025",
+      description: "Marco regulatorio oficial para los centros de innovación territorial",
+      type: "normativa",
+      filePath: "/documentos/normativa-cit-2025.pdf",
+      fileType: "application/pdf",
+      uploadedBy: 1, // admin
+    });
+    
+    const doc3 = this.createDocument({
+      title: "Informe anual de impacto territorial",
+      type: "reporte",
+      filePath: "/documentos/informe-2024.pdf",
+      fileType: "application/pdf",
+      uploadedBy: 2, // usuario
+    });
+    
+    // Crear stakeholders de ejemplo
+    const stakeholder1 = this.createStakeholder({
+      name: "Ministerio de Innovación",
+      type: "gobierno",
+      contactPerson: "Dra. María López",
+      contactEmail: "mlopez@gobierno.org",
+      contactPhone: "+34 911 222 333",
+      description: "Entidad gubernamental encargada de las políticas de innovación",
+      isActive: true,
+    });
+    
+    const stakeholder2 = this.createStakeholder({
+      name: "Universidad Politécnica",
+      type: "academia",
+      contactPerson: "Dr. Carlos Martínez",
+      contactEmail: "cmartinez@unipolitecnica.edu",
+      description: "Institución educativa con foco en investigación aplicada",
+      isActive: true,
+    });
+    
+    const stakeholder3 = this.createStakeholder({
+      name: "Asociación de Municipios",
+      type: "sociedad civil",
+      contactEmail: "info@asocmunicipios.org",
+      isActive: true,
+    });
+    
+    // Crear municipios de ejemplo
+    const municipio1 = this.createMunicipality({
+      name: "San Martín de la Vega",
+      population: 18952,
+      area: 105,
+      isStrategic: true,
+      latitude: "40.2085",
+      longitude: "-3.5681",
+    });
+    
+    const municipio2 = this.createMunicipality({
+      name: "Villaverde de Montejo",
+      population: 823,
+      area: 25,
+      isStrategic: false,
+      latitude: "41.5229",
+      longitude: "-3.6742",
+    });
+    
+    const municipio3 = this.createMunicipality({
+      name: "Almazán",
+      population: 4500,
+      area: 166,
+      isStrategic: true,
+      latitude: "41.4836",
+      longitude: "-2.5307",
+    });
+    
+    // Crear proyectos de ejemplo
+    const proyecto1 = this.createProject({
+      name: "Digitalización de la agricultura",
+      description: "Proyecto piloto para implementar tecnologías IoT en cultivos tradicionales",
+      responsibleId: 1, // admin
+      status: "activo",
+      startDate: "2024-01-15",
+      endDate: "2025-06-30",
+      indicators: {
+        "hectareas_cubiertas": 250,
+        "sensores_instalados": 45,
+        "agricultores_capacitados": 120
+      },
+      municipalityId: 1, // San Martín de la Vega
+      isExemplary: true,
+    });
+    
+    const proyecto2 = this.createProject({
+      name: "Gestión sostenible de residuos",
+      description: "Implementación de sistema integral de gestión de residuos urbanos",
+      responsibleId: 2, // usuario
+      status: "planificación",
+      startDate: "2024-04-01",
+      municipalityId: 3, // Almazán
+    });
+    
+    const proyecto3 = this.createProject({
+      name: "Laboratorio de innovación rural",
+      description: "Espacio de co-creación para soluciones adaptadas a territorios rurales",
+      responsibleId: 1, // admin
+      status: "completado",
+      startDate: "2023-07-10",
+      endDate: "2024-02-28",
+      municipalityId: 2, // Villaverde de Montejo
+    });
+    
+    // Crear eventos de ejemplo
+    const formatDate = (date: Date): string => {
+      return date.toISOString().split('T')[0] + 'T' + date.toTimeString().split(' ')[0];
+    };
+    
+    const fechaHoy = new Date();
+    const fecha7dias = new Date(fechaHoy.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const fecha14dias = new Date(fechaHoy.getTime() + 14 * 24 * 60 * 60 * 1000);
+    const fecha3dias = new Date(fechaHoy.getTime() + 3 * 24 * 60 * 60 * 1000);
+    
+    const evento1 = this.createEvent({
+      title: "Workshop: Innovación territorial participativa",
+      description: "Taller práctico sobre metodologías de innovación territorial con enfoque participativo",
+      location: "Sede CIT Norte",
+      eventDate: formatDate(fecha7dias),
+      duration: 180, // 3 horas
+      capacity: 30,
+      organizerId: 1, // admin
+    });
+    
+    const evento2 = this.createEvent({
+      title: "Seminario virtual: Financiación de proyectos rurales",
+      description: "Presentación de oportunidades de financiación para iniciativas de desarrollo rural",
+      location: "Online",
+      eventDate: formatDate(fecha14dias),
+      isVirtual: true,
+      virtualLink: "https://meet.citgest.org/seminario-financiacion",
+      organizerId: 2, // usuario
+    });
+    
+    const evento3 = this.createEvent({
+      title: "Presentación de resultados: Proyectos piloto 2024",
+      description: "Presentación oficial de los resultados de los proyectos piloto realizados durante 2024",
+      location: "Salón de actos, Ministerio de Innovación",
+      eventDate: formatDate(fecha3dias),
+      duration: 240, // 4 horas
+      organizerId: 1, // admin
+    });
+    
+    // Crear inscripciones a eventos de ejemplo
+    const inscripcion1 = this.createEventRegistration({
+      eventId: 1, // Workshop
+      userId: 2, // usuario
+      attended: null,
+    });
+    
+    const inscripcion2 = this.createEventRegistration({
+      eventId: 2, // Seminario virtual
+      userId: 1, // admin
+      attended: null,
+    });
+  }
+}
+
+export const storage = new MemStorage();

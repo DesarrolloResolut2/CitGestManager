@@ -13,6 +13,7 @@ import {
 } from "@shared/schema";
 import session from "express-session";
 import createMemoryStore from "memorystore";
+import { createCITCenters } from "./citCenters";
 
 // Creamos el tipo MemoryStore
 const MemoryStore = createMemoryStore(session);
@@ -527,132 +528,7 @@ export class MemStorage implements IStorage {
     });
     
     // Crear centros CIT de ejemplo
-    const centro1 = this.createCITCenter({
-      name: "CIT Teruel",
-      mission: "Potenciar la innovación territorial en la zona de Teruel",
-      vision: "Ser un referente de desarrollo territorial sostenible y lucha contra la despoblación",
-      objectives: "Mejorar la calidad de vida, desarrollar tecnologías apropiadas, fortalecer capacidades locales",
-      location: "Teruel",
-      contactEmail: "citteruel@citgest.org",
-      contactPhone: "+34 978 345 678",
-      latitude: "40.3456",
-      longitude: "-1.1065",
-      demographicData: {
-        poblacion_total: 142368,
-        densidad: 9.1,
-        poblacion_rural: "68%",
-        envejecimiento: "32%",
-        despoblacion_anual: "-1.8%"
-      },
-      economicData: {
-        pib_per_capita: "19.800€",
-        tasa_paro: "11.3%",
-        sectores: {
-          agricultura: "12%",
-          industria: "18%",
-          construccion: "8%",
-          servicios: "62%"
-        },
-        empresas_innovadoras: 87
-      },
-      infrastructureData: {
-        km_carreteras: 3245,
-        hospitales: 3,
-        centros_educativos: 78,
-        cobertura_internet: "86%"
-      },
-      associativeData: {
-        asociaciones_vecinales: 45,
-        cooperativas: 23,
-        fundaciones: 12,
-        grupos_accion_local: 7
-      }
-    });
-    
-    const centro2 = this.createCITCenter({
-      name: "CIT Badajoz",
-      mission: "Impulsar el desarrollo económico y social sostenible de la región a través de la innovación territorial",
-      vision: "Convertir a Badajoz en un polo de atracción para emprendedores y proyectos innovadores",
-      objectives: "Dinamizar la economía local, fomentar el emprendimiento, mejorar la conectividad territorial",
-      location: "Badajoz",
-      contactEmail: "citbadajoz@citgest.org",
-      contactPhone: "+34 924 567 890",
-      latitude: "38.8786",
-      longitude: "-6.9701", 
-      demographicData: {
-        poblacion_total: 676376,
-        densidad: 32.5,
-        poblacion_rural: "42%",
-        envejecimiento: "22%",
-        despoblacion_anual: "-0.5%"
-      },
-      economicData: {
-        pib_per_capita: "21.500€",
-        tasa_paro: "14.2%",
-        sectores: {
-          agricultura: "15%",
-          industria: "12%",
-          construccion: "9%",
-          servicios: "64%"
-        },
-        empresas_innovadoras: 134
-      },
-      infrastructureData: {
-        km_carreteras: 5120,
-        hospitales: 8,
-        centros_educativos: 256,
-        cobertura_internet: "92%"
-      },
-      associativeData: {
-        asociaciones_vecinales: 87,
-        cooperativas: 56,
-        fundaciones: 23,
-        grupos_accion_local: 12
-      }
-    });
-    
-    const centro3 = this.createCITCenter({
-      name: "CIT Cáceres",
-      mission: "Promover la innovación y el desarrollo sostenible en áreas rurales",
-      vision: "Transformar los desafíos territoriales en oportunidades de desarrollo",
-      objectives: "Mejorar la calidad de vida, reducir la brecha digital, fortalecer el tejido empresarial local",
-      location: "Cáceres",
-      contactEmail: "citcaceres@citgest.org",
-      contactPhone: "+34 927 789 012",
-      latitude: "39.4759",
-      longitude: "-6.3727",
-      demographicData: {
-        poblacion_total: 395825,
-        densidad: 20.8,
-        poblacion_rural: "48%",
-        envejecimiento: "24%",
-        despoblacion_anual: "-0.8%"
-      },
-      economicData: {
-        pib_per_capita: "20.700€",
-        tasa_paro: "15.1%",
-        sectores: {
-          agricultura: "16%",
-          industria: "11%",
-          construccion: "8%",
-          servicios: "65%"
-        },
-        empresas_innovadoras: 98
-      },
-      infrastructureData: {
-        km_carreteras: 4230,
-        hospitales: 5,
-        centros_educativos: 189,
-        cobertura_internet: "88%"
-      },
-      associativeData: {
-        asociaciones_vecinales: 65,
-        cooperativas: 43,
-        fundaciones: 18,
-        grupos_accion_local: 9
-      }
-    });
-    
+    createCITCenters(this.createCITCenter.bind(this));
     // Crear equipos de los centros CIT
     const miembro1_centro1 = this.createCITCenterTeamMember({
       citCenterId: 1, // CIT Teruel

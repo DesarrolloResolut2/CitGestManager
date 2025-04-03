@@ -35,6 +35,11 @@ export const citCenters = pgTable("cit_centers", {
   economicData: json("economic_data"), // Datos económicos
   infrastructureData: json("infrastructure_data"), // Datos de infraestructura
   associativeData: json("associative_data"), // Tejido asociativo
+  // Datos adicionales para la visualización
+  workLines: text("work_lines"), // Líneas de trabajo principales (texto separado por comas)
+  allianceCount: integer("alliance_count"), // Número de alianzas
+  teamSize: integer("team_size"), // Tamaño del equipo
+  status: text("status").default("active"), // Estado del centro (activo, inactivo, etc.)
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

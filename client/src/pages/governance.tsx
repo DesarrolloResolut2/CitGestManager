@@ -161,7 +161,16 @@ export default function Governance() {
                           )}
                         </div>
                         
-                        <Button variant="outline" size="sm" className="w-full mt-2">
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="w-full mt-2 hover:bg-primary hover:text-white transition-colors duration-200"
+                          onClick={() => {
+                            // Implementación de interacción para ver detalles del centro
+                            alert(`Viendo detalles completos de ${center.name}`);
+                            // Aquí iría la navegación a la pantalla de detalles o apertura de modal
+                          }}
+                        >
                           Ver detalle completo
                           <ArrowRightIcon className="h-3.5 w-3.5 ml-1" />
                         </Button>
@@ -215,7 +224,16 @@ export default function Governance() {
                             <p className="text-sm text-neutral-500 mb-3">{doc.description || 'Sin descripción'}</p>
                             <div className="flex justify-between items-center">
                               <Badge variant="outline">Normativa oficial</Badge>
-                              <Button size="sm" variant="outline" className="gap-1">
+                              <Button 
+                                size="sm" 
+                                variant="outline" 
+                                className="gap-1 hover:bg-primary hover:text-white transition-colors duration-200"
+                                onClick={() => {
+                                  // Implementación de interacción para descargar documento
+                                  alert(`Descargando documento: ${doc.title}`);
+                                  // Aquí iría la lógica de descarga
+                                }}
+                              >
                                 <ArrowRightIcon className="h-4 w-4" />
                                 Descargar
                               </Button>
@@ -311,7 +329,17 @@ export default function Governance() {
                           <Badge variant={stakeholder.isActive ? "default" : "secondary"} className="text-xs">
                             {stakeholder.isActive ? "Activo" : "Inactivo"}
                           </Badge>
-                          <Button size="sm" variant="ghost" className="h-8 w-8 p-0">
+                          <Button 
+                            size="sm" 
+                            variant="ghost" 
+                            className="h-8 w-8 p-0 hover:bg-primary/10 hover:text-primary transition-colors duration-200"
+                            onClick={() => {
+                              // Implementación de interacción para ver conexiones del stakeholder
+                              alert(`Mostrando red de contactos para ${stakeholder.name}`);
+                              // Aquí iría la lógica para mostrar la red de contactos
+                            }}
+                            title="Ver red de contactos"
+                          >
                             <NetworkIcon className="h-4 w-4" />
                           </Button>
                         </div>

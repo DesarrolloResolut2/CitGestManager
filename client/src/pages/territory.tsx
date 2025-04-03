@@ -5,8 +5,8 @@ import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { MapPlaceholder } from "@/components/ui/map-placeholder";
 import { Skeleton } from "@/components/ui/skeleton";
+import { InteractiveMap } from "@/components/ui/interactive-map";
 import { 
   MapIcon, 
   MapPinIcon, 
@@ -75,6 +75,10 @@ const AreaIndicator = ({
 
 export default function Territory() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [showCitCenters, setShowCitCenters] = useState(true);
+  const [showMunicipalities, setShowMunicipalities] = useState(true);
+  const [showPriorityAreas, setShowPriorityAreas] = useState(true);
+  const [showProjects, setShowProjects] = useState(true);
   
   // Consulta para obtener métricas de territorio (esto se conectaría a tu API real)
   const { data, isLoading } = useQuery({
@@ -84,6 +88,29 @@ export default function Territory() {
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
   };
+
+  // Datos de muestra para el mapa interactivo
+  const mapLocations = [
+    // Centros CIT
+    { id: 1, name: "Centro CIT Soria", position: [41.7636, -2.4649], type: "citCenter", description: "Centro de Innovación Territorial de Soria" },
+    { id: 2, name: "Centro CIT Cuenca", position: [40.0718, -2.1343], type: "citCenter", description: "Centro de Innovación Territorial de Cuenca" },
+    { id: 3, name: "Centro CIT Teruel", position: [40.3456, -1.1065], type: "citCenter", description: "Centro de Innovación Territorial de Teruel" },
+    
+    // Municipios
+    { id: 4, name: "Albarracín", position: [40.4082, -1.4445], type: "municipality", description: "Municipio con menos de 5000 habitantes" },
+    { id: 5, name: "Sigüenza", position: [41.0667, -2.6333], type: "municipality", description: "Municipio con menos de 5000 habitantes" },
+    { id: 6, name: "Medinaceli", position: [41.1728, -2.4338], type: "municipality", description: "Municipio con menos de 5000 habitantes" },
+    { id: 7, name: "Almazán", position: [41.4833, -2.5333], type: "municipality", description: "Municipio con menos de 5000 habitantes" },
+    
+    // Áreas prioritarias
+    { id: 8, name: "Serranía Celtibérica", position: [40.9, -2.1], type: "priorityArea", description: "Área prioritaria de intervención por despoblación" },
+    { id: 9, name: "Tierras Altas de Soria", position: [41.9, -2.2], type: "priorityArea", description: "Área prioritaria de intervención por despoblación" },
+    
+    // Proyectos
+    { id: 10, name: "Digitalización Ganadera", position: [41.3, -2.1], type: "project", description: "Proyecto de digitalización del sector ganadero" },
+    { id: 11, name: "Hub Forestal", position: [40.6, -1.8], type: "project", description: "Centro de innovación en gestión forestal sostenible" },
+    { id: 12, name: "Turismo Rural Inteligente", position: [40.9, -1.3], type: "project", description: "Digitalización de experiencias turísticas rurales" }
+  ];
 
   return (
     <div className="flex h-screen overflow-hidden">
@@ -101,19 +128,39 @@ export default function Territory() {
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <CardTitle className="text-lg font-heading">Mapa de Intervención Territorial</CardTitle>
                 <div className="flex flex-wrap gap-2">
-                  <Button variant="outline" size="sm" className="inline-flex items-center">
+                  <Button 
+                    variant={showCitCenters ? "default" : "outline"} 
+                    size="sm" 
+                    className={`inline-flex items-center transition-colors ${showCitCenters ? 'bg-primary text-white' : ''}`}
+                    onClick={() => setShowCitCenters(!showCitCenters)}
+                  >
                     <MapPinIcon className="h-4 w-4 mr-1" />
                     Centros CIT
                   </Button>
-                  <Button variant="outline" size="sm" className="inline-flex items-center">
+                  <Button 
+                    variant={showMunicipalities ? "default" : "outline"} 
+                    size="sm" 
+                    className={`inline-flex items-center transition-colors ${showMunicipalities ? 'bg-primary text-white' : ''}`}
+                    onClick={() => setShowMunicipalities(!showMunicipalities)}
+                  >
                     <BuildingIcon className="h-4 w-4 mr-1" />
                     Municipios &lt;5000
                   </Button>
-                  <Button variant="outline" size="sm" className="inline-flex items-center">
+                  <Button 
+                    variant={showPriorityAreas ? "default" : "outline"} 
+                    size="sm" 
+                    className={`inline-flex items-center transition-colors ${showPriorityAreas ? 'bg-primary text-white' : ''}`}
+                    onClick={() => setShowPriorityAreas(!showPriorityAreas)}
+                  >
                     <MapIcon className="h-4 w-4 mr-1" />
                     Áreas Prioritarias
                   </Button>
-                  <Button variant="outline" size="sm" className="inline-flex items-center">
+                  <Button 
+                    variant={showProjects ? "default" : "outline"} 
+                    size="sm" 
+                    className={`inline-flex items-center transition-colors ${showProjects ? 'bg-primary text-white' : ''}`}
+                    onClick={() => setShowProjects(!showProjects)}
+                  >
                     <ClipboardListIcon className="h-4 w-4 mr-1" />
                     Proyectos
                   </Button>
@@ -122,10 +169,15 @@ export default function Territory() {
             </CardHeader>
             
             <CardContent className="p-0">
-              <MapPlaceholder 
+              <InteractiveMap 
                 height="h-96" 
-                text="Mapa interactivo completo"
-                subtext="Visualiza todas las capas de información territorial" 
+                initialCenter={[41.0, -2.0]}
+                initialZoom={7}
+                locations={mapLocations}
+                showCitCenters={showCitCenters}
+                showMunicipalities={showMunicipalities}
+                showPriorityAreas={showPriorityAreas}
+                showProjects={showProjects}
               />
             </CardContent>
           </Card>
@@ -145,7 +197,7 @@ export default function Territory() {
                 "Envejecimiento": "32%",
                 "Despoblación (anual)": "-1.8%"
               }}
-              onViewReport={() => {}}
+              onViewReport={() => alert("Visualizando informe completo de demografía")}
             />
             
             {/* Economía */}
@@ -161,7 +213,7 @@ export default function Territory() {
                 "Sector primario": "32%",
                 "Turismo (pernoctaciones)": "+5.3%"
               }}
-              onViewReport={() => {}}
+              onViewReport={() => alert("Visualizando informe completo de economía")}
             />
             
             {/* Infraestructura */}
@@ -177,7 +229,7 @@ export default function Territory() {
                 "Centros educativos": "47",
                 "Centros digitales": "12"
               }}
-              onViewReport={() => {}}
+              onViewReport={() => alert("Visualizando informe completo de infraestructura")}
             />
           </div>
         </div>

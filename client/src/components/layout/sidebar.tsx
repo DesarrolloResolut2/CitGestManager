@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useLocation, Link } from "wouter";
+import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { 
   HomeIcon, 
@@ -29,43 +29,47 @@ type NavItemProps = {
   badge?: string | number;
 };
 
-const NavItem = ({ href, icon, label, active, onClick, badge }: NavItemProps) => (
-  <Link href={href}>
-    <a
+// Corregimos el problema del anidamiento de <a> dentro de <a> usando div en lugar de <a>
+const NavItem = ({ href, icon, label, active, onClick, badge }: NavItemProps) => {
+  const [_, navigate] = useLocation();
+  
+  const handleClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if(onClick) onClick();
+    navigate(href);
+  };
+  
+  return (
+    <div
       className={cn(
-        "flex items-center px-4 py-3 text-sm transition-all relative rounded-lg mx-2 my-1",
-        "hover:bg-sidebar-accent/20 group",
+        "flex items-center px-3 py-2 text-sm transition-colors cursor-pointer relative",
         active 
-          ? "bg-sidebar-primary/80 text-sidebar-primary-foreground font-medium shadow-sm"
-          : "text-sidebar-foreground/90"
+          ? "bg-blue-100 text-blue-700 font-medium"
+          : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
       )}
-      onClick={onClick}
+      onClick={handleClick}
     >
       <span className={cn(
-        "mr-3 flex items-center justify-center w-6 h-6",
-        active ? "text-sidebar-primary-foreground" : "text-sidebar-accent/70 group-hover:text-sidebar-accent"
+        "mr-3 flex items-center justify-center w-5 h-5",
+        active ? "text-blue-700" : "text-gray-500"
       )}>
         {icon}
       </span>
-      <span className="flex-1">{label}</span>
+      <span className="flex-1 font-medium">{label}</span>
       
       {badge && (
         <span className={cn(
-          "text-xs font-semibold rounded-full px-2 py-0.5 ml-2",
+          "text-xs font-medium rounded-full px-2 py-0.5 ml-2 min-w-[18px] text-center",
           active 
-            ? "bg-white/20 text-white" 
-            : "bg-sidebar-primary/20 text-sidebar-accent"
+            ? "bg-blue-200 text-blue-800" 
+            : "bg-gray-200 text-gray-700"
         )}>
           {badge}
         </span>
       )}
-      
-      {active && (
-        <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 bg-white rounded-r-md"></span>
-      )}
-    </a>
-  </Link>
-);
+    </div>
+  );
+};
 
 type SidebarProps = {
   isOpen: boolean;
@@ -94,7 +98,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
       {/* Overlay (solo visible en móvil cuando el sidebar está abierto) */}
       {isMobile && isOpen && (
         <div 
-          className="fixed inset-0 bg-black/40 backdrop-blur-sm z-20 animate-fade-in" 
+          className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity z-40" 
           onClick={onClose}
         />
       )}
@@ -102,25 +106,25 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
       {/* Sidebar */}
       <aside 
         className={cn(
-          "fixed lg:static z-30 h-full overflow-hidden shadow-xl transition-all duration-300",
-          "bg-sidebar text-sidebar-foreground w-72",
+          "fixed lg:static z-30 h-full overflow-hidden transition-all duration-150",
+          "bg-gray-50 border-r border-gray-200 w-64",
           isMobile 
             ? isOpen
-              ? "transform-none animate-slide-in-right" 
-              : "transform translate-x-[-100%]"
+              ? "transform-none" 
+              : "transform -translate-x-full"
             : "transform-none"
         )}
       >
         <div className="flex flex-col h-full">
           {/* Header/Logo */}
-          <div className="p-4 border-b border-sidebar-border/40">
+          <div className="p-4 border-b border-gray-200">
             <div className="flex items-center space-x-3">
-              <div className="bg-gradient-to-br from-primary to-primary-dark rounded-xl h-10 w-10 flex items-center justify-center shadow-md">
+              <div className="bg-blue-600 rounded-md h-8 w-8 flex items-center justify-center shadow-sm">
                 <MapIcon className="h-5 w-5 text-white" />
               </div>
               <div>
-                <h1 className="font-heading font-bold text-xl text-white tracking-tight">CITGEST</h1>
-                <p className="text-xs text-sidebar-accent/80">Centros de Innovación Territorial</p>
+                <h1 className="font-sans font-semibold text-lg text-gray-900">CITGEST</h1>
+                <p className="text-xs text-gray-500">Centros de Innovación Territorial</p>
               </div>
             </div>
           </div>
@@ -128,8 +132,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           {/* Contenido scrollable */}
           <div className="overflow-y-auto flex-1">
             {/* Menú principal */}
-            <nav className="pt-4 pb-4">
-              <div className="px-4 pb-2 text-xs font-semibold text-sidebar-accent/60 uppercase tracking-wider">
+            <nav className="pt-4 pb-4 space-y-1">
+              <div className="px-3 pb-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
                 Principal
               </div>
               
@@ -198,7 +202,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 onClick={onClose}
               />
 
-              <div className="px-4 py-2 mt-4 text-xs font-semibold text-sidebar-accent/60 uppercase tracking-wider">
+              <div className="px-3 py-2 mt-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
                 Configuración
               </div>
               
@@ -220,22 +224,22 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           
           {/* Footer / User section */}
           {user && (
-            <div className="mt-auto border-t border-sidebar-border/40 p-4">
-              <div className="flex items-center p-2 rounded-lg hover:bg-sidebar-accent/10 transition-colors cursor-pointer">
-                <Avatar className="h-10 w-10 mr-3 border-2 border-sidebar-accent/20">
+            <div className="mt-auto border-t border-gray-200 p-4">
+              <div className="flex items-center space-x-3">
+                <Avatar className="h-8 w-8 border border-gray-200 shadow-sm">
                   <AvatarImage src="" alt={user.username} />
-                  <AvatarFallback className="bg-primary/20 text-primary-foreground font-medium">
+                  <AvatarFallback className="bg-blue-100 text-blue-700 font-medium">
                     {user.username.substring(0, 2).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-sidebar-foreground truncate">{user.username}</p>
-                  <p className="text-xs text-sidebar-accent/70 truncate">Administrador</p>
+                  <p className="text-sm font-medium text-gray-900 truncate">{user.username}</p>
+                  <p className="text-xs text-gray-500 truncate">Administrador</p>
                 </div>
                 <Button 
                   variant="ghost" 
-                  size="icon"
-                  className="h-8 w-8 rounded-full text-sidebar-accent hover:text-sidebar-foreground hover:bg-sidebar-accent/20"
+                  size="sm"
+                  className="h-8 w-8 rounded-md text-gray-500 hover:text-gray-700 hover:bg-gray-100"
                   onClick={handleLogout}
                 >
                   <LogOutIcon className="h-4 w-4" />

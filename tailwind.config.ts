@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import colors from 'tailwindcss/colors';
 
 export default {
   darkMode: ["class"],
@@ -6,8 +7,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Nunito Sans", "Inter", "sans-serif"],
-        heading: ["Poppins", "Montserrat", "sans-serif"],
+        sans: ["Inter", "Roboto", "sans-serif"],
+        heading: ["Inter", "Roboto", "sans-serif"],
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -27,47 +28,52 @@ export default {
           foreground: "hsl(var(--popover-foreground))",
         },
         primary: {
-          DEFAULT: "hsl(var(--primary))", // Terracota cálido
+          DEFAULT: "hsl(var(--primary))", // Azul corporativo
           foreground: "hsl(var(--primary-foreground))",
           light: "hsl(var(--primary-light))", // Versión más clara
           dark: "hsl(var(--primary-dark))" // Versión más oscura
         },
         secondary: {
-          DEFAULT: "hsl(var(--secondary))", // Beige arena
+          DEFAULT: "hsl(var(--secondary))", // Verde corporativo
           foreground: "hsl(var(--secondary-foreground))",
         },
         muted: {
           DEFAULT: "hsl(var(--muted))",
           foreground: "hsl(var(--muted-foreground))",
         },
-        accent: {
-          DEFAULT: "hsl(var(--accent))", // Azul petróleo suave
-          foreground: "hsl(var(--accent-foreground))",
-        },
-        // Colores semánticos
+        // Colores semánticos corporativos
         success: {
-          DEFAULT: "hsl(var(--success))", // Verde cálido/apagado
+          DEFAULT: "hsl(var(--success))", // Verde
           foreground: "hsl(var(--success-foreground))",
           light: "hsl(var(--success-light))",
         },
         warning: {
-          DEFAULT: "hsl(var(--warning))", // Ámbar o naranja suave
+          DEFAULT: "hsl(var(--warning))", // Ámbar
           foreground: "hsl(var(--warning-foreground))",
           light: "hsl(var(--warning-light))",
         },
         info: {
-          DEFAULT: "hsl(var(--info))", // Azul suave
+          DEFAULT: "hsl(var(--info))", // Azul
           foreground: "hsl(var(--info-foreground))",
           light: "hsl(var(--info-light))",
         },
         destructive: {
-          DEFAULT: "hsl(var(--destructive))", // Rojo terracota
+          DEFAULT: "hsl(var(--destructive))", // Rojo
           foreground: "hsl(var(--destructive-foreground))",
           light: "hsl(var(--destructive-light))",
         },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
+
+        // Colores directos de Tailwind según el guion
+        blue: colors.blue,
+        green: colors.green,
+        red: colors.red,
+        yellow: colors.yellow,
+        gray: colors.gray,
+
+        // Colores para gráficos
         chart: {
           "1": "hsl(var(--chart-1))",
           "2": "hsl(var(--chart-2))",
@@ -75,6 +81,7 @@ export default {
           "4": "hsl(var(--chart-4))",
           "5": "hsl(var(--chart-5))",
         },
+        // Barra lateral
         sidebar: {
           DEFAULT: "hsl(var(--sidebar-background))",
           foreground: "hsl(var(--sidebar-foreground))",
@@ -85,76 +92,33 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
-        // Estados para proyectos y elementos
-        "status-active": "#38a169", // Verde para activo
-        "status-pending": "#e9b949", // Ámbar para pendiente
-        "status-delayed": "#f97316", // Naranja para retrasado
-        "status-completed": "#3b82f6", // Azul para completado
-        "status-cancelled": "#ef4444", // Rojo para cancelado
-        "status-planning": "#8b5cf6", // Violeta para planificación
+        // Estados para proyectos usando colores semánticos de Tailwind
+        "status-active": colors.green[600], // Verde para activo
+        "status-pending": colors.yellow[500], // Ámbar para pendiente
+        "status-delayed": colors.red[500], // Rojo para retrasado
+        "status-completed": colors.blue[600], // Azul para completado
+        "status-cancelled": colors.red[600], // Rojo para cancelado
+        "status-planning": colors.blue[600], // Azul para planificación
       },
       boxShadow: {
-        'card': '0 2px 8px rgba(0, 0, 0, 0.08)',
-        'card-hover': '0 4px 12px rgba(0, 0, 0, 0.12)',
-        'dropdown': '0 4px 12px rgba(0, 0, 0, 0.1)',
+        'sm': '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+        'DEFAULT': '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)',
+        'md': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+        'lg': '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
       },
       keyframes: {
         "accordion-down": {
-          from: {
-            height: "0",
-          },
-          to: {
-            height: "var(--radix-accordion-content-height)",
-          },
+          from: { height: "0" },
+          to: { height: "var(--radix-accordion-content-height)" },
         },
         "accordion-up": {
-          from: {
-            height: "var(--radix-accordion-content-height)",
-          },
-          to: {
-            height: "0",
-          },
-        },
-        "fade-in": {
-          from: {
-            opacity: "0",
-          },
-          to: {
-            opacity: "1",
-          },
-        },
-        "fade-out": {
-          from: {
-            opacity: "1",
-          },
-          to: {
-            opacity: "0",
-          },
-        },
-        "slide-in-right": {
-          from: {
-            transform: "translateX(100%)",
-          },
-          to: {
-            transform: "translateX(0)",
-          },
-        },
-        "slide-out-right": {
-          from: {
-            transform: "translateX(0)",
-          },
-          to: {
-            transform: "translateX(100%)",
-          },
+          from: { height: "var(--radix-accordion-content-height)" },
+          to: { height: "0" },
         },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
-        "fade-in": "fade-in 0.3s ease-out",
-        "fade-out": "fade-out 0.2s ease-out",
-        "slide-in-right": "slide-in-right 0.3s ease-out",
-        "slide-out-right": "slide-out-right 0.2s ease-out",
       },
     },
   },

@@ -1,0 +1,323 @@
+Guion de Rediseño UX/UI Detallado - Estilo Corporativo Profesional
+
+Objetivo Principal: Implementar una interfaz de usuario para la aplicación con un estilo corporativo, profesional, limpio y confiable. Este guion es la única fuente de verdad para el diseño visual y de interacción. La implementación se realizará con React, TypeScript y Tailwind CSS, por lo que las especificaciones se darán en términos que faciliten su traducción a clases de Tailwind. Se busca una apariencia establecida, clara y eficiente, optimizando la usabilidad y la estructura de la información. No se deben usar colores cálidos ni elementos excesivamente modernos o "trendy".
+
+Filosofía de Diseño:
+
+Profesionalismo y Confianza: Estética sobria, que inspire seriedad y competencia. Uso predominante de azules, verdes corporativos y grises neutros.
+
+Claridad y Eficiencia: Prioridad absoluta a la legibilidad, navegación intuitiva y presentación estructurada. El diseño debe ser funcional y directo.
+
+Consistencia Rigurosa: Coherencia visual estricta en toda la aplicación usando la paleta y componentes definidos aquí.
+
+Funcionalidad Directa: Diseño limpio, sin adornos innecesarios. Cada elemento debe tener un propósito claro.
+
+Implementación Moderna y Robusta: Aunque el estilo es clásico-corporativo, la base técnica (React, Tailwind) permitirá interactividad fluida, responsividad y accesibilidad.
+
+I. Sistema de Diseño (Tailwind CSS)
+
+Paleta de Colores (Corporativa):
+
+Primario (primary):
+
+bg-blue-600 / text-blue-600: Uso principal para botones primarios, enlaces activos, iconos importantes, acentos clave.
+
+hover:bg-blue-700 / hover:text-blue-700: Estado hover para el primario.
+
+focus:ring-blue-500: Color del anillo de foco.
+
+Secundario (secondary - Opcional, usar con moderación):
+
+bg-green-600 / text-green-600: Para tags específicos, indicadores de éxito secundario, o elementos visuales diferenciados.
+
+hover:bg-green-700 / hover:text-green-700: Hover del secundario.
+
+Alternativa: Un azul más oscuro blue-800 si se prefiere una paleta más monocromática.
+
+Neutrales (neutral):
+
+bg-white: Fondo principal de la mayoría de los contenedores y del área de contenido.
+
+bg-gray-50: Fondo para áreas ligeramente diferenciadas (ej. Sidebar, cabeceras de tabla).
+
+bg-gray-100: Fondos sutiles, elementos hover de listas/menús.
+
+border-gray-200 / border-gray-300: Bordes estándar para inputs, cards, separadores. divide-gray-200 para divisores en tablas/listas.
+
+text-gray-900: Texto principal oscuro (casi negro).
+
+text-gray-700: Texto secundario (descripciones, metadatos).
+
+text-gray-500: Texto de ayuda, placeholders, texto deshabilitado o menos importante.
+
+Colores Semánticos:
+
+Éxito: bg-green-100 text-green-700 (fondo claro), bg-green-600 text-white (fondo sólido), border-green-500, text-green-600.
+
+Error: bg-red-100 text-red-700 (fondo claro), bg-red-600 text-white (fondo sólido), border-red-500, text-red-600.
+
+Advertencia: bg-yellow-100 text-yellow-700 (fondo claro), bg-yellow-500 text-white (fondo sólido), border-yellow-500, text-yellow-600.
+
+Información: bg-blue-100 text-blue-700 (fondo claro), bg-blue-600 text-white (fondo sólido), border-blue-500, text-blue-600.
+
+Implementación: Definir estos colores en la sección extend de tailwind.config.js para fácil referencia (ej. colors: { primary: colors.blue, ... }).
+
+Tipografía:
+
+Fuente Principal: Usar "Inter" (preferida por versatilidad y legibilidad) o "Roboto". Aplicar a todo el body (font-sans).
+
+Jerarquía y Clases Tailwind:
+
+Título de Página (H1): text-2xl font-semibold text-gray-900
+
+Título de Sección (H2): text-xl font-semibold text-gray-800
+
+Subtítulo (H3): text-lg font-medium text-gray-800
+
+Cuerpo de Texto Principal: text-base font-normal text-gray-900 (Tailwind normal es font-normal, peso 400)
+
+Texto Secundario/Etiquetas: text-sm font-medium text-gray-700 (para labels) o text-sm font-normal text-gray-700 (para descripciones cortas).
+
+Texto Pequeño/Metadatos: text-xs font-normal text-gray-500
+
+Legibilidad: Asegurar un line-height adecuado (ej. leading-relaxed o leading-normal según contexto).
+
+Iconografía:
+
+Set de Iconos: Usar Heroicons (integrado con Tailwind UI, estilo limpio y moderno) o Tabler Icons. Estilo preferido: Outline.
+
+Implementación: Usar componentes SVG.
+
+Tamaño Estándar: w-5 h-5 (para acompañar texto base) o w-4 h-4 (para texto sm o xs). Ajustar según necesidad.
+
+Color: Generalmente text-gray-500 o currentColor para heredar el color del texto/botón asociado. Para iconos específicos, usar colores primarios o semánticos (ej. text-blue-600).
+
+Espaciado y Rejilla:
+
+Base: Usar la escala de espaciado por defecto de Tailwind (múltiplos de 0.25rem / 4px).
+
+Consistencia:
+
+Padding en Contenedores Principales (Content Area): p-6 o p-8.
+
+Padding en Cards: p-4 o p-6.
+
+Espacio entre elementos de formulario: space-y-4.
+
+Espacio entre botones en un grupo: space-x-3.
+
+Espacio vertical entre secciones: py-6 o space-y-6.
+
+Rejilla: Usar flex y grid de Tailwind para alinear elementos y crear layouts responsivos.
+
+Bordes y Sombras:
+
+Bordes: Estándar: border border-gray-300. Más sutil: border border-gray-200. Para divisores: divide-y divide-gray-200.
+
+Radius: Mínimo y consistente. Usar rounded-md (4px o 6px por defecto en Tailwind) como estándar para botones, inputs, cards. Evitar radios grandes (rounded-full solo para avatares).
+
+Sombras: Minimalista. Usar shadow-sm para una elevación muy sutil en cards, botones, modales. Opcionalmente shadow (sombra normal) si se necesita un poco más de destaque. Evitar shadow-lg, shadow-xl, shadow-2xl. Por defecto, la mayoría de elementos no tendrán sombra (shadow-none).
+
+II. Layout Principal
+
+Header:
+
+Estructura: Barra fija superior. position: sticky; top: 0; z-index: 40; (Tailwind: sticky top-0 z-40).
+
+Estilo: h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 sm:px-6 lg:px-8.
+
+Contenido Izquierda: Contenedor para el Logo (Imagen o Texto).
+
+Contenido Derecha: Contenedor con flex items-center space-x-4. Incluirá: Icono de Notificaciones (con badge si hay nuevas), Menú de Usuario (Avatar pequeño w-8 h-8 rounded-full, Nombre de Usuario text-sm font-medium text-gray-700, Dropdown con opciones: Perfil, Configuración, Cerrar Sesión).
+
+Sidebar (Menú Principal):
+
+Estructura: Barra lateral izquierda fija. position: fixed; top: 16; /* height of header */ left: 0; bottom: 0; z-index: 30; (Ajustar con JS/CSS para que funcione con sticky header).
+
+Dimensiones: Ancho w-64 en escritorio. Responsividad: En pantallas <lg, puede ocultarse y mostrarse con un botón en el Header (tipo drawer). Considerar versión colapsada w-20 con solo iconos en escritorio si el espacio es crítico.
+
+Estilo: bg-white o bg-gray-50. border-r border-gray-200. overflow-y-auto p-4.
+
+Contenido: Lista vertical de enlaces a los 7 módulos.
+
+nav con flex flex-col space-y-1.
+
+Cada Enlace: <a> o <NavLink> con flex items-center px-3 py-2 rounded-md text-sm font-medium.
+
+Icono: w-5 h-5 mr-3.
+
+Texto: Nombre del módulo.
+
+Estado Inactivo: text-gray-600 hover:bg-gray-100 hover:text-gray-900.
+
+Estado Activo: bg-blue-100 text-blue-700 font-semibold (o bg-gray-100 text-gray-900 font-semibold si se prefiere más sutil).
+
+Área de Contenido Principal:
+
+Estructura: Ocupa el espacio restante a la derecha de la Sidebar y debajo del Header. Usar la etiqueta <main>.
+
+Estilo: bg-gray-50 (o bg-white). Padding consistente p-6 lg:p-8. margin-left: 64; (Tailwind: ml-64 si la sidebar es fija y siempre de 64). Ajustar margin-left si la sidebar es colapsable/drawer.
+
+Contenido:
+
+Título de Página: h1 (estilo definido en Tipografía) al inicio del contenido. mb-4 o mb-6.
+
+Breadcrumbs (Opcional): Si la navegación es profunda. Estilo: text-sm text-gray-500 mb-4. Enlaces hover:underline. Separador /.
+
+Componentes específicos del módulo (Tablas, Cards, Formularios, Mapas, etc.).
+
+III. Diseño Detallado de Componentes Reutilizables (/components)
+
+Botones (Button):
+
+Base: inline-flex items-center justify-center border border-transparent font-medium rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2. Transición: transition ease-in-out duration-150.
+
+Primario: text-white bg-blue-600 hover:bg-blue-700 focus:ring-blue-500.
+
+Secundario (Outline): text-blue-700 bg-blue-100 hover:bg-blue-200 focus:ring-blue-500 o text-gray-700 bg-white border-gray-300 hover:bg-gray-50 focus:ring-blue-500.
+
+Terciario (Ghost/Text): text-blue-600 hover:text-blue-800 hover:bg-blue-50 focus:ring-blue-500 (sin borde ni fondo sólido inicial).
+
+Peligro: text-white bg-red-600 hover:bg-red-700 focus:ring-red-500.
+
+Deshabilitado: Añadir opacity-50 cursor-not-allowed (eliminar hovers y focus rings si es posible).
+
+Tamaños:
+
+sm: px-3 py-1.5 text-xs
+
+md (default): px-4 py-2 text-sm
+
+lg: px-5 py-2 text-base
+
+xl: px-6 py-3 text-base
+
+Con Icono: span para el texto, SVG para el icono. Añadir space-x-2 dentro del botón.
+
+Formularios (Input, Select, Textarea):
+
+Wrapper: div con mb-4 o mb-5.
+
+Label: label con block text-sm font-medium text-gray-700 mb-1. Añadir htmlFor apuntando al id del input.
+
+Input/Textarea: input[type="text/email/password/number..."], textarea. Clases base: block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm. Textarea: añadir min-h-[80px] o rows="3".
+
+Select: Usar @tailwindcss/forms plugin para estilos consistentes o construir uno personalizado. Base: similar al input, con un icono de chevron a la derecha.
+
+Estado de Error: Añadir clases al input/select/textarea: border-red-500 text-red-900 placeholder-red-300 focus:ring-red-500 focus:border-red-500.
+
+Mensaje de Error/Ayuda: p con mt-1 text-sm. Para error: text-red-600. Para ayuda: text-gray-500.
+
+Checkbox/Radio:
+
+Wrapper: div con flex items-center.
+
+Input: input[type="checkbox/radio"] con h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500.
+
+Label: label con ml-2 block text-sm text-gray-900.
+
+Cards (Card):
+
+Contenedor: div con bg-white border border-gray-200 rounded-md shadow-sm.
+
+Padding Interno: p-4 (simple) o p-6 (estándar).
+
+Header (Opcional): div con px-4 py-3 sm:px-6 border-b border-gray-200. Usar h3 o h4 para el título (text-lg font-medium text-gray-900).
+
+Body (Opcional): div con px-4 py-4 sm:px-6. Aquí va el contenido principal.
+
+Footer (Opcional): div con px-4 py-3 sm:px-6 bg-gray-50 border-t border-gray-200 text-right. Generalmente para botones de acción (space-x-3).
+
+Tablas (Table):
+
+Wrapper: div con overflow-x-auto para responsividad en pantallas pequeñas. Dentro, un div con inline-block min-w-full align-middle.
+
+Table: table con min-w-full divide-y divide-gray-200.
+
+Header: thead con bg-gray-50. Fila tr. Celdas th con px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider. Permitir cursor-pointer y añadir icono si es ordenable.
+
+Body: tbody con bg-white divide-y divide-gray-200. Filas tr con hover:bg-gray-50. Celdas td con px-6 py-4 whitespace-nowrap text-sm text-gray-700. Para texto más largo que necesite wrap: quitar whitespace-nowrap.
+
+Paginación: Componente separado debajo de la tabla con botones (Anterior/Siguiente), números de página, e información (Mostrando X-Y de Z). Usar botones Secondary o Tertiary.
+
+Modales (Modal):
+
+Overlay: div fijo fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity z-50.
+
+Contenedor Principal: div fijo fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4.
+
+Panel del Modal: div con relative bg-white rounded-lg shadow-xl transform transition-all sm:max-w-lg w-full.
+
+Header (Opcional): div con p-4 sm:p-6 border-b border-gray-200 flex justify-between items-center. Título h3 text-lg font-medium text-gray-900. Botón de cerrar (X icon, text-gray-400 hover:text-gray-500).
+
+Body: div con p-4 sm:p-6. Contenido del modal.
+
+Footer (Opcional): div con p-4 sm:p-6 bg-gray-50 border-t border-gray-200 flex justify-end space-x-3. Botones de acción (Primario para confirmar, Secundario/Terciario para cancelar).
+
+Notificaciones/Toasts (Toast - usar hook useToast):
+
+Posicionamiento: Contenedor fijo, ej. fixed top-5 right-5 z-50 space-y-3.
+
+Toast Individual: div con max-w-sm w-full bg-white shadow-lg rounded-md p-4 ring-1 ring-black ring-opacity-5 pointer-events-auto flex items-start space-x-3.
+
+Icono: Basado en el tipo (éxito, error, etc.) usando colores semánticos (text-green-500, text-red-500, etc.). h-6 w-6.
+
+Contenido: div con flex-1. Título p text-sm font-medium text-gray-900. Mensaje p text-sm text-gray-500.
+
+Botón Cerrar: Botón pequeño con icono X.
+
+Indicadores de Carga (Spinner, Skeleton):
+
+Spinner: SVG simple animado. Ej: svg class="animate-spin h-5 w-5 text-blue-600" ... o div class="border-4 border-gray-200 border-t-blue-600 rounded-full w-8 h-8 animate-spin". Mostrar en lugar de contenido o sobre un botón durante la acción.
+
+Skeleton: Usar divs con bg-gray-200 rounded animate-pulse. Dimensionar para imitar la estructura del contenido que se está cargando (líneas de texto h-4 rounded, bloques h-20 rounded, círculos h-10 w-10 rounded-full).
+
+IV. Experiencia de Usuario (UX)
+
+Feedback Claro: Usar Toasts para operaciones asíncronas (guardado, error). Usar Spinners en botones durante la acción. Estados :disabled claros. Mensajes de validación de formularios inline.
+
+Microinteracciones Mínimas: Transiciones suaves (transition duration-150 ease-in-out) en hovers de botones y enlaces. Evitar animaciones complejas o llamativas.
+
+Manejo de Errores: Mensajes claros, concisos y visibles cerca del origen del error. Indicar qué salió mal y, si es posible, cómo solucionarlo. Usar colores de error (text-red-600, border-red-500).
+
+Accesibilidad (A11y):
+
+Usar HTML semántico (nav, main, button, etc.).
+
+Asegurar contraste de color adecuado (verificar con herramientas).
+
+Añadir alt descriptivo a las imágenes.
+
+Asegurar navegación completa por teclado (tabulación lógica, :focus visible claro - focus:ring-2 focus:ring-offset-2 focus:ring-blue-500).
+
+Usar atributos ARIA necesarios para componentes complejos (modales, etc.).
+
+Responsividad: Implementar usando modificadores de Tailwind (sm:, md:, lg:, xl:). Probar en resoluciones clave (móvil, tablet, escritorio). Asegurar usabilidad en pantallas pequeñas (tablas con scroll horizontal, menús adaptables, etc.).
+
+V. Consideraciones Específicas por Módulo
+
+Gobernanza: Presentar información con tipografía clara. Usar Tablas o Listas definidas para directorios.
+
+Proyectos: Usar Cards para resúmenes de proyecto. Usar "Tags" o "Pills" (ej. span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800") para indicar estados.
+
+Territorio: Integrar mapa interactivo (Leaflet/Mapbox). Estilizar los popups/marcadores del mapa usando los principios de diseño (colores, fuentes). Usar componentes de Formulario estándar para filtros.
+
+Eventos: Implementar o integrar un componente de Calendario (ej. FullCalendar) y aplicar los estilos de Tailwind (colores, fuentes, bordes) para que se integre visualmente. Usar Formularios estándar para inscripciones.
+
+Evaluación y Monitoreo: Usar librerías de gráficos (Chart.js, Recharts) y estilizarlas con la paleta de colores definida. Presentar KPIs en Cards. Usar Tablas para reportes detallados, con opción de Exportar (usar un Botón con icono de descarga).
+
+Documentos: Usar Tabla o una vista de Grid con Cards pequeñas para listar documentos. Incluir iconos de tipo de archivo (usar set de iconos). Mostrar controles de acceso (ej. icono de candado) si aplica. Implementar búsqueda/filtros con Inputs y Selects estándar.
+
+Soporte: Formatear texto para legibilidad (listas, párrafos). Usar componentes tipo Accordion (ej. <details> y <summary> estilizados con Tailwind) para FAQs.
+
+VI. Notas Finales para el Desarrollador
+
+Fuente Única: Este documento es la guía definitiva para el diseño UI/UX. No se necesita consultar ninguna web externa.
+
+Consistencia: La aplicación rigurosa y consistente de estos estilos y componentes en toda la aplicación es crucial.
+
+Tailwind: Aprovechar al máximo las utilidades y el sistema de configuración de Tailwind CSS. Crear componentes React reutilizables en /components encapsulando estos estilos.
+
+Interactividad: Implementar los estados :hover, :focus, :disabled definidos para todos los elementos interactivos.
+
+Pruebas: Probar la interfaz en diferentes navegadores y tamaños de pantalla.

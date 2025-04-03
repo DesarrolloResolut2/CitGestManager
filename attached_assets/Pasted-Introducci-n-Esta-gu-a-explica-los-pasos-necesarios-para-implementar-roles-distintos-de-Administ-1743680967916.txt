@@ -1,0 +1,155 @@
+Introducción
+
+Esta guía explica los pasos necesarios para implementar roles distintos de "Administrador" y "Usuario" en CITGEST, y para realizar cambios específicos en la interfaz de usuario (UI) y en la funcionalidad que verá el administrador. El objetivo es ofrecer una experiencia más personalizada y potente a los administradores, a la vez que se mantiene un acceso adecuado para los usuarios estándar.
+
+Prerrequisitos
+
+Tener acceso al código base de CITGEST (tanto del frontend como del backend).
+
+Tener acceso a la base de datos PostgreSQL.
+
+Estar familiarizado con la estructura del código existente y la documentación relacionada.
+
+Tener configurado un entorno de desarrollo con las herramientas necesarias (Node.js, npm/yarn, herramientas para React).
+
+I. Implementación de los Roles de Usuario
+
+Este es el cambio central que afecta a todas las demás modificaciones.
+
+Modificaciones en el Backend (Node.js/Express):
+
+Actualización de la Base de Datos: Agregar un campo llamado "rol" a la tabla de usuarios en la base de datos PostgreSQL. Este campo indicará el rol del usuario ("administrador" o "usuario"). Puede ser una lista desplegable de opciones predefinidas (un "enum" en términos técnicos) o simplemente un texto. Para hacer este cambio, posiblemente tengas que crear una nueva migración en la base de datos (una forma de aplicar cambios al esquema de la base de datos de manera organizada).
+
+Actualización del Middleware/Servicio de Autenticación: Modificar el código que gestiona el inicio de sesión de los usuarios (el middleware de autenticación) para obtener el rol del usuario al iniciar sesión y almacenarlo. Probablemente, esto implicará decodificar el token JWT después de que el usuario se autentique correctamente y añadir la información del rol.
+
+Creación de Middleware de Autorización: Implementar funciones que revisen el rol del usuario antes de permitirle acceder a ciertas rutas o recursos del backend. Esto permitirá restringir el acceso basándose en el rol. Por ejemplo, se podría crear un middleware llamado esAdmin que verifique si el usuario es administrador antes de permitirle acceder a una API administrativa.
+
+Protección de la API: Aplicar el middleware de autorización (como el esAdmin del ejemplo) a todas las rutas de la API del backend que solo deben ser accesibles para administradores. Esto impide que los usuarios normales puedan acceder a funciones reservadas a administradores.
+
+Modificaciones en el Frontend (React/TypeScript):
+
+Contexto o Gestión de Estado: Usar la API de Contexto de React, o una librería de gestión de estado como Redux, Zustand, o Recoil, para almacenar y proveer el rol del usuario en toda la aplicación. Esto hace que el rol esté fácilmente disponible en diferentes componentes de la interfaz de usuario. Es una buena idea crear un "hook" personalizado que te permita acceder al rol del usuario en cualquier componente de forma sencilla.
+
+Renderizado Condicional: Usar el rol del usuario (obtenido a través del Contexto o la gestión de estado) para mostrar diferentes elementos de la UI, componentes, o incluso rutas completas. Esto te permite mostrar una vista diferente para administradores y usuarios.
+
+Protección de Rutas (si es necesario): En algunos casos, puedes querer evitar que los usuarios que no son administradores accedan a ciertas rutas del frontend. Para esto, puedes usar el useNavigate de React Router (o la función equivalente de tu librería de enrutamiento) para redirigir a los usuarios normales a una página de acceso denegado o a la página de inicio.
+
+¡Importante!: Necesidad de Aclaración: Es esencial definir qué funcionalidades o datos serán desactivados u ocultados para el rol de "usuario". Sin una definición precisa de estas restricciones, el sistema de roles no será funcional ni seguro. Solicita una lista detallada de restricciones específicas que aplicarán a los usuarios estándar.
+
+II. Modificación 1: RED CIT (antes Gobernanza)
+
+Cambio de Nombre:
+
+En el Frontend:
+
+Cambia el texto "Gobernanza" en el menú de navegación o la barra lateral a "RED CIT".
+
+Reemplaza cualquier referencia a "Gobernanza" en otros componentes de la interfaz de usuario por "RED CIT".
+
+En el Backend: Si hay alguna referencia directa al texto "Gobernanza" en rutas de API o configuración (por ejemplo, nombres de archivos o directorios), modifícala también a "RED CIT" para mantener la coherencia.
+
+Visualización de Tarjetas de Territorios:
+
+En el Frontend:
+
+Crea o modifica un componente React para mostrar una tarjeta para cada territorio miembro de la RED CIT (CIT Teruel, CIT Badajoz, CIT Cáceres, CIT León, CIT Jaén, etc.).
+
+Asegúrate de que cada tarjeta muestra la información que ya se mostraba anteriormente para cada territorio (datos clave del CIT).
+
+Reemplaza el botón "Ver detalle completo" en cada tarjeta con un botón que diga "Entrar".
+
+En el Backend (si es necesario): Si los datos de los territorios no están ya disponibles a través de una API, crea un endpoint de API que proporcione la información para cada territorio.
+
+Página de Detalles del Territorio:
+
+En el Frontend:
+
+Crea una nueva ruta (y componente React) que muestre la página de detalles para un territorio específico. Esta página debe tener tres pestañas: "Equipo", "Alianzas" y "Líneas de Trabajo".
+
+Crea un componente React diferente para cada pestaña (Equipo, Alianzas, Líneas de Trabajo).
+
+Dentro de la pestaña "Equipo", muestra una breve descripción de los miembros del equipo de ese territorio.
+
+En la pestaña "Alianzas", muestra información sobre las alianzas del territorio (necesita aclaración: definir qué tipo de alianzas, cómo se almacenan y cómo se visualizan).
+
+En la pestaña "Líneas de Trabajo", muestra las líneas de trabajo clave en las que está enfocado ese territorio (necesita aclaración: definir qué información mostrar para cada línea de trabajo, cómo se almacena y cómo se visualiza).
+
+En el Backend: Crea o modifica un endpoint de API para proveer los datos para las pestañas "Equipo", "Alianzas" y "Líneas de Trabajo" para un territorio específico. Si no existen, necesitas nuevas tablas o campos en la base de datos.
+
+III. Modificación 2: Territorio – Mapa Interactivo
+
+Integración del Mapa:
+
+En el Frontend:
+
+Elige una librería de mapas (por ejemplo, Leaflet, Mapbox GL JS, Google Maps API) para mostrar el mapa de España.
+
+Instala e integra la librería de mapas en el componente "Territorio".
+
+Marcadores de Territorios:
+
+En el Frontend:
+
+Obtén las coordenadas geográficas (latitud y longitud) de cada territorio miembro de la RED CIT (Teruel, Badajoz, Cáceres, León, Jaén...).
+
+En el mapa, añade un marcador para cada territorio en su ubicación correcta.
+
+Información del Territorio al Hacer Click:
+
+En el Frontend:
+
+Añade un manejador de eventos "onClick" a cada marcador. Cuando el usuario haga click en un marcador:
+
+Muestra un popup o una barra lateral con información sobre ese territorio específico. La información que se mostrará es:
+
+Datos económicos
+
+Datos demográficos
+
+Datos de infraestructura
+
+Tejido asociativo (necesita aclaración: definir qué información del tejido asociativo mostrar y de dónde se obtiene)
+
+En el Backend (si es necesario):
+
+Si los datos económicos, demográficos, de infraestructura y del tejido asociativo no están ya disponibles a través de una API, crea un endpoint de API que proporcione esta información para un territorio específico.
+
+IV. Modificación 3: Eventos – Calendario Interactivo
+
+Integración del Calendario:
+
+En el Frontend:
+
+Elige un componente de calendario interactivo para React (por ejemplo, FullCalendar, React Big Calendar, o similar).
+
+Instala e integra el componente de calendario en la sección de "Eventos".
+
+Mostrar los Eventos:
+
+En el Frontend:
+
+Obtén la información de los eventos de tu API de backend.
+
+Asegúrate de que los eventos se muestren marcados en el calendario en la fecha correcta.
+
+V. Consideraciones sobre el Modelado de Datos
+
+Es importante revisar y modificar el esquema de la base de datos (la estructura de las tablas) para soportar los nuevos datos y funcionalidades:
+
+Equipo, Alianzas y Líneas de Trabajo: Es probable que necesites crear nuevas tablas o añadir campos a tablas existentes para almacenar la información sobre el equipo, las alianzas y las líneas de trabajo de cada territorio.
+
+Coordenadas Geográficas: Asegúrate de que hay campos para almacenar la latitud y longitud de cada territorio.
+
+Datos Territoriales: Es posible que también necesites una tabla para almacenar datos económicos, demográficos y de infraestructura para cada territorio. Si es posible, intenta conectar con fuentes de datos externas en lugar de almacenar copias de estos datos.
+
+Eventos: Si es necesario, actualiza la estructura de la tabla de eventos para almacenar información adicional (si se requiere, para mostrar mas informacion al hacer click en el calendario)
+
+VI. Pruebas (Testing)
+
+Es fundamental probar a fondo todas las funcionalidades tras la implementación de los roles y las modificaciones.
+
+Prueba de Roles: Verifica que los usuarios administradores tienen acceso a todas las funciones reservadas, y que los usuarios normales no pueden acceder a ellas.
+
+Prueba de la Vista de Administrador: Verifica que todos los cambios en la vista de administrador se han implementado correctamente: RED CIT, tarjetas de territorio, mapa interactivo, calendario de eventos.
+
+Pruebas en Diferentes Navegadores y Dispositivos: Asegúrate de que todo funciona correctamente en diferentes navegadores web y en dispositivos móviles.

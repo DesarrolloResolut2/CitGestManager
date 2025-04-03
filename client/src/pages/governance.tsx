@@ -70,7 +70,7 @@ export default function Governance() {
         <Header onToggleSidebar={toggleSidebar} />
         
         <div className="p-4 md:p-6 space-y-6 flex-1">
-          <h1 className="text-2xl font-heading font-semibold mb-6">Gobernanza</h1>
+          <h1 className="text-2xl font-heading font-semibold mb-6">RED CIT</h1>
           
           <Tabs defaultValue="directorio" className="w-full">
             <TabsList className="mb-6">
@@ -106,42 +106,58 @@ export default function Governance() {
                 ) : citCenters && Array.isArray(citCenters) && citCenters.length > 0 ? (
                   // Mostrar centros CIT
                   citCenters.map((center: any) => (
-                    <Card key={center.id} className="card-shadow">
-                      <CardHeader>
-                        <CardTitle>{center.name}</CardTitle>
+                    <Card 
+                      key={center.id} 
+                      className="card-shadow hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 group border border-neutral-200 hover:border-primary/30"
+                    >
+                      <CardHeader className="group-hover:bg-primary/5 transition-colors duration-300">
+                        <CardTitle className="flex items-center gap-2 group-hover:text-primary transition-colors duration-300">
+                          <BuildingIcon className="h-5 w-5 text-primary" />
+                          {center.name}
+                        </CardTitle>
                         <CardDescription className="flex items-center gap-1">
                           <MapPinIcon className="h-3.5 w-3.5" />
                           {center.location}
                         </CardDescription>
                       </CardHeader>
                       <CardContent className="space-y-4">
-                        <div>
-                          <h4 className="text-sm font-medium mb-1 flex items-center gap-1.5">
+                        <div className="space-y-2">
+                          <h4 className="text-sm font-medium mb-1 flex items-center gap-1.5 group-hover:text-primary transition-colors duration-300">
+                            <UsersIcon className="h-4 w-4 text-primary" />
+                            Equipo
+                          </h4>
+                          <p className="text-sm text-neutral-600">
+                            {center.teamSize ? `${center.teamSize} personas en el equipo CIT` : "Información de equipo no disponible"}
+                          </p>
+                        </div>
+                        
+                        <div className="space-y-2">
+                          <h4 className="text-sm font-medium mb-1 flex items-center gap-1.5 group-hover:text-primary transition-colors duration-300">
                             <TargetIcon className="h-4 w-4 text-primary" />
-                            Misión
+                            Breve descripción
                           </h4>
-                          <p className="text-sm text-neutral-600">
-                            {center.mission || "No se ha definido una misión para este centro."}
+                          <p className="text-sm text-neutral-600 line-clamp-2">
+                            {center.mission || "No se ha definido una descripción para este centro."}
                           </p>
                         </div>
                         
-                        <div>
-                          <h4 className="text-sm font-medium mb-1 flex items-center gap-1.5">
-                            <LightbulbIcon className="h-4 w-4 text-primary" />
-                            Visión
+                        <div className="space-y-2">
+                          <h4 className="text-sm font-medium mb-1 flex items-center gap-1.5 group-hover:text-primary transition-colors duration-300">
+                            <NetworkIcon className="h-4 w-4 text-primary" />
+                            Alianzas
                           </h4>
-                          <p className="text-sm text-neutral-600">
-                            {center.vision || "No se ha definido una visión para este centro."}
+                          <p className="text-sm text-neutral-600 line-clamp-1">
+                            {center.allianceCount ? `${center.allianceCount} alianzas estratégicas` : "Sin alianzas registradas"}
                           </p>
                         </div>
                         
-                        <div>
-                          <h4 className="text-sm font-medium mb-1 flex items-center gap-1.5">
+                        <div className="space-y-2">
+                          <h4 className="text-sm font-medium mb-1 flex items-center gap-1.5 group-hover:text-primary transition-colors duration-300">
                             <BookOpenIcon className="h-4 w-4 text-primary" />
-                            Objetivos
+                            Líneas de trabajo
                           </h4>
-                          <p className="text-sm text-neutral-600">
-                            {center.objectives || "No se han definido objetivos para este centro."}
+                          <p className="text-sm text-neutral-600 line-clamp-1">
+                            {center.workLines ? center.workLines : "Sin líneas de trabajo definidas"}
                           </p>
                         </div>
                         
@@ -164,14 +180,14 @@ export default function Governance() {
                         <Button 
                           variant="outline" 
                           size="sm" 
-                          className="w-full mt-2 hover:bg-primary hover:text-white transition-colors duration-200"
+                          className="w-full mt-2 group-hover:bg-primary group-hover:text-white transition-colors duration-200 font-medium"
                           onClick={() => {
                             // Implementación de interacción para ver detalles del centro
-                            alert(`Viendo detalles completos de ${center.name}`);
+                            alert(`Explorando centro CIT: ${center.name}`);
                             // Aquí iría la navegación a la pantalla de detalles o apertura de modal
                           }}
                         >
-                          Ver detalle completo
+                          Entrar
                           <ArrowRightIcon className="h-3.5 w-3.5 ml-1" />
                         </Button>
                       </CardContent>
@@ -213,21 +229,26 @@ export default function Governance() {
                 ) : normativas.length > 0 ? (
                   // Mostrar documentos normativos
                   normativas.map((doc: any) => (
-                    <Card key={doc.id} className="card-shadow hover:shadow-md transition-shadow">
+                    <Card 
+                      key={doc.id} 
+                      className="card-shadow hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 group border border-neutral-200 hover:border-primary/30"
+                    >
                       <CardContent className="p-4">
                         <div className="flex items-start">
-                          <div className="mr-4">
-                            <FileTextIcon className="h-8 w-8 text-red-500" />
+                          <div className="mr-4 group-hover:scale-110 transition-transform duration-300">
+                            <div className="p-2 rounded-full bg-red-100 group-hover:bg-red-200 transition-colors duration-300">
+                              <FileTextIcon className="h-6 w-6 text-red-500 group-hover:text-red-600 transition-colors duration-300" />
+                            </div>
                           </div>
                           <div className="flex-1">
-                            <h3 className="font-medium text-lg">{doc.title}</h3>
-                            <p className="text-sm text-neutral-500 mb-3">{doc.description || 'Sin descripción'}</p>
+                            <h3 className="font-medium text-lg group-hover:text-primary transition-colors duration-300">{doc.title}</h3>
+                            <p className="text-sm text-neutral-500 mb-3 group-hover:text-neutral-700 transition-colors duration-300">{doc.description || 'Sin descripción'}</p>
                             <div className="flex justify-between items-center">
-                              <Badge variant="outline">Normativa oficial</Badge>
+                              <Badge variant="outline" className="group-hover:bg-primary/5 group-hover:border-primary/30 transition-all duration-300">Normativa oficial</Badge>
                               <Button 
                                 size="sm" 
                                 variant="outline" 
-                                className="gap-1 hover:bg-primary hover:text-white transition-colors duration-200"
+                                className="gap-1 hover:bg-primary hover:text-white transition-colors duration-200 font-medium"
                                 onClick={() => {
                                   // Implementación de interacción para descargar documento
                                   alert(`Descargando documento: ${doc.title}`);
@@ -292,17 +313,20 @@ export default function Governance() {
                 ) : filteredStakeholders.length > 0 ? (
                   // Mostrar stakeholders
                   filteredStakeholders.map((stakeholder: any) => (
-                    <Card key={stakeholder.id} className="card-shadow">
+                    <Card 
+                      key={stakeholder.id} 
+                      className="card-shadow hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 group border border-neutral-200 hover:border-primary/30"
+                    >
                       <CardContent className="p-4">
                         <div className="flex items-center mb-3">
-                          <Avatar className="h-10 w-10 mr-3">
+                          <Avatar className="h-10 w-10 mr-3 ring-2 ring-transparent group-hover:ring-primary/30 transition-all duration-200">
                             <AvatarImage src="" alt={stakeholder.name} />
-                            <AvatarFallback className="bg-primary/10 text-primary">
+                            <AvatarFallback className="bg-primary/10 text-primary group-hover:bg-primary/20 transition-colors duration-300">
                               {stakeholder.name.substring(0, 2).toUpperCase()}
                             </AvatarFallback>
                           </Avatar>
                           <div>
-                            <h3 className="font-medium text-base">{stakeholder.name}</h3>
+                            <h3 className="font-medium text-base group-hover:text-primary transition-colors duration-200">{stakeholder.name}</h3>
                             <p className="text-xs text-neutral-500">{stakeholder.type}</p>
                           </div>
                         </div>
@@ -312,21 +336,21 @@ export default function Governance() {
                         )}
                         
                         {stakeholder.contactPerson && (
-                          <div className="flex items-center text-xs text-neutral-600 mb-1">
-                            <UserIcon className="h-3 w-3 mr-1.5 text-neutral-500" />
+                          <div className="flex items-center text-xs text-neutral-600 mb-1 group-hover:text-neutral-700 transition-colors duration-200">
+                            <UserIcon className="h-3 w-3 mr-1.5 text-neutral-500 group-hover:text-primary transition-colors duration-200" />
                             {stakeholder.contactPerson}
                           </div>
                         )}
                         
                         {stakeholder.contactEmail && (
-                          <div className="flex items-center text-xs text-neutral-600 mb-1">
-                            <MailIcon className="h-3 w-3 mr-1.5 text-neutral-500" />
+                          <div className="flex items-center text-xs text-neutral-600 mb-1 group-hover:text-neutral-700 transition-colors duration-200">
+                            <MailIcon className="h-3 w-3 mr-1.5 text-neutral-500 group-hover:text-primary transition-colors duration-200" />
                             {stakeholder.contactEmail}
                           </div>
                         )}
                         
                         <div className="flex justify-between items-center mt-3">
-                          <Badge variant={stakeholder.isActive ? "default" : "secondary"} className="text-xs">
+                          <Badge variant={stakeholder.isActive ? "default" : "secondary"} className="text-xs group-hover:bg-primary/10 transition-colors duration-200">
                             {stakeholder.isActive ? "Activo" : "Inactivo"}
                           </Badge>
                           <Button 

@@ -166,12 +166,12 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 />
               )}
               
-              {/* Gobernanza - solo administradores y gerentes */}
+              {/* RED CIT - solo administradores y gerentes */}
               {can("governance") && (
                 <NavItem 
                   href="/gobernanza" 
                   icon={<ScrollIcon className="h-4 w-4" />} 
-                  label="Gobernanza" 
+                  label="RED CIT" 
                   active={location === "/gobernanza"} 
                   onClick={onClose}
                 />

@@ -166,29 +166,11 @@ export function InteractiveMap({
               <span className="w-3 h-3 mr-1 inline-block rounded-full" style={{ backgroundColor: getLocationColor('citCenterMain') }}></span>
               <span>Nodo Principal CIT</span>
             </div>
-            <div className="flex items-center mb-1">
+            <div className="flex items-center">
               <span className="w-3 h-3 mr-1 inline-block rounded-full" style={{ backgroundColor: getLocationColor('citCenter') }}></span>
               <span>Centros CIT</span>
             </div>
           </>
-        )}
-        {showMunicipalities && (
-          <div className="flex items-center mb-1">
-            <span className="w-3 h-3 mr-1 inline-block rounded-full" style={{ backgroundColor: getLocationColor('municipality') }}></span>
-            <span>Municipios &lt;5000</span>
-          </div>
-        )}
-        {showPriorityAreas && (
-          <div className="flex items-center mb-1">
-            <span className="w-3 h-3 mr-1 inline-block rounded-full" style={{ backgroundColor: getLocationColor('priorityArea') }}></span>
-            <span>Áreas prioritarias</span>
-          </div>
-        )}
-        {showProjects && (
-          <div className="flex items-center">
-            <span className="w-3 h-3 mr-1 inline-block rounded-full" style={{ backgroundColor: getLocationColor('project') }}></span>
-            <span>Proyectos</span>
-          </div>
         )}
       </div>
     </div>

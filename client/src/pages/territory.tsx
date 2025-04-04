@@ -90,10 +90,6 @@ const AreaIndicator = ({
 
 export default function Territory() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [showCitCenters, setShowCitCenters] = useState(true);
-  const [showMunicipalities, setShowMunicipalities] = useState(true);
-  const [showPriorityAreas, setShowPriorityAreas] = useState(true);
-  const [showProjects, setShowProjects] = useState(true);
   const [mapLocations, setMapLocations] = useState<MapLocationType[]>([]);
   
   // Estado para guardar la ubicación seleccionada actualmente
@@ -528,40 +524,12 @@ export default function Territory() {
                 <CardTitle className="text-lg font-heading">Mapa de Intervención Territorial</CardTitle>
                 <div className="flex flex-wrap gap-2">
                   <Button 
-                    variant={showCitCenters ? "default" : "outline"} 
+                    variant="default"
                     size="sm" 
-                    className={`inline-flex items-center transition-colors ${showCitCenters ? 'bg-primary text-white' : ''}`}
-                    onClick={() => setShowCitCenters(!showCitCenters)}
+                    className="inline-flex items-center transition-colors bg-primary text-white"
                   >
                     <MapPinIcon className="h-4 w-4 mr-1" />
                     Centros CIT
-                  </Button>
-                  <Button 
-                    variant={showMunicipalities ? "default" : "outline"} 
-                    size="sm" 
-                    className={`inline-flex items-center transition-colors ${showMunicipalities ? 'bg-primary text-white' : ''}`}
-                    onClick={() => setShowMunicipalities(!showMunicipalities)}
-                  >
-                    <BuildingIcon className="h-4 w-4 mr-1" />
-                    Municipios &lt;5000
-                  </Button>
-                  <Button 
-                    variant={showPriorityAreas ? "default" : "outline"} 
-                    size="sm" 
-                    className={`inline-flex items-center transition-colors ${showPriorityAreas ? 'bg-primary text-white' : ''}`}
-                    onClick={() => setShowPriorityAreas(!showPriorityAreas)}
-                  >
-                    <MapIcon className="h-4 w-4 mr-1" />
-                    Áreas Prioritarias
-                  </Button>
-                  <Button 
-                    variant={showProjects ? "default" : "outline"} 
-                    size="sm" 
-                    className={`inline-flex items-center transition-colors ${showProjects ? 'bg-primary text-white' : ''}`}
-                    onClick={() => setShowProjects(!showProjects)}
-                  >
-                    <ClipboardListIcon className="h-4 w-4 mr-1" />
-                    Proyectos
                   </Button>
                 </div>
               </div>
@@ -572,11 +540,11 @@ export default function Territory() {
                 height="h-96" 
                 initialCenter={[41.0, -2.0]}
                 initialZoom={7}
-                locations={mapLocations}
-                showCitCenters={showCitCenters}
-                showMunicipalities={showMunicipalities}
-                showPriorityAreas={showPriorityAreas}
-                showProjects={showProjects}
+                locations={mapLocations.filter(loc => loc.type === 'citCenter' || loc.type === 'citCenterMain')}
+                showCitCenters={true}
+                showMunicipalities={false}
+                showPriorityAreas={false}
+                showProjects={false}
                 onLocationClick={handleLocationClick}
               />
             </CardContent>
@@ -594,9 +562,6 @@ export default function Territory() {
                     <span className="text-sm ml-2 text-neutral-500">
                       {selectedLocation.type === 'citCenterMain' && '(Nodo Principal CIT)'}
                       {selectedLocation.type === 'citCenter' && '(Centro CIT)'}
-                      {selectedLocation.type === 'municipality' && '(Municipio)'}
-                      {selectedLocation.type === 'priorityArea' && '(Área Prioritaria)'}
-                      {selectedLocation.type === 'project' && '(Proyecto)'}
                     </span>
                   </h3>
                 </div>

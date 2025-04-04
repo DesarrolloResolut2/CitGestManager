@@ -111,7 +111,19 @@ export function CreateEventForm({
       // Eliminar campo startTime que solo se usa en el frontend
       delete (eventData as any).startTime;
       
-      const response = await apiRequest("POST", "/api/events", eventData);
+      // Realizar petición con credentials para mantener la sesión
+      const response = await fetch("/api/events", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(eventData),
+        credentials: "include" // Esto es crucial para enviar las cookies de sesión
+      });
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`Error al crear evento: ${response.status} ${errorText}`);
+      }
+      
       return response.json();
     },
     onSuccess: () => {
@@ -184,7 +196,7 @@ export function CreateEventForm({
                     <FormLabel>Tipo de Evento</FormLabel>
                     <Select 
                       onValueChange={field.onChange} 
-                      defaultValue={field.value}
+                      value={field.value || "workshop"}
                     >
                       <FormControl>
                         <SelectTrigger>
@@ -437,7 +449,7 @@ export function CreateEventForm({
                     <FormLabel>Color del Evento</FormLabel>
                     <Select 
                       onValueChange={field.onChange} 
-                      defaultValue={field.value || "#4338ca"}
+                      value={field.value || "#4338ca"}
                     >
                       <FormControl>
                         <SelectTrigger>

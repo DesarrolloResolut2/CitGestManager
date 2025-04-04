@@ -97,42 +97,57 @@ export function CreateEventForm({
   // Mutación para crear evento
   const eventMutation = useMutation({
     mutationFn: async (values: CreateEventFormValues) => {
-      console.log("Iniciando creación de evento con valores:", values);
+      console.log("✅ Iniciando creación de evento con valores:", values);
       
+      // Verificar si hay un usuario autenticado
       if (!user) {
+        console.error("❌ No hay usuario autenticado");
         throw new Error("No se encontró información del usuario. Por favor inicie sesión.");
       }
+      console.log("✅ Usuario autenticado:", user);
       
       // Combinar fecha y hora
+      console.log("Procesando fecha:", values.eventDate);
+      console.log("Hora seleccionada:", values.startTime);
       const date = new Date(values.eventDate);
       if (values.startTime) {
         const [hours, minutes] = values.startTime.split(":").map(Number);
         date.setHours(hours, minutes);
+        console.log("Fecha completa después de setHours:", date);
       }
       
-      // Preparar datos para la API
-      const eventData = {
-        ...values,
-        eventDate: date,
-        // El organizerId lo asigna el servidor automáticamente en base a la sesión
-        organizerId: user.id
+      // Creamos un objeto con todos los campos necesarios
+      const eventData: Record<string, any> = {
+        title: values.title,
+        description: values.description,
+        location: values.location || "Ubicación no especificada",
+        eventDate: date.toISOString(), // Convertimos a ISO string para evitar problemas de serialización
+        eventType: values.eventType || "general",
+        organizerId: user.id,
+        isVirtual: values.isVirtual || false
       };
       
-      // Eliminar campo startTime que solo se usa en el frontend
-      delete (eventData as any).startTime;
+      // Añadimos campos opcionales solo si tienen valor
+      if (values.duration) eventData.duration = values.duration;
+      if (values.capacity) eventData.capacity = values.capacity;
+      if (values.citCenterId !== undefined) eventData.citCenterId = values.citCenterId;
+      if (values.color) eventData.color = values.color;
+      if (values.isVirtual && values.virtualLink) eventData.virtualLink = values.virtualLink;
       
-      console.log("Datos del evento a enviar:", JSON.stringify(eventData, null, 2));
+      // Convertir a JSON para depurar
+      const jsonData = JSON.stringify(eventData, null, 2);
+      console.log("✅ Datos del evento a enviar:", jsonData);
       
       try {
         // Usar fetch directamente para mayor control
-        console.log("Enviando petición a /api/events");
+        console.log("✅ Enviando petición a /api/events");
         const response = await fetch("/api/events", {
           method: "POST",
           headers: { 
             "Content-Type": "application/json",
             "Cache-Control": "no-cache"
           },
-          body: JSON.stringify(eventData),
+          body: jsonData,
           credentials: "include" 
         });
         
@@ -140,18 +155,18 @@ export function CreateEventForm({
         
         if (!response.ok) {
           const errorText = await response.text();
-          console.error("Error en la respuesta:", response.status, errorText);
+          console.error("❌ Error en la respuesta:", response.status, errorText);
           throw new Error(`Error al crear evento: ${response.status} ${errorText}`);
         }
         
         const data = await response.json();
-        console.log("Evento creado exitosamente:", data);
+        console.log("✅ Evento creado exitosamente:", data);
         return data;
         
       } catch (error) {
-        console.error("Error detallado:", error);
-        console.error("Mensaje de error:", error instanceof Error ? error.message : String(error));
-        console.error("Stack:", error instanceof Error ? error.stack : "No stack disponible");
+        console.error("❌ Error detallado:", error);
+        console.error("❌ Mensaje de error:", error instanceof Error ? error.message : String(error));
+        console.error("❌ Stack:", error instanceof Error ? error.stack : "No stack disponible");
         throw error;
       }
     },
@@ -175,22 +190,37 @@ export function CreateEventForm({
   
   // Manejar envío del formulario
   const onSubmit = (data: CreateEventFormValues) => {
-    // Verificar la autenticación antes de intentar crear un evento
-    console.log("Verificando autenticación antes de crear evento");
+    console.log("onSubmit llamado con datos:", data);
+    console.log("Form state:", form.formState);
+    console.log("Form errors:", form.formState.errors);
     
-    if (!user) {
+    try {
+      // Verificar la autenticación antes de intentar crear un evento
+      console.log("Verificando autenticación antes de crear evento");
+      
+      if (!user) {
+        toast({
+          title: "Error de autenticación",
+          description: "Debe iniciar sesión para crear eventos",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      console.log("Usuario autenticado:", user);
+      
+      // Proceder con la creación del evento
+      console.log("Llamando a eventMutation.mutate con:", data);
+      eventMutation.mutate(data);
+      console.log("Llamada a mutate completada");
+    } catch (error) {
+      console.error("Error en onSubmit:", error);
       toast({
-        title: "Error de autenticación",
-        description: "Debe iniciar sesión para crear eventos",
+        title: "Error al procesar el formulario",
+        description: error instanceof Error ? error.message : "Error desconocido",
         variant: "destructive",
       });
-      return;
     }
-    
-    console.log("Usuario autenticado:", user);
-    
-    // Proceder con la creación del evento
-    eventMutation.mutate(data);
   };
   
   // Actualizar fecha del formulario cuando cambie la fecha seleccionada
@@ -215,7 +245,28 @@ export function CreateEventForm({
         </DialogHeader>
         
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+          <form 
+            onSubmit={(e) => {
+              e.preventDefault(); // Prevenir el comportamiento por defecto
+              console.log("Submit del formulario detectado");
+              // Validar manualmente el formulario
+              form.trigger().then(isValid => {
+                console.log("Validación del formulario:", isValid ? "válido" : "inválido");
+                if (isValid) {
+                  console.log("Formulario válido, ejecutando onSubmit con:", form.getValues());
+                  onSubmit(form.getValues());
+                } else {
+                  console.log("Errores de validación:", form.formState.errors);
+                  toast({
+                    title: "Error de validación",
+                    description: "Por favor complete todos los campos requeridos",
+                    variant: "destructive",
+                  });
+                }
+              });
+            }} 
+            className="space-y-5"
+          >
             {/* Título y Descripción */}
             <div className="grid md:grid-cols-2 gap-4">
               <FormField
@@ -528,7 +579,7 @@ export function CreateEventForm({
               />
             </div>
             
-            <DialogFooter className="flex justify-end gap-2">
+            <DialogFooter className="flex flex-wrap justify-end gap-2">
               <Button
                 type="button"
                 variant="outline"
@@ -538,6 +589,7 @@ export function CreateEventForm({
                 <X className="h-4 w-4 mr-2" />
                 Cancelar
               </Button>
+              
               <Button 
                 type="submit" 
                 disabled={eventMutation.isPending}
@@ -550,6 +602,32 @@ export function CreateEventForm({
                     Crear Evento
                   </>
                 )}
+              </Button>
+              
+              {/* Botón alternativo para envío directo */}
+              <Button 
+                type="button" 
+                disabled={eventMutation.isPending}
+                onClick={() => {
+                  console.log("Botón alternativo presionado");
+                  form.trigger().then(isValid => {
+                    if (isValid) {
+                      const formData = form.getValues();
+                      console.log("Enviando datos directamente:", formData);
+                      onSubmit(formData);
+                    } else {
+                      console.error("Formulario inválido:", form.formState.errors);
+                      toast({
+                        title: "Error de validación",
+                        description: "Por favor complete todos los campos requeridos",
+                        variant: "destructive",
+                      });
+                    }
+                  });
+                }}
+                variant="secondary"
+              >
+                Crear Evento (Alternativo)
               </Button>
             </DialogFooter>
           </form>

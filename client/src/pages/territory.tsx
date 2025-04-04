@@ -21,8 +21,13 @@ type MapLocationType = {
   id: number;
   name: string;
   position: [number, number];
-  type: 'citCenter' | 'municipality' | 'project' | 'priorityArea';
+  type: 'citCenter' | 'citCenterMain' | 'municipality' | 'project' | 'priorityArea';
   description?: string;
+  regionData?: {
+    demographic?: Record<string, string | number>;
+    economic?: Record<string, string | number>;
+    infrastructure?: Record<string, string | number>;
+  };
 };
 
 // Este componente representa un indicador de área territorial
@@ -126,20 +131,179 @@ export default function Territory() {
     
     // Definir las ubicaciones estáticas con tipos correctos
     const staticLocations: MapLocationType[] = [
+      // Nodo Principal CIT
+      { 
+        id: 500, 
+        name: "Nodo CIT MITECO-CIUDEN", 
+        position: [42.6142, -6.5802] as [number, number], 
+        type: "citCenterMain", 
+        description: "Oficina Principal - Nodo CIT MITECO-CIUDEN, Cubillos del Sil (León)",
+        regionData: {
+          demographic: {
+            "Población total": "1,842",
+            "Densidad (hab/km²)": "69.8",
+            "Población rural": "100%",
+            "Envejecimiento": "24.3%",
+            "Crecimiento anual": "-0.8%"
+          },
+          economic: {
+            "Renta per cápita": "21,560 €",
+            "Desempleo": "15.2%",
+            "Sector primario": "8%",
+            "Sector industrial": "32%",
+            "Sector servicios": "60%"
+          },
+          infrastructure: {
+            "Cobertura internet": "95%",
+            "Tiempo a hospital": "15 min",
+            "Centros educativos": "2",
+            "Redes de transporte": "Media"
+          }
+        }
+      },
+      
       // Municipios
-      { id: 1000, name: "Albarracín", position: [40.4082, -1.4445] as [number, number], type: "municipality", description: "Municipio con menos de 5000 habitantes" },
-      { id: 1001, name: "Sigüenza", position: [41.0667, -2.6333] as [number, number], type: "municipality", description: "Municipio con menos de 5000 habitantes" },
-      { id: 1002, name: "Medinaceli", position: [41.1728, -2.4338] as [number, number], type: "municipality", description: "Municipio con menos de 5000 habitantes" },
-      { id: 1003, name: "Almazán", position: [41.4833, -2.5333] as [number, number], type: "municipality", description: "Municipio con menos de 5000 habitantes" },
+      { 
+        id: 1000, 
+        name: "Albarracín", 
+        position: [40.4082, -1.4445] as [number, number], 
+        type: "municipality", 
+        description: "Municipio con menos de 5000 habitantes",
+        regionData: {
+          demographic: {
+            "Población total": "1,049",
+            "Densidad (hab/km²)": "3.2",
+            "Población rural": "100%",
+            "Envejecimiento": "30.5%",
+            "Crecimiento anual": "-2.1%"
+          },
+          economic: {
+            "Renta per cápita": "18,420 €",
+            "Desempleo": "12.3%",
+            "Sector turístico": "45%",
+            "Pymes locales": "28",
+            "Actividad artesanal": "Alta"
+          },
+          infrastructure: {
+            "Cobertura internet": "76%",
+            "Tiempo a hospital": "42 min",
+            "Centros educativos": "1",
+            "Patrimonio cultural": "Muy alto"
+          }
+        }
+      },
+      { 
+        id: 1001, 
+        name: "Sigüenza", 
+        position: [41.0667, -2.6333] as [number, number], 
+        type: "municipality", 
+        description: "Municipio con menos de 5000 habitantes",
+        regionData: {
+          demographic: {
+            "Población total": "4,356",
+            "Densidad (hab/km²)": "7.6",
+            "Población rural": "100%",
+            "Envejecimiento": "28.7%",
+            "Crecimiento anual": "-1.2%"
+          },
+          economic: {
+            "Renta per cápita": "19,870 €",
+            "Desempleo": "11.4%",
+            "Turismo anual": "15,600 visitantes",
+            "Hostelería": "22 establecimientos",
+            "Comercio local": "Medio-Alto"
+          },
+          infrastructure: {
+            "Cobertura internet": "84%",
+            "Servicios sanitarios": "Centro de salud",
+            "Patrimonio histórico": "Catedral, Castillo",
+            "Accesibilidad": "Media (AVE cercano)"
+          }
+        }
+      },
+      { 
+        id: 1002, 
+        name: "Medinaceli", 
+        position: [41.1728, -2.4338] as [number, number], 
+        type: "municipality", 
+        description: "Municipio con menos de 5000 habitantes",
+        regionData: {
+          demographic: {
+            "Población total": "720",
+            "Densidad (hab/km²)": "4.8",
+            "Población rural": "100%",
+            "Envejecimiento": "33.5%",
+            "Crecimiento anual": "-1.8%"
+          }
+        }
+      },
+      { 
+        id: 1003, 
+        name: "Almazán", 
+        position: [41.4833, -2.5333] as [number, number], 
+        type: "municipality", 
+        description: "Municipio con menos de 5000 habitantes",
+        regionData: {
+          demographic: {
+            "Población total": "5,658",
+            "Densidad (hab/km²)": "22.1",
+            "Población rural": "100%",
+            "Envejecimiento": "26.4%"
+          },
+          economic: {
+            "Renta per cápita": "21,450 €",
+            "Sector forestal": "25%",
+            "Industria maderera": "Alta"
+          }
+        }
+      },
       
       // Áreas prioritarias
-      { id: 2000, name: "Serranía Celtibérica", position: [40.9, -2.1] as [number, number], type: "priorityArea", description: "Área prioritaria de intervención por despoblación" },
-      { id: 2001, name: "Tierras Altas de Soria", position: [41.9, -2.2] as [number, number], type: "priorityArea", description: "Área prioritaria de intervención por despoblación" },
+      { 
+        id: 2000, 
+        name: "Serranía Celtibérica", 
+        position: [40.9, -2.1] as [number, number], 
+        type: "priorityArea", 
+        description: "Área prioritaria de intervención por despoblación",
+        regionData: {
+          demographic: {
+            "Densidad (hab/km²)": "< 8",
+            "Despoblación severa": "Sí",
+            "Municipios afectados": "1,355",
+            "Superficie (km²)": "63,098"
+          }
+        }
+      },
+      { 
+        id: 2001, 
+        name: "Tierras Altas de Soria", 
+        position: [41.9, -2.2] as [number, number], 
+        type: "priorityArea", 
+        description: "Área prioritaria de intervención por despoblación" 
+      },
       
       // Proyectos
-      { id: 3000, name: "Digitalización Ganadera", position: [41.3, -2.1] as [number, number], type: "project", description: "Proyecto de digitalización del sector ganadero" },
-      { id: 3001, name: "Hub Forestal", position: [40.6, -1.8] as [number, number], type: "project", description: "Centro de innovación en gestión forestal sostenible" },
-      { id: 3002, name: "Turismo Rural Inteligente", position: [40.9, -1.3] as [number, number], type: "project", description: "Digitalización de experiencias turísticas rurales" }
+      { 
+        id: 3000, 
+        name: "Digitalización Ganadera", 
+        position: [41.3, -2.1] as [number, number], 
+        type: "project", 
+        description: "Proyecto de digitalización del sector ganadero" 
+      },
+      { 
+        id: 3001, 
+        name: "Hub Forestal", 
+        position: [40.6, -1.8] as [number, number], 
+        type: "project", 
+        description: "Centro de innovación en gestión forestal sostenible" 
+      },
+      { 
+        id: 3002, 
+        name: "Turismo Rural Inteligente", 
+        position: [40.9, -1.3] as [number, number], 
+        type: "project", 
+        description: "Digitalización de experiencias turísticas rurales" 
+      }
     ];
     
     // Combinar localizaciones de CIT con las estáticas

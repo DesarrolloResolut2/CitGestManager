@@ -97,8 +97,8 @@ export default function AuthPage() {
       <div className="bg-primary text-white p-8 md:w-1/2 flex flex-col justify-center">
         <div className="max-w-md mx-auto">
           <div className="flex items-center mb-6">
-            <div className="bg-white rounded-full h-12 w-12 flex items-center justify-center mr-4">
-              <img src={RedCITLogo} alt="REDCIT Logo" className="h-9 w-auto object-contain" />
+            <div className="h-12 w-12 flex items-center justify-center mr-4">
+              <img src={RedCITLogo} alt="REDCIT Logo" className="h-10 w-auto object-contain" />
             </div>
             <h1 className="text-3xl font-heading font-bold">CITGEST</h1>
           </div>

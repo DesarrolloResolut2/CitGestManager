@@ -271,10 +271,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/events", requireAuth, validateRequest(insertEventSchema), async (req, res, next) => {
     try {
-      const event = await storage.createEvent({
+      // Aseguramos que eventDate sea un objeto Date
+      const eventData = {
         ...req.body,
-        organizerId: req.user!.id
-      });
+        organizerId: req.user!.id,
+        // Si eventDate es una cadena ISO, la convertimos a Date
+        eventDate: req.body.eventDate ? new Date(req.body.eventDate) : null,
+        // Aseguramos que capacity es un número
+        capacity: req.body.capacity ? Number(req.body.capacity) : null
+      };
+      
+      const event = await storage.createEvent(eventData);
       res.status(201).json(event);
     } catch (error) {
       next(error);

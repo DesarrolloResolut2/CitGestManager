@@ -115,27 +115,25 @@ export function CreateEventForm({
         ...values,
         eventDate: date,
         // El organizerId lo asigna el servidor automáticamente en base a la sesión
-        // pero enviamos como debug si es necesario
         organizerId: user.id
       };
       
       // Eliminar campo startTime que solo se usa en el frontend
       delete (eventData as any).startTime;
       
-      console.log("Datos del evento a enviar:", eventData);
+      console.log("Datos del evento a enviar:", JSON.stringify(eventData, null, 2));
       
       try {
-        // Realizar petición con credentials para mantener la sesión
+        // Usar fetch directamente para mayor control
         console.log("Enviando petición a /api/events");
         const response = await fetch("/api/events", {
           method: "POST",
           headers: { 
             "Content-Type": "application/json",
-            // Asegurarse de que no se está usando caché
             "Cache-Control": "no-cache"
           },
           body: JSON.stringify(eventData),
-          credentials: "include" // Esto es crucial para enviar las cookies de sesión
+          credentials: "include" 
         });
         
         console.log("Respuesta recibida:", response.status, response.statusText);
@@ -149,8 +147,11 @@ export function CreateEventForm({
         const data = await response.json();
         console.log("Evento creado exitosamente:", data);
         return data;
+        
       } catch (error) {
-        console.error("Error capturado:", error);
+        console.error("Error detallado:", error);
+        console.error("Mensaje de error:", error instanceof Error ? error.message : String(error));
+        console.error("Stack:", error instanceof Error ? error.stack : "No stack disponible");
         throw error;
       }
     },

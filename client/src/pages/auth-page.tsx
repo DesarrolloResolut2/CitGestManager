@@ -99,24 +99,24 @@ export default function AuthPage() {
         className="bg-primary text-white p-8 md:w-1/2 flex flex-col justify-center bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: `url(${AuthBackground})` }}
       >
-        <div className="max-w-md mx-auto bg-primary/80 p-6 rounded-lg">
-          <div className="flex items-center mb-6">
+        <div className="max-w-md mx-auto">
+          <div className="flex items-center mb-6 bg-black/30 p-3 rounded-lg">
             <div className="h-14 w-14 flex items-center justify-center mr-4">
               <img src={RedCITLogo} alt="REDCIT Logo" className="h-14 w-auto object-contain" />
             </div>
             <h1 className="text-3xl font-heading font-bold">CITGEST</h1>
           </div>
           
-          <h2 className="text-2xl font-heading font-semibold mb-4">
+          <h2 className="text-2xl font-heading font-semibold mb-4 bg-black/30 p-3 rounded-lg">
             Plataforma de Gestión de Centros de Innovación Territorial
           </h2>
           
-          <p className="mb-6 text-primary-foreground/90">
+          <p className="mb-6 text-primary-foreground/90 bg-black/30 p-3 rounded-lg">
             CITGEST es una plataforma integral para la gestión y potenciación de 
             la identidad y operatividad de los Centros de Innovación Territorial (CIT).
           </p>
           
-          <div className="space-y-4">
+          <div className="space-y-4 bg-black/30 p-3 rounded-lg">
             <div className="flex items-start">
               <div className="bg-primary-dark rounded-full p-1 mr-3 mt-1">
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

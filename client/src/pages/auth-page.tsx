@@ -7,6 +7,7 @@ import { insertUserSchema, InsertUser } from "@shared/schema";
 import { useAuth } from "@/hooks/use-auth";
 import { MapIcon } from "lucide-react";
 import RedCITLogo from "@/assets/redcit-logo.png";
+import AuthBackground from "@/assets/auth-background.jpg";
 import { 
   Card, 
   CardContent, 
@@ -157,9 +158,12 @@ export default function AuthPage() {
         </div>
       </div>
       
-      {/* Sección de formularios */}
-      <div className="p-8 md:w-1/2 flex items-center justify-center bg-background">
-        <Card className="w-full max-w-md">
+      {/* Sección de formularios con fondo de imagen */}
+      <div 
+        className="p-8 md:w-1/2 flex items-center justify-center bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: `url(${AuthBackground})` }}
+      >
+        <Card className="w-full max-w-md bg-white/80 backdrop-blur-sm transition-all duration-300 hover:bg-white/95 hover:shadow-lg">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl font-heading">Accede a CITGEST</CardTitle>
             <CardDescription>Gestiona los centros de innovación territorial</CardDescription>

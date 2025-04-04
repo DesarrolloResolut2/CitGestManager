@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { 
-  Calendar, 
   CalendarIcon, 
   UsersIcon, 
   MapPinIcon, 
@@ -20,6 +19,9 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
+
+// Importar el calendario interactivo
+import { EventCalendar } from "@/components/calendar/event-calendar";
 
 // Componente para mostrar un evento individual
 type EventCardProps = {
@@ -137,21 +139,8 @@ export default function Events() {
             </Button>
           </div>
           
-          {/* Calendario de eventos */}
-          <Card className="card-shadow mb-6">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-lg font-heading">Calendario de Eventos</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="bg-neutral-100 h-80 rounded-md flex items-center justify-center">
-                <div className="text-center">
-                  <Calendar className="h-12 w-12 text-neutral-400 mb-2 mx-auto" />
-                  <p className="text-neutral-600">Calendario de eventos</p>
-                  <p className="text-sm text-neutral-500 mt-1">Esta funcionalidad estará disponible próximamente</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          {/* Calendario interactivo de eventos */}
+          <EventCalendar />
           
           {/* Lista de eventos */}
           <div>

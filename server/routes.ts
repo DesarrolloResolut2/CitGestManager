@@ -240,6 +240,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json(events);
       }
       
+      if (req.query.citCenterId) {
+        const events = await storage.getEventsByCITCenter(Number(req.query.citCenterId));
+        return res.json(events);
+      }
+      
+      if (req.query.node === 'true') {
+        const events = await storage.getNodeEvents();
+        return res.json(events);
+      }
+      
       const events = await storage.getEvents();
       res.json(events);
     } catch (error) {

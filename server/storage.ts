@@ -71,6 +71,8 @@ export interface IStorage {
   getEvents(): Promise<Event[]>;
   getEvent(id: number): Promise<Event | undefined>;
   getUpcomingEvents(): Promise<Event[]>;
+  getEventsByCITCenter(citCenterId: number): Promise<Event[]>;
+  getNodeEvents(): Promise<Event[]>;
   createEvent(event: InsertEvent): Promise<Event>;
   
   // Inscripciones a eventos
@@ -448,10 +450,25 @@ export class MemStorage implements IStorage {
       duration: event.duration || null,
       capacity: event.capacity || null,
       isVirtual: event.isVirtual || null,
-      virtualLink: event.virtualLink || null
+      virtualLink: event.virtualLink || null,
+      citCenterId: event.citCenterId || null,
+      eventType: event.eventType || "general",
+      color: event.color || null
     };
     this.eventsMap.set(id, newEvent);
     return newEvent;
+  }
+  
+  // Obtener eventos por centro CIT
+  async getEventsByCITCenter(citCenterId: number): Promise<Event[]> {
+    return Array.from(this.eventsMap.values())
+      .filter(event => event.citCenterId === citCenterId);
+  }
+  
+  // Obtener eventos del nodo principal (no asociados a un CIT Center)
+  async getNodeEvents(): Promise<Event[]> {
+    return Array.from(this.eventsMap.values())
+      .filter(event => event.citCenterId === null);
   }
   
   // Implementación de inscripciones a eventos
@@ -779,6 +796,9 @@ export class MemStorage implements IStorage {
       duration: 180, // 3 horas
       capacity: 30,
       organizerId: 1, // admin
+      citCenterId: 1, // CIT Teruel
+      eventType: "taller",
+      color: "#4f46e5" // indigo-600
     });
     
     const evento2 = this.createEvent({
@@ -789,6 +809,9 @@ export class MemStorage implements IStorage {
       isVirtual: true,
       virtualLink: "https://meet.citgest.org/seminario-financiacion",
       organizerId: 2, // usuario
+      citCenterId: 2, // CIT Badajoz
+      eventType: "seminario",
+      color: "#059669" // emerald-600
     });
     
     const evento3 = this.createEvent({
@@ -798,6 +821,53 @@ export class MemStorage implements IStorage {
       eventDate: formatDate(fecha3dias),
       duration: 240, // 4 horas
       organizerId: 1, // admin
+      citCenterId: null, // Evento del NODO principal
+      eventType: "presentación",
+      color: "#d97706" // amber-600
+    });
+    
+    // Más eventos para tener un calendario más poblado
+    const fechaMesTras = new Date(fechaHoy.getTime() + 30 * 24 * 60 * 60 * 1000);
+    const fecha10dias = new Date(fechaHoy.getTime() + 10 * 24 * 60 * 60 * 1000);
+    const fecha20dias = new Date(fechaHoy.getTime() + 20 * 24 * 60 * 60 * 1000);
+    
+    const evento4 = this.createEvent({
+      title: "Jornada de Networking Rural",
+      description: "Encuentro para establecer conexiones entre emprendedores rurales y mentores",
+      location: "Centro Cultural Teruel",
+      eventDate: formatDate(fecha10dias),
+      duration: 300, // 5 horas
+      capacity: 50,
+      organizerId: 1, // admin
+      citCenterId: 1, // CIT Teruel
+      eventType: "networking",
+      color: "#4f46e5" // indigo-600
+    });
+    
+    const evento5 = this.createEvent({
+      title: "Webinar: Soluciones digitales para la España Vaciada",
+      description: "Presentación de casos de éxito de digitalización en zonas despobladas",
+      location: "Online",
+      eventDate: formatDate(fecha20dias),
+      isVirtual: true,
+      virtualLink: "https://meet.citgest.org/webinar-digital",
+      organizerId: 2, // usuario
+      citCenterId: null, // NODO
+      eventType: "webinar",
+      color: "#d97706" // amber-600
+    });
+    
+    const evento6 = this.createEvent({
+      title: "Conferencia Anual de Innovación Territorial",
+      description: "Evento principal de la red CIT con ponencias de expertos nacionales e internacionales",
+      location: "Palacio de Congresos, Badajoz",
+      eventDate: formatDate(fechaMesTras),
+      duration: 480, // 8 horas
+      capacity: 200,
+      organizerId: 1, // admin
+      citCenterId: 2, // CIT Badajoz
+      eventType: "conferencia",
+      color: "#059669" // emerald-600
     });
     
     // Crear inscripciones a eventos de ejemplo

@@ -176,6 +176,9 @@ export const events = pgTable("events", {
   isVirtual: boolean("is_virtual").default(false),
   virtualLink: text("virtual_link"),
   organizerId: integer("organizer_id").notNull(),
+  citCenterId: integer("cit_center_id"), // ID del CIT Center organizador, null si es evento de NODO
+  eventType: text("event_type").default("general"), // Tipo de evento: general, taller, seminario, etc.
+  color: text("color"), // Color para mostrar en el calendario
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

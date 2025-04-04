@@ -95,8 +95,11 @@ export default function AuthPage() {
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
       {/* Sección de información */}
-      <div className="bg-primary text-white p-8 md:w-1/2 flex flex-col justify-center">
-        <div className="max-w-md mx-auto">
+      <div 
+        className="bg-primary text-white p-8 md:w-1/2 flex flex-col justify-center bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: `url(${AuthBackground})` }}
+      >
+        <div className="max-w-md mx-auto bg-primary/80 p-6 rounded-lg">
           <div className="flex items-center mb-6">
             <div className="h-14 w-14 flex items-center justify-center mr-4">
               <img src={RedCITLogo} alt="REDCIT Logo" className="h-14 w-auto object-contain" />
@@ -158,12 +161,11 @@ export default function AuthPage() {
         </div>
       </div>
       
-      {/* Sección de formularios con fondo de imagen */}
+      {/* Sección de formularios con fondo blanco */}
       <div 
-        className="p-8 md:w-1/2 flex items-center justify-center bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `url(${AuthBackground})` }}
+        className="p-8 md:w-1/2 flex items-center justify-center bg-white"
       >
-        <Card className="w-full max-w-md bg-white/30 backdrop-blur-md transition-all duration-300 hover:bg-white/90 hover:shadow-lg [&_input]:bg-white/60">
+        <Card className="w-full max-w-md bg-white shadow-md transition-all duration-300 hover:shadow-lg [&_input]:bg-white">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl font-heading">Accede a CITGEST</CardTitle>
             <CardDescription>Gestiona los centros de innovación territorial</CardDescription>

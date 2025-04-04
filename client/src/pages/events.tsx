@@ -36,8 +36,8 @@ type EventCardProps = {
 const EventCard = ({ event, isLoading = false }: EventCardProps) => {
   if (isLoading) {
     return (
-      <Card className="card-shadow">
-        <CardContent className="p-4">
+      <Card className="card-shadow h-full">
+        <CardContent className="p-4 flex flex-col h-full">
           <div className="flex items-center mb-3">
             <Skeleton className="h-10 w-10 rounded-full mr-3" />
             <div>
@@ -51,6 +51,7 @@ const EventCard = ({ event, isLoading = false }: EventCardProps) => {
             <Skeleton className="h-6 w-24 rounded-full" />
             <Skeleton className="h-6 w-32 rounded-full" />
           </div>
+          <div className="flex-grow"></div>
           <Skeleton className="h-9 w-full rounded" />
         </CardContent>
       </Card>
@@ -60,16 +61,22 @@ const EventCard = ({ event, isLoading = false }: EventCardProps) => {
   // Formatear la fecha del evento
   const formattedDate = format(new Date(event.eventDate), "d MMMM, yyyy • HH:mm", { locale: es });
   
+  // Truncar la descripción para controlar mejor la altura
+  const truncateDescription = (text: string, maxLength: number = 100) => {
+    if (text.length <= maxLength) return text;
+    return text.substring(0, maxLength) + '...';
+  };
+  
   return (
-    <Card className="card-shadow">
-      <CardContent className="p-4">
+    <Card className="card-shadow h-full">
+      <CardContent className="p-4 flex flex-col h-full">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center">
             <div className="bg-primary/10 p-2 rounded-full mr-3">
               <CalendarIcon className="h-6 w-6 text-primary" />
             </div>
             <div>
-              <h3 className="font-medium text-lg">{event.title}</h3>
+              <h3 className="font-medium text-lg line-clamp-1">{event.title}</h3>
               <p className="text-sm text-neutral-500">{formattedDate}</p>
             </div>
           </div>
@@ -78,32 +85,34 @@ const EventCard = ({ event, isLoading = false }: EventCardProps) => {
           </Badge>
         </div>
         
-        <p className="text-neutral-600 mb-4">
-          {event.description}
+        <p className="text-neutral-600 mb-4 line-clamp-2">
+          {truncateDescription(event.description)}
         </p>
         
         <div className="flex flex-col gap-2 mb-4">
           <div className="flex items-center text-sm text-neutral-600">
-            <MapPinIcon className="h-4 w-4 mr-2 text-neutral-500" />
-            {event.location}
+            <MapPinIcon className="h-4 w-4 mr-2 text-neutral-500 flex-shrink-0" />
+            <span className="line-clamp-1">{event.location}</span>
           </div>
           
           {event.duration && (
             <div className="flex items-center text-sm text-neutral-600">
-              <ClockIcon className="h-4 w-4 mr-2 text-neutral-500" />
+              <ClockIcon className="h-4 w-4 mr-2 text-neutral-500 flex-shrink-0" />
               {`${Math.floor(event.duration / 60)}h ${event.duration % 60}min`}
             </div>
           )}
           
           {event.capacity && (
             <div className="flex items-center text-sm text-neutral-600">
-              <UsersIcon className="h-4 w-4 mr-2 text-neutral-500" />
+              <UsersIcon className="h-4 w-4 mr-2 text-neutral-500 flex-shrink-0" />
               {`Capacidad: ${event.capacity} personas`}
             </div>
           )}
         </div>
         
-        <Button className="w-full">
+        <div className="flex-grow"></div>
+        
+        <Button className="w-full mt-auto">
           Inscribirse
           <ExternalLinkIcon className="h-4 w-4 ml-2" />
         </Button>

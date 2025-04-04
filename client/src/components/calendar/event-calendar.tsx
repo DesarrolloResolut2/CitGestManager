@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Calendar as BigCalendar, momentLocalizer, Views } from "react-big-calendar";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
@@ -7,6 +7,16 @@ import { Event, CITCenter } from "@shared/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { 
+  AlertDialog, 
+  AlertDialogAction, 
+  AlertDialogCancel, 
+  AlertDialogContent, 
+  AlertDialogDescription, 
+  AlertDialogFooter, 
+  AlertDialogHeader, 
+  AlertDialogTitle 
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -36,23 +46,26 @@ function EventDetailsDialog({
   isOpen, 
   onClose, 
   event,
-  onEdit
+  onEdit,
+  onDelete
 }: { 
   isOpen: boolean; 
   onClose: () => void; 
   event: Event | null; 
   onEdit?: (event: Event) => void;
+  onDelete?: (event: Event) => void;
 }) {
   const { user } = useAuth();
   const { toast } = useToast();
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   
   if (!event) return null;
   
   const eventDate = new Date(event.eventDate);
   const formattedDate = format(eventDate, "d MMMM, yyyy • HH:mm", { locale: es });
   
-  // Verificar si el usuario actual puede editar el evento
-  const canEdit = user && (user.id === event.organizerId || user.role === 'admin');
+  // Verificar si el usuario actual puede editar/eliminar el evento
+  const canManage = user && (user.id === event.organizerId || user.role === 'admin');
   
   // Manejar click en editar
   const handleEditClick = () => {
@@ -67,82 +80,135 @@ function EventDetailsDialog({
     }
   };
   
+  // Manejar click en eliminar (mostrar confirmación)
+  const handleDeleteClick = () => {
+    setShowDeleteConfirm(true);
+  };
+  
+  // Confirmar eliminación
+  const confirmDelete = () => {
+    if (onDelete) {
+      onDelete(event);
+      setShowDeleteConfirm(false);
+    } else {
+      toast({
+        title: "Función no disponible",
+        description: "La eliminación de eventos no está disponible en este momento.",
+        variant: "destructive",
+      });
+    }
+  };
+  
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle className="mb-2">{event.title}</DialogTitle>
-          <DialogDescription className="flex items-center text-sm mb-2">
-            <CalendarIcon className="h-4 w-4 mr-1 text-neutral-500" />
-            <span>{formattedDate}</span>
-          </DialogDescription>
-        </DialogHeader>
-        
-        <div className="space-y-4">
-          <p className="text-sm">{event.description}</p>
+    <>
+      <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="mb-2">{event.title}</DialogTitle>
+            <DialogDescription className="flex items-center text-sm mb-2">
+              <CalendarIcon className="h-4 w-4 mr-1 text-neutral-500" />
+              <span>{formattedDate}</span>
+            </DialogDescription>
+          </DialogHeader>
           
-          <div className="grid grid-cols-2 gap-3 text-sm">
-            <div className="flex items-start">
-              <MapPinIcon className="h-4 w-4 text-neutral-500 mr-1 mt-0.5" />
-              <span>
-                {event.isVirtual ? (
-                  <Badge variant="outline" className="font-normal">Virtual</Badge>
-                ) : (
-                  event.location
-                )}
-              </span>
+          <div className="space-y-4">
+            <p className="text-sm">{event.description}</p>
+            
+            <div className="grid grid-cols-2 gap-3 text-sm">
+              <div className="flex items-start">
+                <MapPinIcon className="h-4 w-4 text-neutral-500 mr-1 mt-0.5" />
+                <span>
+                  {event.isVirtual ? (
+                    <Badge variant="outline" className="font-normal">Virtual</Badge>
+                  ) : (
+                    event.location
+                  )}
+                </span>
+              </div>
+              
+              {event.duration && (
+                <div className="flex items-start">
+                  <ClockIcon className="h-4 w-4 text-neutral-500 mr-1 mt-0.5" />
+                  <span>{Math.floor(event.duration / 60)}h {event.duration % 60}min</span>
+                </div>
+              )}
+              
+              {event.capacity && (
+                <div className="flex items-start">
+                  <UsersIcon className="h-4 w-4 text-neutral-500 mr-1 mt-0.5" />
+                  <span>Capacidad: {event.capacity} personas</span>
+                </div>
+              )}
+              
+              {event.isVirtual && event.virtualLink && (
+                <div className="flex items-start col-span-2">
+                  <VideoIcon className="h-4 w-4 text-neutral-500 mr-1 mt-0.5" />
+                  <a 
+                    href={event.virtualLink} 
+                    target="_blank" 
+                    rel="noopener noreferrer" 
+                    className="text-primary hover:underline"
+                  >
+                    Enlace de acceso
+                  </a>
+                </div>
+              )}
             </div>
-            
-            {event.duration && (
-              <div className="flex items-start">
-                <ClockIcon className="h-4 w-4 text-neutral-500 mr-1 mt-0.5" />
-                <span>{Math.floor(event.duration / 60)}h {event.duration % 60}min</span>
-              </div>
-            )}
-            
-            {event.capacity && (
-              <div className="flex items-start">
-                <UsersIcon className="h-4 w-4 text-neutral-500 mr-1 mt-0.5" />
-                <span>Capacidad: {event.capacity} personas</span>
-              </div>
-            )}
-            
-            {event.isVirtual && event.virtualLink && (
-              <div className="flex items-start col-span-2">
-                <VideoIcon className="h-4 w-4 text-neutral-500 mr-1 mt-0.5" />
-                <a 
-                  href={event.virtualLink} 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="text-primary hover:underline"
-                >
-                  Enlace de acceso
-                </a>
-              </div>
-            )}
           </div>
-        </div>
-        
-        <DialogFooter className="flex justify-between mt-4">
-          {canEdit && (
+          
+          <DialogFooter className="flex flex-col sm:flex-row gap-2 justify-between mt-4">
+            {canManage && (
+              <div className="flex gap-2 w-full sm:w-auto">
+                <Button 
+                  variant="outline" 
+                  className="flex items-center gap-1 flex-1 sm:flex-initial"
+                  onClick={handleEditClick}
+                >
+                  <Edit className="h-4 w-4" />
+                  Editar
+                </Button>
+                
+                <Button 
+                  variant="outline" 
+                  className="flex items-center gap-1 flex-1 sm:flex-initial"
+                  onClick={handleDeleteClick}
+                >
+                  <Trash2 className="h-4 w-4 text-red-500" />
+                  <span className="text-red-500">Eliminar</span>
+                </Button>
+              </div>
+            )}
             <Button 
-              variant="outline" 
-              className="flex items-center gap-1"
-              onClick={handleEditClick}
+              variant="default" 
+              className="flex items-center w-full sm:w-auto"
             >
-              <Edit className="h-4 w-4" />
-              Editar
+              Inscribirse
             </Button>
-          )}
-          <Button 
-            variant="default" 
-            className="flex items-center"
-          >
-            Inscribirse
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Diálogo de confirmación de eliminación */}
+      <AlertDialog open={showDeleteConfirm} onOpenChange={setShowDeleteConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Eliminar evento?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta acción no se puede deshacer. El evento "{event.title}" será eliminado permanentemente.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction 
+              className="bg-red-500 hover:bg-red-600"
+              onClick={confirmDelete}
+            >
+              Eliminar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
 
@@ -173,6 +239,8 @@ export function EventCalendar() {
   const [date, setDate] = useState(new Date());
   const [filter, setFilter] = useState<string>("all"); // all, node, cit-1, cit-2, etc.
   const { toast } = useToast();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
   
   // Consulta para obtener eventos
   const { data: events, isLoading: isLoadingEvents } = useQuery<Event[]>({
@@ -195,6 +263,61 @@ export function EventCalendar() {
   const { data: centerEvents } = useQuery<Event[]>({
     queryKey: ["/api/events", { citCenterId: centerId }],
     enabled: !!centerId,
+  });
+  
+  // Mutación para eliminar eventos
+  const deleteEventMutation = useMutation({
+    mutationFn: async (eventId: number) => {
+      console.log("✅ Iniciando eliminación del evento con ID:", eventId);
+      
+      // Verificar si hay un usuario autenticado
+      if (!user) {
+        console.error("❌ No hay usuario autenticado");
+        throw new Error("No se encontró información del usuario. Por favor inicie sesión.");
+      }
+      
+      try {
+        // Usar fetch directamente para mayor control
+        const response = await fetch(`/api/events/${eventId}`, {
+          method: "DELETE",
+          headers: { 
+            "Content-Type": "application/json",
+            "Cache-Control": "no-cache"
+          },
+          credentials: "include" 
+        });
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error("❌ Error en la respuesta:", response.status, errorText);
+          throw new Error(`Error al eliminar evento: ${response.status} ${errorText}`);
+        }
+        
+        return eventId;
+        
+      } catch (error) {
+        console.error("❌ Error detallado:", error);
+        console.error("❌ Mensaje de error:", error instanceof Error ? error.message : String(error));
+        throw error;
+      }
+    },
+    onSuccess: (eventId) => {
+      toast({
+        title: "Evento eliminado",
+        description: "El evento ha sido eliminado exitosamente.",
+      });
+      // Invalidar caché para recargar eventos
+      queryClient.invalidateQueries({ queryKey: ["/api/events"] });
+      setIsDetailsOpen(false);
+      setSelectedEvent(null);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error al eliminar evento",
+        description: error.message || "Ocurrió un error al eliminar el evento. Intente nuevamente.",
+        variant: "destructive",
+      });
+    },
   });
   
   // Formatear eventos para el calendario
@@ -228,6 +351,10 @@ export function EventCalendar() {
     setIsDetailsOpen(false); // Cerrar detalles
     setIsEditOpen(true);     // Abrir formulario de edición
   }, []);
+  
+  const handleDeleteEvent = useCallback((event: Event) => {
+    deleteEventMutation.mutate(event.id);
+  }, [deleteEventMutation]);
   
   const handleCloseEdit = useCallback(() => {
     setIsEditOpen(false);
@@ -335,6 +462,7 @@ export function EventCalendar() {
         onClose={() => setIsDetailsOpen(false)}
         event={selectedEvent}
         onEdit={handleEditEvent}
+        onDelete={handleDeleteEvent}
       />
       
       {/* Modal de edición de evento */}

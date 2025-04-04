@@ -309,6 +309,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
       next(error);
     }
   });
+  
+  // Endpoint para eliminar eventos
+  app.delete("/api/events/:id", requireAuth, async (req, res, next) => {
+    try {
+      const eventId = Number(req.params.id);
+      const event = await storage.getEvent(eventId);
+      
+      if (!event) {
+        return res.status(404).json({ message: "Evento no encontrado" });
+      }
+      
+      // Verificar si el usuario tiene permisos para eliminar el evento
+      if (event.organizerId !== req.user!.id && req.user!.role !== 'admin') {
+        return res.status(403).json({ 
+          message: "No tienes permisos para eliminar este evento" 
+        });
+      }
+      
+      console.log(`Eliminando evento con ID: ${eventId}`);
+      
+      const success = await storage.deleteEvent(eventId);
+      
+      if (!success) {
+        return res.status(500).json({ message: "Error al eliminar el evento" });
+      }
+      
+      res.status(200).json({ message: "Evento eliminado correctamente" });
+    } catch (error) {
+      console.error("Error al eliminar evento:", error);
+      next(error);
+    }
+  });
 
   app.post("/api/events", requireAuth, async (req, res, next) => {
     try {

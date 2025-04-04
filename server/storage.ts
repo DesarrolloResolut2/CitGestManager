@@ -75,6 +75,7 @@ export interface IStorage {
   getNodeEvents(): Promise<Event[]>;
   createEvent(event: InsertEvent): Promise<Event>;
   updateEvent(id: number, event: Partial<InsertEvent>): Promise<Event | undefined>;
+  deleteEvent(id: number): Promise<boolean>;
   
   // Inscripciones a eventos
   getEventRegistrations(eventId: number): Promise<EventRegistration[]>;
@@ -507,6 +508,25 @@ export class MemStorage implements IStorage {
   async getNodeEvents(): Promise<Event[]> {
     return Array.from(this.eventsMap.values())
       .filter(event => event.citCenterId === null);
+  }
+  
+  // Eliminar un evento
+  async deleteEvent(id: number): Promise<boolean> {
+    const exists = this.eventsMap.has(id);
+    if (!exists) return false;
+    
+    // Eliminar el evento
+    const deleted = this.eventsMap.delete(id);
+    
+    // También podríamos eliminar todas las inscripciones asociadas al evento
+    // const registrationsToDelete = Array.from(this.eventRegistrationsMap.values())
+    //   .filter(registration => registration.eventId === id);
+    
+    // for (const registration of registrationsToDelete) {
+    //   this.eventRegistrationsMap.delete(registration.id);
+    // }
+    
+    return deleted;
   }
   
   // Implementación de inscripciones a eventos

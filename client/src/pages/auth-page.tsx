@@ -98,8 +98,8 @@ export default function AuthPage() {
       <div className="bg-primary text-white p-8 md:w-1/2 flex flex-col justify-center">
         <div className="max-w-md mx-auto">
           <div className="flex items-center mb-6">
-            <div className="h-12 w-12 flex items-center justify-center mr-4">
-              <img src={RedCITLogo} alt="REDCIT Logo" className="h-10 w-auto object-contain" />
+            <div className="h-14 w-14 flex items-center justify-center mr-4">
+              <img src={RedCITLogo} alt="REDCIT Logo" className="h-14 w-auto object-contain" />
             </div>
             <h1 className="text-3xl font-heading font-bold">CITGEST</h1>
           </div>
@@ -163,7 +163,7 @@ export default function AuthPage() {
         className="p-8 md:w-1/2 flex items-center justify-center bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: `url(${AuthBackground})` }}
       >
-        <Card className="w-full max-w-md bg-white/40 backdrop-blur-md transition-all duration-300 hover:bg-white/90 hover:shadow-lg [&_input]:bg-white/70">
+        <Card className="w-full max-w-md bg-white/30 backdrop-blur-md transition-all duration-300 hover:bg-white/90 hover:shadow-lg [&_input]:bg-white/60">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl font-heading">Accede a CITGEST</CardTitle>
             <CardDescription>Gestiona los centros de innovación territorial</CardDescription>

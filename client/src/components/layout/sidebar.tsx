@@ -139,8 +139,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           {/* Header/Logo */}
           <div className="p-4 border-b border-gray-200">
             <div className="flex items-center space-x-3">
-              <div className="h-8 w-8 flex items-center justify-center">
-                <img src={RedCITLogo} alt="REDCIT Logo" className="h-8 w-auto object-contain" />
+              <div className="h-10 w-10 flex items-center justify-center">
+                <img src={RedCITLogo} alt="REDCIT Logo" className="h-10 w-auto object-contain" />
               </div>
               <div>
                 <h1 className="font-sans font-semibold text-lg text-gray-900">CITGEST</h1>

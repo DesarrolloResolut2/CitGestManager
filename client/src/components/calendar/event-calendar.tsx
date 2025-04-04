@@ -435,6 +435,21 @@ export function EventCalendar() {
               date={date}
               onNavigate={handleNavigate}
               eventPropGetter={eventStyleGetter}
+              culture="es"
+              formats={{
+                // Formatos para fechas
+                dateFormat: 'D',
+                dayFormat: 'ddd DD/MM',
+                dayRangeHeaderFormat: ({ start, end }) => 
+                  `${moment(start).format('D MMM')} - ${moment(end).format('D MMM YYYY')}`,
+                dayHeaderFormat: 'dddd D [de] MMMM',
+                monthHeaderFormat: 'MMMM YYYY',
+                timeGutterFormat: 'HH:mm',
+                eventTimeRangeFormat: ({ start, end }) => 
+                  `${moment(start).format('HH:mm')} - ${moment(end).format('HH:mm')}`,
+                agendaHeaderFormat: ({ start, end }) => 
+                  `${moment(start).format('D [de] MMMM')} - ${moment(end).format('D [de] MMMM YYYY')}`
+              }}
               messages={{
                 next: "Siguiente",
                 previous: "Anterior",
@@ -447,7 +462,8 @@ export function EventCalendar() {
                 time: "Hora",
                 event: "Evento",
                 noEventsInRange: "No hay eventos en este periodo",
-                showMore: (total: number) => `+ Ver ${total} más`
+                showMore: (total: number) => `+ Ver ${total} más`,
+                allDay: "Todo el día"
               }}
               popup
               views={['month', 'week', 'day', 'agenda']}

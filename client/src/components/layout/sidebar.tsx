@@ -160,7 +160,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 <NavItem 
                   href="/" 
                   icon={<HomeIcon className="h-4 w-4" />} 
-                  label="Dashboard" 
+                  label="PANEL DE CONTROL" 
                   active={location === "/"} 
                   onClick={onClose}
                 />

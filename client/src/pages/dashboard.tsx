@@ -27,8 +27,6 @@ export default function Dashboard() {
         
         {/* Contenido del Dashboard */}
         <div className="p-4 md:p-6 space-y-6 flex-1">
-          <h1 className="text-2xl font-heading font-semibold mb-6">Panel de Control</h1>
-          
           {/* Tarjetas de resumen */}
           <DashboardCards />
           

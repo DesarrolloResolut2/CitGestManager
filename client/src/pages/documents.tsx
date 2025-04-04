@@ -166,9 +166,7 @@ export default function Documents() {
         <Header onToggleSidebar={toggleSidebar} />
         
         <div className="p-4 md:p-6 space-y-6 flex-1">
-          <div className="flex justify-between items-center mb-6">
-            <h1 className="text-2xl font-heading font-semibold">Gestión de Documentos</h1>
-            
+          <div className="flex justify-end mb-6">
             {/* Mostrar el botón "Subir Documento" solo si el usuario tiene permisos */}
             {can("documents/upload") ? (
               <Button>

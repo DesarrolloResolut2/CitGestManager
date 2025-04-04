@@ -78,8 +78,6 @@ export default function Support() {
         <Header onToggleSidebar={toggleSidebar} />
         
         <div className="p-4 md:p-6 space-y-6 flex-1">
-          <h1 className="text-2xl font-heading font-semibold mb-6">Centro de Soporte</h1>
-          
           <Tabs defaultValue="faq" className="w-full">
             <TabsList className="mb-6">
               <TabsTrigger value="faq">Preguntas Frecuentes</TabsTrigger>

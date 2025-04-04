@@ -104,10 +104,10 @@ export default function AuthPage() {
             <div className="h-14 w-14 flex items-center justify-center mr-4">
               <img src={RedCITLogo} alt="REDCIT Logo" className="h-14 w-auto object-contain" />
             </div>
-            <h1 className="text-3xl font-heading font-bold text-black">CITGEST</h1>
+            <h1 className="text-3xl font-heading font-bold text-white">CITGEST</h1>
           </div>
           
-          <h2 className="text-2xl font-heading font-semibold mb-4">
+          <h2 className="text-2xl font-heading font-semibold mb-4 text-white">
             Plataforma de Gestión de Centros de Innovación Territorial
           </h2>
           

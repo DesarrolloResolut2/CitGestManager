@@ -38,7 +38,29 @@ import moment from "moment";
 import "moment/locale/es";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 
+// Configuración de momentjs para español
 moment.locale("es");
+
+// Nombres de meses en español para moment
+const monthNamesEs = [
+  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+  "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+];
+
+// Nombres de días en español para moment
+const dayNamesEs = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+const dayNamesShortEs = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+
+// Configurar moment con nombres personalizados
+moment.updateLocale("es", {
+  months: monthNamesEs,
+  monthsShort: monthNamesEs.map(m => m.substring(0, 3)),
+  weekdays: dayNamesEs,
+  weekdaysShort: dayNamesShortEs,
+  weekdaysMin: dayNamesShortEs.map(d => d.substring(0, 1))
+});
+
+// Crear localizador para Big Calendar
 const localizer = momentLocalizer(moment);
 
 // Componente para mostrar detalles de un evento

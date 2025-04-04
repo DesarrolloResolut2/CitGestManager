@@ -163,7 +163,7 @@ export default function AuthPage() {
         className="p-8 md:w-1/2 flex items-center justify-center bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: `url(${AuthBackground})` }}
       >
-        <Card className="w-full max-w-md bg-white/80 backdrop-blur-sm transition-all duration-300 hover:bg-white/95 hover:shadow-lg">
+        <Card className="w-full max-w-md bg-white/40 backdrop-blur-md transition-all duration-300 hover:bg-white/90 hover:shadow-lg [&_input]:bg-white/70">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl font-heading">Accede a CITGEST</CardTitle>
             <CardDescription>Gestiona los centros de innovación territorial</CardDescription>

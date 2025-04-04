@@ -96,6 +96,51 @@ export default function Territory() {
   const [showProjects, setShowProjects] = useState(true);
   const [mapLocations, setMapLocations] = useState<MapLocationType[]>([]);
   
+  // Estado para guardar la ubicación seleccionada actualmente
+  const [selectedLocation, setSelectedLocation] = useState<MapLocationType | null>(null);
+  
+  // Métricas por defecto para mostrar en los paneles
+  const defaultMetrics = {
+    demographic: {
+      "Población total": "142,368",
+      "Densidad (hab/km²)": "27.4",
+      "Población rural": "68%",
+      "Envejecimiento": "32%",
+      "Despoblación (anual)": "-1.8%"
+    },
+    economic: {
+      "Renta per cápita": "17,654 €",
+      "Desempleo": "14.2%",
+      "Empresas registradas": "843",
+      "Sector primario": "32%",
+      "Turismo (pernoctaciones)": "+5.3%"
+    },
+    infrastructure: {
+      "Cobertura fibra": "75%",
+      "Cobertura 4G/5G": "86%",
+      "Tiempo a hospital": "38 min",
+      "Centros educativos": "47",
+      "Centros digitales": "12"
+    }
+  };
+  
+  // Función para manejar clic en marcadores
+  const handleLocationClick = (location: MapLocationType) => {
+    setSelectedLocation(location);
+  };
+  
+  // Función para obtener el color según el tipo de ubicación
+  const getLocationColor = (type: string) => {
+    switch(type) {
+      case 'citCenter': return '#ef4444'; // Rojo para centros CIT
+      case 'citCenterMain': return '#9c2020'; // Rojo oscuro para nodo principal
+      case 'municipality': return '#3b82f6'; // Azul para municipios
+      case 'priorityArea': return '#f59e0b'; // Naranja para áreas prioritarias
+      case 'project': return '#10b981'; // Verde para proyectos
+      default: return '#6b7280'; // Gris para otros
+    }
+  };
+  
   // Consulta para obtener métricas de territorio
   const { data, isLoading } = useQuery({
     queryKey: ["/api/municipalities"],
@@ -380,26 +425,44 @@ export default function Territory() {
                 showMunicipalities={showMunicipalities}
                 showPriorityAreas={showPriorityAreas}
                 showProjects={showProjects}
+                onLocationClick={handleLocationClick}
               />
             </CardContent>
           </Card>
           
           {/* Indicadores territoriales */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {/* Título con indicación de la ubicación seleccionada */}
+            {selectedLocation && (
+              <div className="col-span-1 md:col-span-2 lg:col-span-3 mb-0">
+                <div className="flex items-center space-x-2">
+                  <div className="w-3 h-3 rounded-full" style={{ backgroundColor: getLocationColor(selectedLocation.type) }}></div>
+                  <h3 className="text-lg font-medium">
+                    Datos de: {selectedLocation.name}
+                    <span className="text-sm ml-2 text-neutral-500">
+                      {selectedLocation.type === 'citCenterMain' && '(Nodo Principal CIT)'}
+                      {selectedLocation.type === 'citCenter' && '(Centro CIT)'}
+                      {selectedLocation.type === 'municipality' && '(Municipio)'}
+                      {selectedLocation.type === 'priorityArea' && '(Área Prioritaria)'}
+                      {selectedLocation.type === 'project' && '(Proyecto)'}
+                    </span>
+                  </h3>
+                </div>
+              </div>
+            )}
+            
             {/* Demografía */}
             <AreaIndicator
               title="Demografía"
               icon={<MapPinIcon className="h-5 w-5" />}
               color="text-primary"
               isLoading={isLoading}
-              metrics={{
-                "Población total": "142,368",
-                "Densidad (hab/km²)": "27.4",
-                "Población rural": "68%",
-                "Envejecimiento": "32%",
-                "Despoblación (anual)": "-1.8%"
-              }}
-              onViewReport={() => alert("Visualizando informe completo de demografía")}
+              metrics={
+                selectedLocation && selectedLocation.regionData && selectedLocation.regionData.demographic
+                  ? selectedLocation.regionData.demographic
+                  : defaultMetrics.demographic
+              }
+              onViewReport={() => alert(`Visualizando informe completo de demografía ${selectedLocation ? 'de ' + selectedLocation.name : ''}`)}
             />
             
             {/* Economía */}
@@ -408,14 +471,12 @@ export default function Territory() {
               icon={<LayoutIcon className="h-5 w-5" />}
               color="text-secondary"
               isLoading={isLoading}
-              metrics={{
-                "Renta per cápita": "17,654 €",
-                "Desempleo": "14.2%",
-                "Empresas registradas": "843",
-                "Sector primario": "32%",
-                "Turismo (pernoctaciones)": "+5.3%"
-              }}
-              onViewReport={() => alert("Visualizando informe completo de economía")}
+              metrics={
+                selectedLocation && selectedLocation.regionData && selectedLocation.regionData.economic
+                  ? selectedLocation.regionData.economic
+                  : defaultMetrics.economic
+              }
+              onViewReport={() => alert(`Visualizando informe completo de economía ${selectedLocation ? 'de ' + selectedLocation.name : ''}`)}
             />
             
             {/* Infraestructura */}
@@ -424,14 +485,12 @@ export default function Territory() {
               icon={<BuildingIcon className="h-5 w-5" />}
               color="text-accent"
               isLoading={isLoading}
-              metrics={{
-                "Cobertura fibra": "75%",
-                "Cobertura 4G/5G": "86%", 
-                "Tiempo a hospital": "38 min",
-                "Centros educativos": "47",
-                "Centros digitales": "12"
-              }}
-              onViewReport={() => alert("Visualizando informe completo de infraestructura")}
+              metrics={
+                selectedLocation && selectedLocation.regionData && selectedLocation.regionData.infrastructure
+                  ? selectedLocation.regionData.infrastructure
+                  : defaultMetrics.infrastructure
+              }
+              onViewReport={() => alert(`Visualizando informe completo de infraestructura ${selectedLocation ? 'de ' + selectedLocation.name : ''}`)}
             />
           </div>
         </div>

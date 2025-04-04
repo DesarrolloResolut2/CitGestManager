@@ -48,6 +48,7 @@ type InteractiveMapProps = {
   showMunicipalities?: boolean;
   showPriorityAreas?: boolean;
   showProjects?: boolean;
+  onLocationClick?: (location: MapLocation) => void;
 };
 
 export function InteractiveMap({
@@ -58,7 +59,8 @@ export function InteractiveMap({
   showCitCenters = true,
   showMunicipalities = true,
   showPriorityAreas = true,
-  showProjects = true
+  showProjects = true,
+  onLocationClick
 }: InteractiveMapProps) {
   const [center, setCenter] = useState<[number, number]>(initialCenter);
   const [zoom, setZoom] = useState(initialZoom);
@@ -134,6 +136,13 @@ export function InteractiveMap({
               <Marker
                 key={location.id}
                 position={location.position}
+                eventHandlers={{
+                  click: () => {
+                    if (onLocationClick) {
+                      onLocationClick(location);
+                    }
+                  }
+                }}
                 icon={L.divIcon({
                   className: 'custom-div-icon',
                   html: `<div style="background-color: ${getLocationColor(location.type)}; width: ${size}px; height: ${size}px; border-radius: 50%; border: 2px solid white;"></div>`,
@@ -141,67 +150,7 @@ export function InteractiveMap({
                   iconAnchor: [halfSize, halfSize]
                 })}
               >
-                <Tooltip>{location.name}</Tooltip>
-                <Popup>
-                  <div className="min-w-[200px]">
-                    <h3 className="font-medium text-lg mb-1">{location.name}</h3>
-                    <p className="text-sm text-neutral-600 border-b pb-2 mb-2">{location.description || ''}</p>
-                    
-                    {/* Información regional si está disponible */}
-                    {location.regionData && (
-                      <div className="space-y-2 mt-3">
-                        {location.regionData.demographic && Object.keys(location.regionData.demographic).length > 0 && (
-                          <div>
-                            <h4 className="font-medium text-sm text-primary">Demografía</h4>
-                            <div className="space-y-1 mt-1">
-                              {Object.entries(location.regionData.demographic).map(([key, value]) => (
-                                <div key={key} className="flex justify-between text-xs">
-                                  <span className="text-neutral-500">{key}</span>
-                                  <span className="font-medium">{value}</span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                        
-                        {location.regionData.economic && Object.keys(location.regionData.economic).length > 0 && (
-                          <div>
-                            <h4 className="font-medium text-sm text-secondary">Economía</h4>
-                            <div className="space-y-1 mt-1">
-                              {Object.entries(location.regionData.economic).map(([key, value]) => (
-                                <div key={key} className="flex justify-between text-xs">
-                                  <span className="text-neutral-500">{key}</span>
-                                  <span className="font-medium">{value}</span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                        
-                        {location.regionData.infrastructure && Object.keys(location.regionData.infrastructure).length > 0 && (
-                          <div>
-                            <h4 className="font-medium text-sm text-accent">Infraestructura</h4>
-                            <div className="space-y-1 mt-1">
-                              {Object.entries(location.regionData.infrastructure).map(([key, value]) => (
-                                <div key={key} className="flex justify-between text-xs">
-                                  <span className="text-neutral-500">{key}</span>
-                                  <span className="font-medium">{value}</span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                    
-                    <p className="text-xs mt-3 text-neutral-500">
-                      {location.type === 'citCenterMain' && 'Nodo Principal CIT'}
-                      {location.type === 'citCenter' && 'Centro CIT'}
-                      {location.type === 'municipality' && 'Municipio <5000 hab.'}
-                      {location.type === 'project' && 'Proyecto activo'}
-                    </p>
-                  </div>
-                </Popup>
+                <Tooltip permanent={false}>{location.name}</Tooltip>
               </Marker>
             );
           }

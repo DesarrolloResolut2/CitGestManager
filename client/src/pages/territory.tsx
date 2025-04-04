@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { InteractiveMap } from "@/components/ui/interactive-map";
+import { type CITCenter } from "@shared/schema";
 import { 
   MapIcon, 
   MapPinIcon, 
@@ -14,6 +15,15 @@ import {
   LayoutIcon,
   ClipboardListIcon 
 } from "lucide-react";
+
+// Definición de tipos para las ubicaciones del mapa
+type MapLocationType = {
+  id: number;
+  name: string;
+  position: [number, number];
+  type: 'citCenter' | 'municipality' | 'project' | 'priorityArea';
+  description?: string;
+};
 
 // Este componente representa un indicador de área territorial
 type AreaIndicatorProps = {
@@ -79,38 +89,66 @@ export default function Territory() {
   const [showMunicipalities, setShowMunicipalities] = useState(true);
   const [showPriorityAreas, setShowPriorityAreas] = useState(true);
   const [showProjects, setShowProjects] = useState(true);
+  const [mapLocations, setMapLocations] = useState<MapLocationType[]>([]);
   
-  // Consulta para obtener métricas de territorio (esto se conectaría a tu API real)
+  // Consulta para obtener métricas de territorio
   const { data, isLoading } = useQuery({
     queryKey: ["/api/municipalities"],
   });
   
+  // Consulta para obtener los centros CIT
+  const { data: citCenters, isLoading: isLoadingCITCenters } = useQuery<CITCenter[]>({
+    queryKey: ["/api/cit-centers"],
+  });
+  
+  // Efecto para crear las ubicaciones del mapa usando datos reales de CIT
+  useEffect(() => {
+    const locations: MapLocationType[] = [];
+    
+    // Añadir centros CIT desde la API
+    if (citCenters && citCenters.length > 0) {
+      citCenters.forEach(center => {
+        if (center.latitude && center.longitude) {
+          // Convertir las coordenadas a números y asegurar que son un array de 2 elementos
+          const lat = parseFloat(center.latitude);
+          const lng = parseFloat(center.longitude);
+          
+          locations.push({
+            id: center.id,
+            name: center.name,
+            position: [lat, lng] as [number, number],
+            type: "citCenter",
+            description: `Centro de Innovación Territorial de ${center.location.split(",")[0]}`
+          });
+        }
+      });
+    }
+    
+    // Definir las ubicaciones estáticas con tipos correctos
+    const staticLocations: MapLocationType[] = [
+      // Municipios
+      { id: 1000, name: "Albarracín", position: [40.4082, -1.4445] as [number, number], type: "municipality", description: "Municipio con menos de 5000 habitantes" },
+      { id: 1001, name: "Sigüenza", position: [41.0667, -2.6333] as [number, number], type: "municipality", description: "Municipio con menos de 5000 habitantes" },
+      { id: 1002, name: "Medinaceli", position: [41.1728, -2.4338] as [number, number], type: "municipality", description: "Municipio con menos de 5000 habitantes" },
+      { id: 1003, name: "Almazán", position: [41.4833, -2.5333] as [number, number], type: "municipality", description: "Municipio con menos de 5000 habitantes" },
+      
+      // Áreas prioritarias
+      { id: 2000, name: "Serranía Celtibérica", position: [40.9, -2.1] as [number, number], type: "priorityArea", description: "Área prioritaria de intervención por despoblación" },
+      { id: 2001, name: "Tierras Altas de Soria", position: [41.9, -2.2] as [number, number], type: "priorityArea", description: "Área prioritaria de intervención por despoblación" },
+      
+      // Proyectos
+      { id: 3000, name: "Digitalización Ganadera", position: [41.3, -2.1] as [number, number], type: "project", description: "Proyecto de digitalización del sector ganadero" },
+      { id: 3001, name: "Hub Forestal", position: [40.6, -1.8] as [number, number], type: "project", description: "Centro de innovación en gestión forestal sostenible" },
+      { id: 3002, name: "Turismo Rural Inteligente", position: [40.9, -1.3] as [number, number], type: "project", description: "Digitalización de experiencias turísticas rurales" }
+    ];
+    
+    // Combinar localizaciones de CIT con las estáticas
+    setMapLocations([...locations, ...staticLocations]);
+  }, [citCenters]);
+  
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
   };
-
-  // Datos de muestra para el mapa interactivo
-  const mapLocations = [
-    // Centros CIT
-    { id: 1, name: "Centro CIT Soria", position: [41.7636, -2.4649], type: "citCenter", description: "Centro de Innovación Territorial de Soria" },
-    { id: 2, name: "Centro CIT Cuenca", position: [40.0718, -2.1343], type: "citCenter", description: "Centro de Innovación Territorial de Cuenca" },
-    { id: 3, name: "Centro CIT Teruel", position: [40.3456, -1.1065], type: "citCenter", description: "Centro de Innovación Territorial de Teruel" },
-    
-    // Municipios
-    { id: 4, name: "Albarracín", position: [40.4082, -1.4445], type: "municipality", description: "Municipio con menos de 5000 habitantes" },
-    { id: 5, name: "Sigüenza", position: [41.0667, -2.6333], type: "municipality", description: "Municipio con menos de 5000 habitantes" },
-    { id: 6, name: "Medinaceli", position: [41.1728, -2.4338], type: "municipality", description: "Municipio con menos de 5000 habitantes" },
-    { id: 7, name: "Almazán", position: [41.4833, -2.5333], type: "municipality", description: "Municipio con menos de 5000 habitantes" },
-    
-    // Áreas prioritarias
-    { id: 8, name: "Serranía Celtibérica", position: [40.9, -2.1], type: "priorityArea", description: "Área prioritaria de intervención por despoblación" },
-    { id: 9, name: "Tierras Altas de Soria", position: [41.9, -2.2], type: "priorityArea", description: "Área prioritaria de intervención por despoblación" },
-    
-    // Proyectos
-    { id: 10, name: "Digitalización Ganadera", position: [41.3, -2.1], type: "project", description: "Proyecto de digitalización del sector ganadero" },
-    { id: 11, name: "Hub Forestal", position: [40.6, -1.8], type: "project", description: "Centro de innovación en gestión forestal sostenible" },
-    { id: 12, name: "Turismo Rural Inteligente", position: [40.9, -1.3], type: "project", description: "Digitalización de experiencias turísticas rurales" }
-  ];
 
   return (
     <div className="flex h-screen overflow-hidden">

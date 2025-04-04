@@ -26,7 +26,7 @@ function SetViewOnLoad({ center, zoom }: { center: [number, number]; zoom: numbe
 }
 
 // Definición de tipos
-type MapLocation = {
+export type MapLocation = {
   id: number;
   name: string;
   position: [number, number];

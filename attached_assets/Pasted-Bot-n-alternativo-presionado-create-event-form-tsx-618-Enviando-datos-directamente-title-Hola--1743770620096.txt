@@ -1,0 +1,150 @@
+Botón alternativo presionado
+create-event-form.tsx:618 Enviando datos directamente: {title: 'Hola', description: 'Holaaaaaaaaaaaa', location: 'Plaza de San Marcelo Nº 6. León', eventDate: Thu May 01 2025 00:00:00 GMT+0200 (hora de verano de Europa central), startTime: '14:42', …}
+create-event-form.tsx:195 onSubmit llamado con datos: {title: 'Hola', description: 'Holaaaaaaaaaaaa', location: 'Plaza de San Marcelo Nº 6. León', eventDate: Thu May 01 2025 00:00:00 GMT+0200 (hora de verano de Europa central), startTime: '14:42', …}
+create-event-form.tsx:196 Form state: {defaultValues: {…}, …}
+create-event-form.tsx:197 Form errors: {}
+create-event-form.tsx:201 Verificando autenticación antes de crear evento
+create-event-form.tsx:212 Usuario autenticado: {username: 'admin', fullName: 'Administrador Sistema', email: 'admin@citgest.org', role: 'admin', id: 1, …}
+create-event-form.tsx:215 Llamando a eventMutation.mutate con: {title: 'Hola', description: 'Holaaaaaaaaaaaa', location: 'Plaza de San Marcelo Nº 6. León', eventDate: Thu May 01 2025 00:00:00 GMT+0200 (hora de verano de Europa central), startTime: '14:42', …}
+create-event-form.tsx:217 Llamada a mutate completada
+create-event-form.tsx:102 ✅ Iniciando creación de evento con valores: {title: 'Hola', description: 'Holaaaaaaaaaaaa', location: 'Plaza de San Marcelo Nº 6. León', eventDate: Thu May 01 2025 00:00:00 GMT+0200 (hora de verano de Europa central), startTime: '14:42', …}
+create-event-form.tsx:109 ✅ Usuario autenticado: {username: 'admin', fullName: 'Administrador Sistema', email: 'admin@citgest.org', role: 'admin', id: 1, …}
+create-event-form.tsx:112 Procesando fecha: Thu May 01 2025 00:00:00 GMT+0200 (hora de verano de Europa central)
+create-event-form.tsx:113 Hora seleccionada: 14:42
+create-event-form.tsx:118 Fecha completa después de setHours: Thu May 01 2025 14:42:00 GMT+0200 (hora de verano de Europa central)
+create-event-form.tsx:141 ✅ Datos del evento a enviar: {
+  "title": "Hola",
+  "description": "Holaaaaaaaaaaaa",
+  "location": "Plaza de San Marcelo Nº 6. León",
+  "eventDate": "2025-05-01T12:42:00.000Z",
+  "eventType": "general",
+  "organizerId": 1,
+  "isVirtual": false,
+  "duration": 60,
+  "capacity": "32",
+  "citCenterId": 9,
+  "color": "#4338ca"
+}
+create-event-form.tsx:145 ✅ Enviando petición a /api/events
+create-event-form.tsx:146 
+            
+            
+           POST https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/api/events 400 (Bad Request)
+mutationFn @ create-event-form.tsx:146
+fn @ @tanstack_react-query.js?v=f8c25c4e:1189
+run @ @tanstack_react-query.js?v=f8c25c4e:494
+start @ @tanstack_react-query.js?v=f8c25c4e:536
+execute @ @tanstack_react-query.js?v=f8c25c4e:1225
+await in execute
+mutate @ @tanstack_react-query.js?v=f8c25c4e:2630
+(anonymous) @ @tanstack_react-query.js?v=f8c25c4e:3295
+onSubmit @ create-event-form.tsx:216
+(anonymous) @ create-event-form.tsx:619
+Promise.then
+onClick @ create-event-form.tsx:615
+callCallback2 @ chunk-XQLYTHWV.js?v=f8c25c4e:3674
+invokeGuardedCallbackDev @ chunk-XQLYTHWV.js?v=f8c25c4e:3699
+invokeGuardedCallback @ chunk-XQLYTHWV.js?v=f8c25c4e:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-XQLYTHWV.js?v=f8c25c4e:3736
+executeDispatch @ chunk-XQLYTHWV.js?v=f8c25c4e:7014
+processDispatchQueueItemsInOrder @ chunk-XQLYTHWV.js?v=f8c25c4e:7034
+processDispatchQueue @ chunk-XQLYTHWV.js?v=f8c25c4e:7043
+dispatchEventsForPlugins @ chunk-XQLYTHWV.js?v=f8c25c4e:7051
+(anonymous) @ chunk-XQLYTHWV.js?v=f8c25c4e:7174
+batchedUpdates$1 @ chunk-XQLYTHWV.js?v=f8c25c4e:18913
+batchedUpdates @ chunk-XQLYTHWV.js?v=f8c25c4e:3579
+dispatchEventForPluginEventSystem @ chunk-XQLYTHWV.js?v=f8c25c4e:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-XQLYTHWV.js?v=f8c25c4e:5478
+dispatchEvent @ chunk-XQLYTHWV.js?v=f8c25c4e:5472
+dispatchDiscreteEvent @ chunk-XQLYTHWV.js?v=f8c25c4e:5449Understand this errorAI
+create-event-form.tsx:156 Respuesta recibida: 400 Bad Request
+create-event-form.tsx:160 ❌ Error en la respuesta: 400 {"message":"Validation error: Expected date, received string at \"eventDate\"; Expected number, received string at \"capacity\""}
+mutationFn @ create-event-form.tsx:160
+await in mutationFn
+fn @ @tanstack_react-query.js?v=f8c25c4e:1189
+run @ @tanstack_react-query.js?v=f8c25c4e:494
+start @ @tanstack_react-query.js?v=f8c25c4e:536
+execute @ @tanstack_react-query.js?v=f8c25c4e:1225
+await in execute
+mutate @ @tanstack_react-query.js?v=f8c25c4e:2630
+(anonymous) @ @tanstack_react-query.js?v=f8c25c4e:3295
+onSubmit @ create-event-form.tsx:216
+(anonymous) @ create-event-form.tsx:619
+Promise.then
+onClick @ create-event-form.tsx:615
+callCallback2 @ chunk-XQLYTHWV.js?v=f8c25c4e:3674
+invokeGuardedCallbackDev @ chunk-XQLYTHWV.js?v=f8c25c4e:3699
+invokeGuardedCallback @ chunk-XQLYTHWV.js?v=f8c25c4e:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-XQLYTHWV.js?v=f8c25c4e:3736
+executeDispatch @ chunk-XQLYTHWV.js?v=f8c25c4e:7014
+processDispatchQueueItemsInOrder @ chunk-XQLYTHWV.js?v=f8c25c4e:7034
+processDispatchQueue @ chunk-XQLYTHWV.js?v=f8c25c4e:7043
+dispatchEventsForPlugins @ chunk-XQLYTHWV.js?v=f8c25c4e:7051
+(anonymous) @ chunk-XQLYTHWV.js?v=f8c25c4e:7174
+batchedUpdates$1 @ chunk-XQLYTHWV.js?v=f8c25c4e:18913
+batchedUpdates @ chunk-XQLYTHWV.js?v=f8c25c4e:3579
+dispatchEventForPluginEventSystem @ chunk-XQLYTHWV.js?v=f8c25c4e:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-XQLYTHWV.js?v=f8c25c4e:5478
+dispatchEvent @ chunk-XQLYTHWV.js?v=f8c25c4e:5472
+dispatchDiscreteEvent @ chunk-XQLYTHWV.js?v=f8c25c4e:5449Understand this errorAI
+create-event-form.tsx:169 ❌ Error detallado: Error: Error al crear evento: 400 {"message":"Validation error: Expected date, received string at \"eventDate\"; Expected number, received string at \"capacity\""}
+    at Object.mutationFn (create-event-form.tsx:161:17)
+mutationFn @ create-event-form.tsx:169
+await in mutationFn
+fn @ @tanstack_react-query.js?v=f8c25c4e:1189
+run @ @tanstack_react-query.js?v=f8c25c4e:494
+start @ @tanstack_react-query.js?v=f8c25c4e:536
+execute @ @tanstack_react-query.js?v=f8c25c4e:1225
+await in execute
+mutate @ @tanstack_react-query.js?v=f8c25c4e:2630
+(anonymous) @ @tanstack_react-query.js?v=f8c25c4e:3295
+onSubmit @ create-event-form.tsx:216
+(anonymous) @ create-event-form.tsx:619
+Promise.then
+onClick @ create-event-form.tsx:615
+callCallback2 @ chunk-XQLYTHWV.js?v=f8c25c4e:3674
+invokeGuardedCallbackDev @ chunk-XQLYTHWV.js?v=f8c25c4e:3699
+invokeGuardedCallback @ chunk-XQLYTHWV.js?v=f8c25c4e:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-XQLYTHWV.js?v=f8c25c4e:3736
+executeDispatch @ chunk-XQLYTHWV.js?v=f8c25c4e:7014
+processDispatchQueueItemsInOrder @ chunk-XQLYTHWV.js?v=f8c25c4e:7034
+processDispatchQueue @ chunk-XQLYTHWV.js?v=f8c25c4e:7043
+dispatchEventsForPlugins @ chunk-XQLYTHWV.js?v=f8c25c4e:7051
+(anonymous) @ chunk-XQLYTHWV.js?v=f8c25c4e:7174
+batchedUpdates$1 @ chunk-XQLYTHWV.js?v=f8c25c4e:18913
+batchedUpdates @ chunk-XQLYTHWV.js?v=f8c25c4e:3579
+dispatchEventForPluginEventSystem @ chunk-XQLYTHWV.js?v=f8c25c4e:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-XQLYTHWV.js?v=f8c25c4e:5478
+dispatchEvent @ chunk-XQLYTHWV.js?v=f8c25c4e:5472
+dispatchDiscreteEvent @ chunk-XQLYTHWV.js?v=f8c25c4e:5449Understand this errorAI
+create-event-form.tsx:170 ❌ Mensaje de error: Error al crear evento: 400 {"message":"Validation error: Expected date, received string at \"eventDate\"; Expected number, received string at \"capacity\""}
+mutationFn @ create-event-form.tsx:170
+await in mutationFn
+fn @ @tanstack_react-query.js?v=f8c25c4e:1189
+run @ @tanstack_react-query.js?v=f8c25c4e:494
+start @ @tanstack_react-query.js?v=f8c25c4e:536
+execute @ @tanstack_react-query.js?v=f8c25c4e:1225
+await in execute
+mutate @ @tanstack_react-query.js?v=f8c25c4e:2630
+(anonymous) @ @tanstack_react-query.js?v=f8c25c4e:3295
+onSubmit @ create-event-form.tsx:216
+(anonymous) @ create-event-form.tsx:619
+Promise.then
+onClick @ create-event-form.tsx:615
+callCallback2 @ chunk-XQLYTHWV.js?v=f8c25c4e:3674
+invokeGuardedCallbackDev @ chunk-XQLYTHWV.js?v=f8c25c4e:3699
+invokeGuardedCallback @ chunk-XQLYTHWV.js?v=f8c25c4e:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-XQLYTHWV.js?v=f8c25c4e:3736
+executeDispatch @ chunk-XQLYTHWV.js?v=f8c25c4e:7014
+processDispatchQueueItemsInOrder @ chunk-XQLYTHWV.js?v=f8c25c4e:7034
+processDispatchQueue @ chunk-XQLYTHWV.js?v=f8c25c4e:7043
+dispatchEventsForPlugins @ chunk-XQLYTHWV.js?v=f8c25c4e:7051
+(anonymous) @ chunk-XQLYTHWV.js?v=f8c25c4e:7174
+batchedUpdates$1 @ chunk-XQLYTHWV.js?v=f8c25c4e:18913
+batchedUpdates @ chunk-XQLYTHWV.js?v=f8c25c4e:3579
+dispatchEventForPluginEventSystem @ chunk-XQLYTHWV.js?v=f8c25c4e:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-XQLYTHWV.js?v=f8c25c4e:5478
+dispatchEvent @ chunk-XQLYTHWV.js?v=f8c25c4e:5472
+dispatchDiscreteEvent @ chunk-XQLYTHWV.js?v=f8c25c4e:5449Understand this errorAI
+create-event-form.tsx:171 ❌ Stack: Error: Error al crear evento: 400 {"message":"Validation error: Expected date, received string at \"eventDate\"; Expected number, received string at \"capacity\""}
+    at Object.mutationFn (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/src/components/calendar/create-event-form.tsx:155:17)

@@ -123,18 +123,23 @@ export function CreateEventForm({
         title: values.title,
         description: values.description,
         location: values.location || "Ubicación no especificada",
-        eventDate: date.toISOString(), // Convertimos a ISO string para evitar problemas de serialización
+        eventDate: date, // Enviamos el objeto Date directamente
         eventType: values.eventType || "general",
         organizerId: user.id,
         isVirtual: values.isVirtual || false
       };
       
-      // Añadimos campos opcionales solo si tienen valor
-      if (values.duration) eventData.duration = values.duration;
-      if (values.capacity) eventData.capacity = values.capacity;
+      // Añadimos campos opcionales solo si tienen valor y aseguramos tipos correctos
+      if (values.duration) eventData.duration = Number(values.duration);
+      if (values.capacity) eventData.capacity = Number(values.capacity);
       if (values.citCenterId !== undefined) eventData.citCenterId = values.citCenterId;
       if (values.color) eventData.color = values.color;
       if (values.isVirtual && values.virtualLink) eventData.virtualLink = values.virtualLink;
+      
+      // Primero convertimos la fecha a string ISO para que se serialice correctamente
+      if (eventData.eventDate instanceof Date) {
+        eventData.eventDate = eventData.eventDate.toISOString();
+      }
       
       // Convertir a JSON para depurar
       const jsonData = JSON.stringify(eventData, null, 2);

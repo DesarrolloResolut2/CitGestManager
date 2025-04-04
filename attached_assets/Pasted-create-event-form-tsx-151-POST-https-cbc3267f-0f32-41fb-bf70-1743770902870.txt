@@ -1,0 +1,122 @@
+create-event-form.tsx:151 
+            
+            
+           POST https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/api/events 400 (Bad Request)
+mutationFn @ create-event-form.tsx:151
+fn @ @tanstack_react-query.js?v=f8c25c4e:1189
+run @ @tanstack_react-query.js?v=f8c25c4e:494
+start @ @tanstack_react-query.js?v=f8c25c4e:536
+execute @ @tanstack_react-query.js?v=f8c25c4e:1225
+await in execute
+mutate @ @tanstack_react-query.js?v=f8c25c4e:2630
+(anonymous) @ @tanstack_react-query.js?v=f8c25c4e:3295
+onSubmit @ create-event-form.tsx:221
+(anonymous) @ create-event-form.tsx:624
+Promise.then
+onClick @ create-event-form.tsx:620
+callCallback2 @ chunk-XQLYTHWV.js?v=f8c25c4e:3674
+invokeGuardedCallbackDev @ chunk-XQLYTHWV.js?v=f8c25c4e:3699
+invokeGuardedCallback @ chunk-XQLYTHWV.js?v=f8c25c4e:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-XQLYTHWV.js?v=f8c25c4e:3736
+executeDispatch @ chunk-XQLYTHWV.js?v=f8c25c4e:7014
+processDispatchQueueItemsInOrder @ chunk-XQLYTHWV.js?v=f8c25c4e:7034
+processDispatchQueue @ chunk-XQLYTHWV.js?v=f8c25c4e:7043
+dispatchEventsForPlugins @ chunk-XQLYTHWV.js?v=f8c25c4e:7051
+(anonymous) @ chunk-XQLYTHWV.js?v=f8c25c4e:7174
+batchedUpdates$1 @ chunk-XQLYTHWV.js?v=f8c25c4e:18913
+batchedUpdates @ chunk-XQLYTHWV.js?v=f8c25c4e:3579
+dispatchEventForPluginEventSystem @ chunk-XQLYTHWV.js?v=f8c25c4e:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-XQLYTHWV.js?v=f8c25c4e:5478
+dispatchEvent @ chunk-XQLYTHWV.js?v=f8c25c4e:5472
+dispatchDiscreteEvent @ chunk-XQLYTHWV.js?v=f8c25c4e:5449Understand this errorAI
+create-event-form.tsx:161 Respuesta recibida: 400 Bad Request
+create-event-form.tsx:165 ❌ Error en la respuesta: 400 {"message":"Validation error: Expected date, received string at \"eventDate\""}
+mutationFn @ create-event-form.tsx:165
+await in mutationFn
+fn @ @tanstack_react-query.js?v=f8c25c4e:1189
+run @ @tanstack_react-query.js?v=f8c25c4e:494
+start @ @tanstack_react-query.js?v=f8c25c4e:536
+execute @ @tanstack_react-query.js?v=f8c25c4e:1225
+await in execute
+mutate @ @tanstack_react-query.js?v=f8c25c4e:2630
+(anonymous) @ @tanstack_react-query.js?v=f8c25c4e:3295
+onSubmit @ create-event-form.tsx:221
+(anonymous) @ create-event-form.tsx:624
+Promise.then
+onClick @ create-event-form.tsx:620
+callCallback2 @ chunk-XQLYTHWV.js?v=f8c25c4e:3674
+invokeGuardedCallbackDev @ chunk-XQLYTHWV.js?v=f8c25c4e:3699
+invokeGuardedCallback @ chunk-XQLYTHWV.js?v=f8c25c4e:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-XQLYTHWV.js?v=f8c25c4e:3736
+executeDispatch @ chunk-XQLYTHWV.js?v=f8c25c4e:7014
+processDispatchQueueItemsInOrder @ chunk-XQLYTHWV.js?v=f8c25c4e:7034
+processDispatchQueue @ chunk-XQLYTHWV.js?v=f8c25c4e:7043
+dispatchEventsForPlugins @ chunk-XQLYTHWV.js?v=f8c25c4e:7051
+(anonymous) @ chunk-XQLYTHWV.js?v=f8c25c4e:7174
+batchedUpdates$1 @ chunk-XQLYTHWV.js?v=f8c25c4e:18913
+batchedUpdates @ chunk-XQLYTHWV.js?v=f8c25c4e:3579
+dispatchEventForPluginEventSystem @ chunk-XQLYTHWV.js?v=f8c25c4e:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-XQLYTHWV.js?v=f8c25c4e:5478
+dispatchEvent @ chunk-XQLYTHWV.js?v=f8c25c4e:5472
+dispatchDiscreteEvent @ chunk-XQLYTHWV.js?v=f8c25c4e:5449Understand this errorAI
+create-event-form.tsx:174 ❌ Error detallado: Error: Error al crear evento: 400 {"message":"Validation error: Expected date, received string at \"eventDate\""}
+    at Object.mutationFn (create-event-form.tsx:166:17)
+mutationFn @ create-event-form.tsx:174
+await in mutationFn
+fn @ @tanstack_react-query.js?v=f8c25c4e:1189
+run @ @tanstack_react-query.js?v=f8c25c4e:494
+start @ @tanstack_react-query.js?v=f8c25c4e:536
+execute @ @tanstack_react-query.js?v=f8c25c4e:1225
+await in execute
+mutate @ @tanstack_react-query.js?v=f8c25c4e:2630
+(anonymous) @ @tanstack_react-query.js?v=f8c25c4e:3295
+onSubmit @ create-event-form.tsx:221
+(anonymous) @ create-event-form.tsx:624
+Promise.then
+onClick @ create-event-form.tsx:620
+callCallback2 @ chunk-XQLYTHWV.js?v=f8c25c4e:3674
+invokeGuardedCallbackDev @ chunk-XQLYTHWV.js?v=f8c25c4e:3699
+invokeGuardedCallback @ chunk-XQLYTHWV.js?v=f8c25c4e:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-XQLYTHWV.js?v=f8c25c4e:3736
+executeDispatch @ chunk-XQLYTHWV.js?v=f8c25c4e:7014
+processDispatchQueueItemsInOrder @ chunk-XQLYTHWV.js?v=f8c25c4e:7034
+processDispatchQueue @ chunk-XQLYTHWV.js?v=f8c25c4e:7043
+dispatchEventsForPlugins @ chunk-XQLYTHWV.js?v=f8c25c4e:7051
+(anonymous) @ chunk-XQLYTHWV.js?v=f8c25c4e:7174
+batchedUpdates$1 @ chunk-XQLYTHWV.js?v=f8c25c4e:18913
+batchedUpdates @ chunk-XQLYTHWV.js?v=f8c25c4e:3579
+dispatchEventForPluginEventSystem @ chunk-XQLYTHWV.js?v=f8c25c4e:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-XQLYTHWV.js?v=f8c25c4e:5478
+dispatchEvent @ chunk-XQLYTHWV.js?v=f8c25c4e:5472
+dispatchDiscreteEvent @ chunk-XQLYTHWV.js?v=f8c25c4e:5449Understand this errorAI
+create-event-form.tsx:175 ❌ Mensaje de error: Error al crear evento: 400 {"message":"Validation error: Expected date, received string at \"eventDate\""}
+mutationFn @ create-event-form.tsx:175
+await in mutationFn
+fn @ @tanstack_react-query.js?v=f8c25c4e:1189
+run @ @tanstack_react-query.js?v=f8c25c4e:494
+start @ @tanstack_react-query.js?v=f8c25c4e:536
+execute @ @tanstack_react-query.js?v=f8c25c4e:1225
+await in execute
+mutate @ @tanstack_react-query.js?v=f8c25c4e:2630
+(anonymous) @ @tanstack_react-query.js?v=f8c25c4e:3295
+onSubmit @ create-event-form.tsx:221
+(anonymous) @ create-event-form.tsx:624
+Promise.then
+onClick @ create-event-form.tsx:620
+callCallback2 @ chunk-XQLYTHWV.js?v=f8c25c4e:3674
+invokeGuardedCallbackDev @ chunk-XQLYTHWV.js?v=f8c25c4e:3699
+invokeGuardedCallback @ chunk-XQLYTHWV.js?v=f8c25c4e:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-XQLYTHWV.js?v=f8c25c4e:3736
+executeDispatch @ chunk-XQLYTHWV.js?v=f8c25c4e:7014
+processDispatchQueueItemsInOrder @ chunk-XQLYTHWV.js?v=f8c25c4e:7034
+processDispatchQueue @ chunk-XQLYTHWV.js?v=f8c25c4e:7043
+dispatchEventsForPlugins @ chunk-XQLYTHWV.js?v=f8c25c4e:7051
+(anonymous) @ chunk-XQLYTHWV.js?v=f8c25c4e:7174
+batchedUpdates$1 @ chunk-XQLYTHWV.js?v=f8c25c4e:18913
+batchedUpdates @ chunk-XQLYTHWV.js?v=f8c25c4e:3579
+dispatchEventForPluginEventSystem @ chunk-XQLYTHWV.js?v=f8c25c4e:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-XQLYTHWV.js?v=f8c25c4e:5478
+dispatchEvent @ chunk-XQLYTHWV.js?v=f8c25c4e:5472
+dispatchDiscreteEvent @ chunk-XQLYTHWV.js?v=f8c25c4e:5449Understand this errorAI
+create-event-form.tsx:176 ❌ Stack: Error: Error al crear evento: 400 {"message":"Validation error: Expected date, received string at \"eventDate\""}
+    at Object.mutationFn (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/src/components/calendar/create-event-form.tsx:158:17)

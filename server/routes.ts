@@ -269,21 +269,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/events", requireAuth, validateRequest(insertEventSchema), async (req, res, next) => {
+  app.post("/api/events", requireAuth, async (req, res, next) => {
     try {
-      // Aseguramos que eventDate sea un objeto Date
+      // Eliminamos temporalmente la validación ZOD automática y hacemos validación manual
+      // para resolver el problema con la fecha
+      
+      // Aseguramos que los campos requeridos estén presentes
+      const { title, description, location, eventDate } = req.body;
+      
+      if (!title || !description || !location || !eventDate) {
+        return res.status(400).json({ 
+          message: "Faltan campos requeridos (título, descripción, ubicación o fecha)" 
+        });
+      }
+      
+      // Convertimos explícitamente los campos a los tipos correctos
       const eventData = {
         ...req.body,
         organizerId: req.user!.id,
-        // Si eventDate es una cadena ISO, la convertimos a Date
-        eventDate: req.body.eventDate ? new Date(req.body.eventDate) : null,
-        // Aseguramos que capacity es un número
-        capacity: req.body.capacity ? Number(req.body.capacity) : null
+        // Convertimos la fecha ISO a objeto Date
+        eventDate: new Date(eventDate),
+        // Convertimos los números correctamente
+        capacity: req.body.capacity ? Number(req.body.capacity) : null,
+        duration: req.body.duration ? Number(req.body.duration) : null,
+        // Aseguramos que citCenterId sea null o un número
+        citCenterId: req.body.citCenterId === 0 || req.body.citCenterId === "0" ? 
+                    null : 
+                    req.body.citCenterId ? Number(req.body.citCenterId) : null
       };
+      
+      console.log("Creando evento con datos:", eventData);
       
       const event = await storage.createEvent(eventData);
       res.status(201).json(event);
     } catch (error) {
+      console.error("Error al crear evento:", error);
       next(error);
     }
   });

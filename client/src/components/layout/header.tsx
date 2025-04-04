@@ -24,9 +24,9 @@ type HeaderProps = {
 const getPageTitle = (path: string): string => {
   switch (path) {
     case "/":
-      return "Dashboard";
+      return "PANEL DE CONTROL";
     case "/gobernanza":
-      return "Gobernanza";
+      return "RED CIT";
     case "/proyectos":
       return "Proyectos";
     case "/territorio":

@@ -126,9 +126,6 @@ export default function Governance() {
                             <UsersIcon className="h-4 w-4 text-primary" />
                             Equipo
                           </h4>
-                          <p className="text-sm text-neutral-600">
-                            {center.teamSize ? `${center.teamSize} personas en el equipo CIT` : "Información de equipo no disponible"}
-                          </p>
                         </div>
                         
 
@@ -137,9 +134,6 @@ export default function Governance() {
                             <NetworkIcon className="h-4 w-4 text-primary" />
                             Alianzas
                           </h4>
-                          <p className="text-sm text-neutral-600 line-clamp-1">
-                            {center.allianceCount ? `${center.allianceCount} alianzas estratégicas` : "Sin alianzas registradas"}
-                          </p>
                         </div>
                         
                         <div className="space-y-2">
@@ -147,9 +141,6 @@ export default function Governance() {
                             <BookOpenIcon className="h-4 w-4 text-primary" />
                             Líneas de trabajo
                           </h4>
-                          <p className="text-sm text-neutral-600 line-clamp-1">
-                            {center.workLines ? center.workLines : "Sin líneas de trabajo definidas"}
-                          </p>
                         </div>
                         
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-2">

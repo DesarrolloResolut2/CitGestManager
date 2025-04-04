@@ -131,16 +131,7 @@ export default function Governance() {
                           </p>
                         </div>
                         
-                        <div className="space-y-2">
-                          <h4 className="text-sm font-medium mb-1 flex items-center gap-1.5 group-hover:text-primary transition-colors duration-300">
-                            <TargetIcon className="h-4 w-4 text-primary" />
-                            Breve descripción
-                          </h4>
-                          <p className="text-sm text-neutral-600 line-clamp-2">
-                            {center.mission || "No se ha definido una descripción para este centro."}
-                          </p>
-                        </div>
-                        
+
                         <div className="space-y-2">
                           <h4 className="text-sm font-medium mb-1 flex items-center gap-1.5 group-hover:text-primary transition-colors duration-300">
                             <NetworkIcon className="h-4 w-4 text-primary" />

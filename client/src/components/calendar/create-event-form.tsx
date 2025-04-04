@@ -1,0 +1,503 @@
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { CalendarIcon, TimerIcon, Check, X } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { insertEventSchema, CITCenter } from "@shared/schema";
+import { format } from "date-fns";
+import { es } from "date-fns/locale";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+
+// Extender el esquema de eventos con validaciones adicionales
+const createEventFormSchema = insertEventSchema.extend({
+  eventDate: z.coerce.date({
+    required_error: "La fecha del evento es requerida",
+    invalid_type_error: "Formato de fecha inválido",
+  }),
+  startTime: z.string().optional(),
+  location: z.string().min(3, "La ubicación debe tener al menos 3 caracteres"),
+  duration: z.coerce.number().min(15, "La duración mínima es de 15 minutos").optional(),
+  capacity: z.coerce.number().min(1, "La capacidad mínima es de 1 persona").optional(),
+  isVirtual: z.boolean().default(false),
+  virtualLink: z.string().url("El enlace virtual debe ser una URL válida").optional().or(z.literal("")),
+  color: z.string().optional(),
+});
+
+// Tipo para los valores del formulario
+type CreateEventFormValues = z.infer<typeof createEventFormSchema>;
+
+// Colores para eventos
+const eventColors = [
+  { name: "Principal", value: "#4338ca" }, // Indigo
+  { name: "Naranja", value: "#f97316" },   // Orange
+  { name: "Verde", value: "#10b981" },     // Emerald
+  { name: "Rojo", value: "#ef4444" },      // Red
+  { name: "Azul", value: "#0ea5e9" },      // Sky
+  { name: "Púrpura", value: "#8b5cf6" },   // Violet
+  { name: "Amber", value: "#f59e0b" },     // Amber
+];
+
+// Tipos de eventos
+const eventTypes = [
+  { name: "Taller", value: "workshop" },
+  { name: "Seminario", value: "seminar" },
+  { name: "Conferencia", value: "conference" },
+  { name: "Presentación", value: "presentation" },
+  { name: "Reunión", value: "meeting" },
+  { name: "General", value: "general" },
+];
+
+export function CreateEventForm({
+  isOpen,
+  onClose,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+}) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+  
+  // Consultar centros CIT para el selector
+  const { data: citCenters } = useQuery<CITCenter[]>({
+    queryKey: ["/api/cit-centers"],
+  });
+  
+  // Configurar formulario con valores por defecto
+  const form = useForm<CreateEventFormValues>({
+    resolver: zodResolver(createEventFormSchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      location: "",
+      eventDate: new Date(),
+      startTime: format(new Date(), "HH:mm"),
+      duration: 60,
+      capacity: 20,
+      isVirtual: false,
+      virtualLink: "",
+      eventType: "general",
+      color: "#4338ca", // Color por defecto
+    },
+  });
+  
+  // Mutación para crear evento
+  const eventMutation = useMutation({
+    mutationFn: async (values: CreateEventFormValues) => {
+      // Combinar fecha y hora
+      const date = new Date(values.eventDate);
+      if (values.startTime) {
+        const [hours, minutes] = values.startTime.split(":").map(Number);
+        date.setHours(hours, minutes);
+      }
+      
+      // Preparar datos para la API
+      const eventData = {
+        ...values,
+        eventDate: date,
+      };
+      
+      // Eliminar campo startTime que solo se usa en el frontend
+      delete (eventData as any).startTime;
+      
+      const response = await apiRequest("POST", "/api/events", eventData);
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Evento creado",
+        description: "El evento ha sido creado exitosamente.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/events"] });
+      onClose();
+      form.reset();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error al crear evento",
+        description: error.message || "Ocurrió un error al crear el evento. Intente nuevamente.",
+        variant: "destructive",
+      });
+    },
+  });
+  
+  // Manejar envío del formulario
+  const onSubmit = (data: CreateEventFormValues) => {
+    eventMutation.mutate(data);
+  };
+  
+  // Actualizar fecha del formulario cuando cambie la fecha seleccionada
+  const handleDateChange = (date: Date | undefined) => {
+    setSelectedDate(date);
+    if (date) {
+      form.setValue("eventDate", date);
+    }
+  };
+  
+  // Manejar cambio de modo virtual/presencial
+  const isVirtual = form.watch("isVirtual");
+  
+  return (
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-md md:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Crear Nuevo Evento</DialogTitle>
+          <DialogDescription>
+            Complete el formulario para crear un nuevo evento en el calendario.
+          </DialogDescription>
+        </DialogHeader>
+        
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+            {/* Título y Descripción */}
+            <div className="grid md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="title"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Título del Evento *</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Título del evento" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="eventType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tipo de Evento</FormLabel>
+                    <Select 
+                      onValueChange={field.onChange} 
+                      defaultValue={field.value}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Seleccione un tipo" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {eventTypes.map((type) => (
+                          <SelectItem key={type.value} value={type.value}>
+                            {type.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Descripción *</FormLabel>
+                  <FormControl>
+                    <Textarea 
+                      placeholder="Describa el evento" 
+                      className="resize-none" 
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            {/* Fecha y Hora */}
+            <div className="grid md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="eventDate"
+                render={({ field }) => (
+                  <FormItem className="flex flex-col">
+                    <FormLabel>Fecha *</FormLabel>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <FormControl>
+                          <Button
+                            variant={"outline"}
+                            className="pl-3 text-left font-normal"
+                          >
+                            {selectedDate ? (
+                              format(selectedDate, "PPP", { locale: es })
+                            ) : (
+                              <span>Seleccione una fecha</span>
+                            )}
+                            <CalendarIcon className="ml-auto h-4 w-4" />
+                          </Button>
+                        </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                        <Calendar
+                          mode="single"
+                          selected={selectedDate}
+                          onSelect={handleDateChange}
+                          initialFocus
+                        />
+                      </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="startTime"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Hora de inicio *</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="time" 
+                        {...field} 
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            
+            {/* Duración y Capacidad */}
+            <div className="grid md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="duration"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Duración (minutos)</FormLabel>
+                    <FormControl>
+                      <div className="flex items-center">
+                        <Input 
+                          type="number" 
+                          min="15"
+                          step="15"
+                          {...field} 
+                        />
+                        <TimerIcon className="ml-2 h-4 w-4 text-neutral-500" />
+                      </div>
+                    </FormControl>
+                    <FormDescription>
+                      Duración del evento en minutos
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="capacity"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Capacidad</FormLabel>
+                    <FormControl>
+                      <Input 
+                        type="number" 
+                        min="1"
+                        {...field} 
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      Número máximo de participantes
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            
+            {/* Modo Virtual/Presencial */}
+            <div className="grid md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="isVirtual"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                    <div className="space-y-1 leading-none">
+                      <FormLabel>Evento Virtual</FormLabel>
+                      <FormDescription>
+                        {field.value ? "Este evento se realizará de forma virtual" : "Este evento se realizará de forma presencial"}
+                      </FormDescription>
+                    </div>
+                  </FormItem>
+                )}
+              />
+              
+              {isVirtual ? (
+                <FormField
+                  control={form.control}
+                  name="virtualLink"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Enlace Virtual</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="https://..."
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        Enlace para acceder al evento virtual
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              ) : (
+                <FormField
+                  control={form.control}
+                  name="location"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Ubicación *</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="Dirección del evento"
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+            </div>
+            
+            {/* CIT Center y Color */}
+            <div className="grid md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="citCenterId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Centro CIT Organizador</FormLabel>
+                    <Select
+                      onValueChange={(value) => {
+                        const parsedValue = value ? parseInt(value) : null;
+                        field.onChange(parsedValue);
+                      }}
+                      value={field.value?.toString() || ""}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="NODO (Principal)" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="">NODO (Principal)</SelectItem>
+                        {citCenters?.map((center) => (
+                          <SelectItem key={center.id} value={center.id.toString()}>
+                            {center.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormDescription>
+                      Seleccione NODO para eventos del nodo principal
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="color"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Color del Evento</FormLabel>
+                    <Select 
+                      onValueChange={field.onChange} 
+                      defaultValue={field.value || "#4338ca"}
+                    >
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Seleccione un color">
+                            <div className="flex items-center">
+                              <span 
+                                className="w-4 h-4 rounded-full mr-2"
+                                style={{ backgroundColor: field.value || "#4338ca" }}
+                              />
+                              {eventColors.find(c => c.value === field.value)?.name || "Principal"}
+                            </div>
+                          </SelectValue>
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {eventColors.map((color) => (
+                          <SelectItem key={color.value} value={color.value}>
+                            <div className="flex items-center">
+                              <span 
+                                className="w-4 h-4 rounded-full mr-2"
+                                style={{ backgroundColor: color.value }}
+                              />
+                              {color.name}
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            
+            <DialogFooter className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onClose}
+                disabled={eventMutation.isPending}
+              >
+                <X className="h-4 w-4 mr-2" />
+                Cancelar
+              </Button>
+              <Button 
+                type="submit" 
+                disabled={eventMutation.isPending}
+              >
+                {eventMutation.isPending ? (
+                  <>Creando evento...</>
+                ) : (
+                  <>
+                    <Check className="h-4 w-4 mr-2" />
+                    Crear Evento
+                  </>
+                )}
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}

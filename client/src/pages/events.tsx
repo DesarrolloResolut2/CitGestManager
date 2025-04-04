@@ -20,8 +20,9 @@ import {
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 
-// Importar el calendario interactivo
+// Importar componentes personalizados
 import { EventCalendar } from "@/components/calendar/event-calendar";
+import { CreateEventForm } from "@/components/calendar/create-event-form";
 
 // Componente para mostrar un evento individual
 type EventCardProps = {
@@ -111,6 +112,7 @@ const EventCard = ({ event, isLoading = false }: EventCardProps) => {
 // Componente principal de Eventos
 export default function Events() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isCreateFormOpen, setIsCreateFormOpen] = useState(false);
   
   // Consulta para obtener eventos
   const { data: events, isLoading } = useQuery<Event[]>({
@@ -123,6 +125,14 @@ export default function Events() {
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
   };
+  
+  const openCreateForm = () => {
+    setIsCreateFormOpen(true);
+  };
+  
+  const closeCreateForm = () => {
+    setIsCreateFormOpen(false);
+  };
 
   return (
     <div className="flex h-screen overflow-hidden">
@@ -133,11 +143,17 @@ export default function Events() {
         
         <div className="p-4 md:p-6 space-y-6 flex-1">
           <div className="flex justify-end mb-6">
-            <Button>
+            <Button onClick={openCreateForm}>
               <PlusIcon className="h-4 w-4 mr-2" />
               Crear Evento
             </Button>
           </div>
+          
+          {/* Formulario de creación de eventos */}
+          <CreateEventForm 
+            isOpen={isCreateFormOpen} 
+            onClose={closeCreateForm} 
+          />
           
           {/* Calendario interactivo de eventos */}
           <EventCalendar />

@@ -15,10 +15,13 @@ import {
   MapPinIcon, 
   ClockIcon, 
   PlusIcon,
-  ExternalLinkIcon
+  ExternalLinkIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon
 } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
+import useEmblaCarousel from 'embla-carousel-react';
 
 // Importar componentes personalizados
 import { EventCalendar } from "@/components/calendar/event-calendar";
@@ -109,6 +112,79 @@ const EventCard = ({ event, isLoading = false }: EventCardProps) => {
   );
 };
 
+// Componente de carrusel para eventos
+function EventCarousel({ events, isLoading }: { events: Event[], isLoading: boolean }) {
+  const [emblaRef, emblaApi] = useEmblaCarousel({ 
+    loop: false,
+    align: 'start',
+    slidesToScroll: 1,
+  });
+  
+  const scrollPrev = () => emblaApi && emblaApi.scrollPrev();
+  const scrollNext = () => emblaApi && emblaApi.scrollNext();
+  
+  if (isLoading) {
+    return (
+      <div className="relative">
+        <div className="flex overflow-hidden space-x-4 p-1">
+          {[...Array(3)].map((_, index) => (
+            <div key={index} className="min-w-[300px] flex-[0_0_300px] md:min-w-[350px] md:flex-[0_0_350px]">
+              <EventCard event={{} as Event} isLoading={true} />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  
+  if (events.length === 0) {
+    return (
+      <div className="text-center py-12">
+        <CalendarIcon className="h-12 w-12 text-neutral-300 mx-auto mb-4" />
+        <h3 className="text-lg font-medium text-neutral-800 mb-1">No hay eventos próximos</h3>
+        <p className="text-neutral-500">Crea un nuevo evento usando el botón "Crear Evento"</p>
+      </div>
+    );
+  }
+  
+  return (
+    <div className="relative">
+      <div className="overflow-hidden" ref={emblaRef}>
+        <div className="flex space-x-4 py-1">
+          {events.map(event => (
+            <div key={event.id} className="min-w-[300px] flex-[0_0_300px] md:min-w-[350px] md:flex-[0_0_350px]">
+              <EventCard event={event} />
+            </div>
+          ))}
+        </div>
+      </div>
+      
+      {events.length > 1 && (
+        <div className="flex justify-end mt-4 space-x-2">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="h-8 w-8 p-0 rounded-full" 
+            onClick={scrollPrev}
+          >
+            <ChevronLeftIcon className="h-4 w-4" />
+            <span className="sr-only">Anterior</span>
+          </Button>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="h-8 w-8 p-0 rounded-full" 
+            onClick={scrollNext}
+          >
+            <ChevronRightIcon className="h-4 w-4" />
+            <span className="sr-only">Siguiente</span>
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // Componente principal de Eventos
 export default function Events() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -167,25 +243,9 @@ export default function Events() {
               </TabsList>
               
               <TabsContent value="upcoming">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {isLoading ? (
-                    // Mostrar skeletons durante la carga
-                    [...Array(3)].map((_, index) => (
-                      <EventCard key={index} event={{} as Event} isLoading={true} />
-                    ))
-                  ) : upcomingEvents.length > 0 ? (
-                    // Mostrar eventos próximos
-                    upcomingEvents.map(event => (
-                      <EventCard key={event.id} event={event} />
-                    ))
-                  ) : (
-                    // Mensaje cuando no hay eventos próximos
-                    <div className="col-span-full text-center py-12">
-                      <CalendarIcon className="h-12 w-12 text-neutral-300 mx-auto mb-4" />
-                      <h3 className="text-lg font-medium text-neutral-800 mb-1">No hay eventos próximos</h3>
-                      <p className="text-neutral-500">Crea un nuevo evento usando el botón "Crear Evento"</p>
-                    </div>
-                  )}
+                {/* Carrusel para eventos próximos */}
+                <div className="mb-2">
+                  <EventCarousel events={upcomingEvents} isLoading={isLoading} />
                 </div>
               </TabsContent>
               

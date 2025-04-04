@@ -120,7 +120,7 @@ export default function Territory() {
         <Header onToggleSidebar={toggleSidebar} />
         
         <div className="p-4 md:p-6 space-y-6 flex-1">
-          <h1 className="text-2xl font-heading font-semibold mb-6">Gestión Territorial</h1>
+
           
           {/* Vista de mapa completa */}
           <Card className="card-shadow">

@@ -269,6 +269,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/events/:id", requireAuth, async (req, res, next) => {
+    try {
+      const eventId = Number(req.params.id);
+      const event = await storage.getEvent(eventId);
+      
+      if (!event) {
+        return res.status(404).json({ message: "Evento no encontrado" });
+      }
+      
+      // Verificar si el usuario tiene permisos para editar el evento
+      if (event.organizerId !== req.user!.id && req.user!.role !== 'admin') {
+        return res.status(403).json({ 
+          message: "No tienes permisos para editar este evento" 
+        });
+      }
+      
+      // Convertimos explícitamente los campos a los tipos correctos
+      const eventData = {
+        ...req.body,
+        // No modificamos el organizerId al editar
+        // Convertimos la fecha ISO a objeto Date si se proporciona
+        eventDate: req.body.eventDate ? new Date(req.body.eventDate) : undefined,
+        // Convertimos los números correctamente si se proporcionan
+        capacity: req.body.capacity ? Number(req.body.capacity) : undefined,
+        duration: req.body.duration ? Number(req.body.duration) : undefined,
+        // Aseguramos que citCenterId sea null o un número
+        citCenterId: req.body.citCenterId === 0 || req.body.citCenterId === "0" ? 
+                     null : 
+                     req.body.citCenterId ? Number(req.body.citCenterId) : undefined
+      };
+      
+      console.log("Actualizando evento con datos:", eventData);
+      
+      const updatedEvent = await storage.updateEvent(eventId, eventData);
+      res.json(updatedEvent);
+    } catch (error) {
+      console.error("Error al actualizar evento:", error);
+      next(error);
+    }
+  });
+
   app.post("/api/events", requireAuth, async (req, res, next) => {
     try {
       // Eliminamos temporalmente la validación ZOD automática y hacemos validación manual

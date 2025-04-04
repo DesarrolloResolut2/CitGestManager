@@ -74,6 +74,7 @@ export interface IStorage {
   getEventsByCITCenter(citCenterId: number): Promise<Event[]>;
   getNodeEvents(): Promise<Event[]>;
   createEvent(event: InsertEvent): Promise<Event>;
+  updateEvent(id: number, event: Partial<InsertEvent>): Promise<Event | undefined>;
   
   // Inscripciones a eventos
   getEventRegistrations(eventId: number): Promise<EventRegistration[]>;
@@ -457,6 +458,43 @@ export class MemStorage implements IStorage {
     };
     this.eventsMap.set(id, newEvent);
     return newEvent;
+  }
+
+  async updateEvent(id: number, event: Partial<InsertEvent>): Promise<Event | undefined> {
+    const existingEvent = this.eventsMap.get(id);
+    if (!existingEvent) return undefined;
+
+    // Convertimos explícitamente los tipos para asegurar compatibilidad
+    const eventData = {
+      ...event
+    };
+
+    // Convertimos la fecha si fue proporcionada
+    if (event.eventDate && typeof event.eventDate === 'string') {
+      eventData.eventDate = new Date(event.eventDate);
+    }
+
+    // Aseguramos que todos los campos numéricos sean números
+    if (event.capacity !== undefined) {
+      eventData.capacity = Number(event.capacity);
+    }
+
+    if (event.duration !== undefined) {
+      eventData.duration = Number(event.duration);
+    }
+
+    if (event.citCenterId !== undefined) {
+      eventData.citCenterId = event.citCenterId === 0 || event.citCenterId === "0" ? 
+                              null : 
+                              Number(event.citCenterId);
+    }
+
+    const updatedEvent = { 
+      ...existingEvent, 
+      ...eventData
+    };
+    this.eventsMap.set(id, updatedEvent);
+    return updatedEvent;
   }
   
   // Obtener eventos por centro CIT

@@ -17,8 +17,12 @@ import {
   ClockIcon,
   ExternalLinkIcon,
   InfoIcon,
-  VideoIcon
+  VideoIcon,
+  Edit,
+  Trash2
 } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
 
 import moment from "moment";
 import "moment/locale/es";
@@ -28,11 +32,40 @@ moment.locale("es");
 const localizer = momentLocalizer(moment);
 
 // Componente para mostrar detalles de un evento
-function EventDetailsDialog({ isOpen, onClose, event }: { isOpen: boolean; onClose: () => void; event: Event | null }) {
+function EventDetailsDialog({ 
+  isOpen, 
+  onClose, 
+  event,
+  onEdit
+}: { 
+  isOpen: boolean; 
+  onClose: () => void; 
+  event: Event | null; 
+  onEdit?: (event: Event) => void;
+}) {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  
   if (!event) return null;
   
   const eventDate = new Date(event.eventDate);
   const formattedDate = format(eventDate, "d MMMM, yyyy • HH:mm", { locale: es });
+  
+  // Verificar si el usuario actual puede editar el evento
+  const canEdit = user && (user.id === event.organizerId || user.role === 'admin');
+  
+  // Manejar click en editar
+  const handleEditClick = () => {
+    if (onEdit) {
+      onEdit(event);
+    } else {
+      toast({
+        title: "Función no disponible",
+        description: "La edición de eventos no está disponible en este momento.",
+        variant: "destructive",
+      });
+    }
+  };
   
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -90,7 +123,17 @@ function EventDetailsDialog({ isOpen, onClose, event }: { isOpen: boolean; onClo
           </div>
         </div>
         
-        <DialogFooter className="flex justify-end mt-4">
+        <DialogFooter className="flex justify-between mt-4">
+          {canEdit && (
+            <Button 
+              variant="outline" 
+              className="flex items-center gap-1"
+              onClick={handleEditClick}
+            >
+              <Edit className="h-4 w-4" />
+              Editar
+            </Button>
+          )}
           <Button 
             variant="default" 
             className="flex items-center"
@@ -117,13 +160,19 @@ const eventStyleGetter = (event: any) => {
   };
 };
 
+// Importar componente de edición
+import { EditEventForm } from "./edit-event-form";
+
 // Componente principal del calendario de eventos
 export function EventCalendar() {
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const [isEditOpen, setIsEditOpen] = useState(false);
+  const [eventToEdit, setEventToEdit] = useState<Event | null>(null);
   const [view, setView] = useState(Views.MONTH);
   const [date, setDate] = useState(new Date());
   const [filter, setFilter] = useState<string>("all"); // all, node, cit-1, cit-2, etc.
+  const { toast } = useToast();
   
   // Consulta para obtener eventos
   const { data: events, isLoading: isLoadingEvents } = useQuery<Event[]>({
@@ -172,6 +221,17 @@ export function EventCalendar() {
   const handleSelectEvent = useCallback((event: any) => {
     setSelectedEvent(event);
     setIsDetailsOpen(true);
+  }, []);
+  
+  const handleEditEvent = useCallback((event: Event) => {
+    setEventToEdit(event);
+    setIsDetailsOpen(false); // Cerrar detalles
+    setIsEditOpen(true);     // Abrir formulario de edición
+  }, []);
+  
+  const handleCloseEdit = useCallback(() => {
+    setIsEditOpen(false);
+    setEventToEdit(null);
   }, []);
   
   const handleViewChange = useCallback((view: any) => {
@@ -274,7 +334,17 @@ export function EventCalendar() {
         isOpen={isDetailsOpen}
         onClose={() => setIsDetailsOpen(false)}
         event={selectedEvent}
+        onEdit={handleEditEvent}
       />
+      
+      {/* Modal de edición de evento */}
+      {eventToEdit && (
+        <EditEventForm
+          isOpen={isEditOpen}
+          onClose={handleCloseEdit}
+          event={eventToEdit}
+        />
+      )}
     </Card>
   );
 }

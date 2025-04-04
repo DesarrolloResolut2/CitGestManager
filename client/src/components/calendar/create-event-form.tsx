@@ -33,6 +33,8 @@ const createEventFormSchema = insertEventSchema.extend({
   isVirtual: z.boolean().default(false),
   virtualLink: z.string().url("El enlace virtual debe ser una URL válida").optional().or(z.literal("")),
   color: z.string().optional(),
+}).omit({ 
+  organizerId: true,  // Quitamos organizerId del esquema de validación ya que será manejado automáticamente
 });
 
 // Tipo para los valores del formulario

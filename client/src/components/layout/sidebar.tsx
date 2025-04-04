@@ -23,6 +23,8 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { UserRole } from "@/lib/protected-route";
+// Importamos el logo de REDCIT
+import RedCITLogo from "@/assets/redcit-logo.png";
 
 type NavItemProps = {
   href: string;
@@ -137,8 +139,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
           {/* Header/Logo */}
           <div className="p-4 border-b border-gray-200">
             <div className="flex items-center space-x-3">
-              <div className="bg-blue-600 rounded-md h-8 w-8 flex items-center justify-center shadow-sm">
-                <MapIcon className="h-5 w-5 text-white" />
+              <div className="h-8 w-8 flex items-center justify-center">
+                <img src={RedCITLogo} alt="REDCIT Logo" className="h-8 w-auto object-contain" />
               </div>
               <div>
                 <h1 className="font-sans font-semibold text-lg text-gray-900">CITGEST</h1>

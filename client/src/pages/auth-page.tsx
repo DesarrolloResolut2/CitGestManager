@@ -6,6 +6,7 @@ import { z } from "zod";
 import { insertUserSchema, InsertUser } from "@shared/schema";
 import { useAuth } from "@/hooks/use-auth";
 import { MapIcon } from "lucide-react";
+import RedCITLogo from "@/assets/redcit-logo.png";
 import { 
   Card, 
   CardContent, 
@@ -97,7 +98,7 @@ export default function AuthPage() {
         <div className="max-w-md mx-auto">
           <div className="flex items-center mb-6">
             <div className="bg-white rounded-full h-12 w-12 flex items-center justify-center mr-4">
-              <MapIcon className="h-7 w-7 text-primary" />
+              <img src={RedCITLogo} alt="REDCIT Logo" className="h-9 w-auto object-contain" />
             </div>
             <h1 className="text-3xl font-heading font-bold">CITGEST</h1>
           </div>

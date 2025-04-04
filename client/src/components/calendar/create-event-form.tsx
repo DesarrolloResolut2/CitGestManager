@@ -401,10 +401,11 @@ export function CreateEventForm({
                     <FormLabel>Centro CIT Organizador</FormLabel>
                     <Select
                       onValueChange={(value) => {
-                        const parsedValue = value ? parseInt(value) : null;
+                        // Si el valor es "0", significa NODO (null en la base de datos)
+                        const parsedValue = value === "0" ? null : parseInt(value);
                         field.onChange(parsedValue);
                       }}
-                      value={field.value?.toString() || ""}
+                      value={field.value?.toString() || "0"}
                     >
                       <FormControl>
                         <SelectTrigger>
@@ -412,7 +413,7 @@ export function CreateEventForm({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="">NODO (Principal)</SelectItem>
+                        <SelectItem value="0">NODO (Principal)</SelectItem>
                         {citCenters?.map((center) => (
                           <SelectItem key={center.id} value={center.id.toString()}>
                             {center.name}

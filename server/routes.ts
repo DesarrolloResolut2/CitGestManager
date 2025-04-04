@@ -96,6 +96,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       next(error);
     }
   });
+  
+  // Ruta para obtener los miembros de equipo de un centro CIT
+  app.get("/api/cit-centers/:id/team-members", async (req, res, next) => {
+    try {
+      const teamMembers = await storage.getCITCenterTeamMembers(Number(req.params.id));
+      res.json(teamMembers);
+    } catch (error) {
+      next(error);
+    }
+  });
+  
+  // Ruta para obtener las alianzas de un centro CIT
+  app.get("/api/cit-centers/:id/alliances", async (req, res, next) => {
+    try {
+      const alliances = await storage.getCITCenterAlliances(Number(req.params.id));
+      res.json(alliances);
+    } catch (error) {
+      next(error);
+    }
+  });
+  
+  // Ruta para obtener las líneas de trabajo de un centro CIT
+  app.get("/api/cit-centers/:id/work-lines", async (req, res, next) => {
+    try {
+      const workLines = await storage.getCITCenterWorkLines(Number(req.params.id));
+      res.json(workLines);
+    } catch (error) {
+      next(error);
+    }
+  });
 
   app.post("/api/cit-centers", requireAdmin, validateRequest(insertCitCenterSchema), async (req, res, next) => {
     try {

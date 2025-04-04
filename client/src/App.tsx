@@ -12,6 +12,7 @@ import Events from "@/pages/events";
 import Evaluation from "@/pages/evaluation";
 import Documents from "@/pages/documents";
 import Support from "@/pages/support";
+import CITCenterDetail from "@/pages/cit-center-detail";
 import { ProtectedRoute } from "./lib/protected-route";
 import { AuthProvider } from "@/hooks/use-auth";
 
@@ -20,6 +21,7 @@ function Router() {
     <Switch>
       <ProtectedRoute path="/" component={Dashboard} requiredModule="dashboard" />
       <ProtectedRoute path="/gobernanza" component={Governance} requiredModule="governance" />
+      <ProtectedRoute path="/centro-cit/:id" component={CITCenterDetail} requiredModule="governance" />
       <ProtectedRoute path="/proyectos" component={Projects} requiredModule="projects" />
       <ProtectedRoute path="/territorio" component={Territory} requiredModule="territory" />
       <ProtectedRoute path="/eventos" component={Events} requiredModule="events" />

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "wouter";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
@@ -50,16 +51,16 @@ export default function Governance() {
   };
 
   // Filtrar stakeholders por término de búsqueda
-  const filteredStakeholders = stakeholders 
-    ? stakeholders.filter(stakeholder => 
+  const filteredStakeholders = stakeholders && Array.isArray(stakeholders)
+    ? stakeholders.filter((stakeholder: any) => 
         stakeholder.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (stakeholder.contactPerson && stakeholder.contactPerson.toLowerCase().includes(searchTerm.toLowerCase()))
       ) 
     : [];
 
   // Recuperar documentos normativos
-  const normativas = documents 
-    ? documents.filter(doc => doc.type === 'normativa') 
+  const normativas = documents && Array.isArray(documents)
+    ? documents.filter((doc: any) => doc.type === 'normativa') 
     : [];
 
   return (
@@ -177,19 +178,16 @@ export default function Governance() {
                           )}
                         </div>
                         
-                        <Button 
-                          variant="outline" 
-                          size="sm" 
-                          className="w-full mt-2 group-hover:bg-primary group-hover:text-white transition-colors duration-200 font-medium"
-                          onClick={() => {
-                            // Implementación de interacción para ver detalles del centro
-                            alert(`Explorando centro CIT: ${center.name}`);
-                            // Aquí iría la navegación a la pantalla de detalles o apertura de modal
-                          }}
-                        >
-                          Entrar
-                          <ArrowRightIcon className="h-3.5 w-3.5 ml-1" />
-                        </Button>
+                        <Link href={`/centro-cit/${center.id}`}>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="w-full mt-2 group-hover:bg-primary group-hover:text-white transition-colors duration-200 font-medium"
+                          >
+                            Entrar
+                            <ArrowRightIcon className="h-3.5 w-3.5 ml-1" />
+                          </Button>
+                        </Link>
                       </CardContent>
                     </Card>
                   ))

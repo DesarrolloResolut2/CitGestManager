@@ -117,3 +117,28 @@ export function useAuth() {
   }
   return context;
 }
+
+// Función auxiliar para verificar el estado de la autenticación
+export function checkAuthStatus() {
+  console.log("Verificando estado de autenticación...");
+  
+  // Comprobar si hay cookies de sesión
+  const cookies = document.cookie.split(';').map(cookie => cookie.trim());
+  console.log("Cookies disponibles:", cookies);
+  
+  // Hacer una petición para comprobar la sesión
+  fetch('/api/user', { credentials: 'include' })
+    .then(response => {
+      console.log("Estado de la sesión:", response.status, response.statusText);
+      if (response.ok) {
+        return response.json();
+      }
+      throw new Error(`No autenticado: ${response.status}`);
+    })
+    .then(user => {
+      console.log("Usuario autenticado:", user);
+    })
+    .catch(error => {
+      console.error("Error al verificar autenticación:", error);
+    });
+}

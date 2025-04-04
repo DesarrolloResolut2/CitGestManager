@@ -1,0 +1,53 @@
+api/user:1 
+            
+            
+           Failed to load resource: the server responded with a status of 401 (Unauthorized)Understand this errorAI
+chunk-XQLYTHWV.js?v=f8c25c4e:521 Warning: validateDOMNesting(...): <a> cannot appear as a descendant of <a>.
+    at a
+    at a
+    at https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=f8c25c4e:337:18
+    at div
+    at div
+    at _c3 (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/src/components/ui/card.tsx:45:12)
+    at div
+    at _c (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/src/components/ui/card.tsx:20:11)
+    at RecentProjects (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/src/components/dashboard/recent-projects.tsx:25:41)
+    at div
+    at div
+    at div
+    at main
+    at div
+    at Dashboard (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/src/pages/dashboard.tsx:30:41)
+    at Route (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=f8c25c4e:323:16)
+    at ProtectedRoute (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/src/lib/protected-route.tsx:55:3)
+    at Switch (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=f8c25c4e:379:17)
+    at Router
+    at AuthProvider (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/src/hooks/use-auth.tsx:26:32)
+    at QueryClientProvider (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=f8c25c4e:2805:3)
+    at App
+printWarning @ chunk-XQLYTHWV.js?v=f8c25c4e:521Understand this errorAI
+chunk-XQLYTHWV.js?v=f8c25c4e:521 Warning: React does not recognize the `indicatorClassName` prop on a DOM element. If you intentionally want it to appear in the DOM as a custom attribute, spell it as lowercase `indicatorclassname` instead. If you accidentally passed it from a parent component, remove it from the DOM element.
+    at div
+    at https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-JVRV33CZ.js?v=f8c25c4e:41:13
+    at Provider (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-progress.js?v=f8c25c4e:30:15)
+    at https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-progress.js?v=f8c25c4e:90:7
+    at _c (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/src/components/ui/progress.tsx:21:11)
+    at div
+    at div
+    at _c9 (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/src/components/ui/card.tsx:114:12)
+    at div
+    at _c (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/src/components/ui/card.tsx:20:11)
+    at PerformanceMetrics (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/src/components/dashboard/performance-metrics.tsx:21:3)
+    at div
+    at div
+    at div
+    at main
+    at div
+    at Dashboard (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/src/pages/dashboard.tsx:30:41)
+    at Route (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=f8c25c4e:323:16)
+    at ProtectedRoute (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/src/lib/protected-route.tsx:55:3)
+    at Switch (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=f8c25c4e:379:17)
+    at Router
+    at AuthProvider (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/src/hooks/use-auth.tsx:26:32)
+    at QueryClientProvider (https://cbc3267f-0f32-41fb-bf70-a12053d5501c-00-2lv7fv3jk6x23.janeway.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=f8c25c4e:2805:3)
+    at App

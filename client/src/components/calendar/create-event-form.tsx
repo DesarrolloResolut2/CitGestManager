@@ -18,6 +18,7 @@ import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth, checkAuthStatus } from "@/hooks/use-auth";
 
 // Extender el esquema de eventos con validaciones adicionales
 const createEventFormSchema = insertEventSchema.extend({
@@ -67,6 +68,7 @@ export function CreateEventForm({
 }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { user } = useAuth(); // Obtener el usuario autenticado
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   
   // Consultar centros CIT para el selector
@@ -95,6 +97,12 @@ export function CreateEventForm({
   // Mutación para crear evento
   const eventMutation = useMutation({
     mutationFn: async (values: CreateEventFormValues) => {
+      console.log("Iniciando creación de evento con valores:", values);
+      
+      if (!user) {
+        throw new Error("No se encontró información del usuario. Por favor inicie sesión.");
+      }
+      
       // Combinar fecha y hora
       const date = new Date(values.eventDate);
       if (values.startTime) {
@@ -106,25 +114,45 @@ export function CreateEventForm({
       const eventData = {
         ...values,
         eventDate: date,
+        // El organizerId lo asigna el servidor automáticamente en base a la sesión
+        // pero enviamos como debug si es necesario
+        organizerId: user.id
       };
       
       // Eliminar campo startTime que solo se usa en el frontend
       delete (eventData as any).startTime;
       
-      // Realizar petición con credentials para mantener la sesión
-      const response = await fetch("/api/events", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(eventData),
-        credentials: "include" // Esto es crucial para enviar las cookies de sesión
-      });
+      console.log("Datos del evento a enviar:", eventData);
       
-      if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`Error al crear evento: ${response.status} ${errorText}`);
+      try {
+        // Realizar petición con credentials para mantener la sesión
+        console.log("Enviando petición a /api/events");
+        const response = await fetch("/api/events", {
+          method: "POST",
+          headers: { 
+            "Content-Type": "application/json",
+            // Asegurarse de que no se está usando caché
+            "Cache-Control": "no-cache"
+          },
+          body: JSON.stringify(eventData),
+          credentials: "include" // Esto es crucial para enviar las cookies de sesión
+        });
+        
+        console.log("Respuesta recibida:", response.status, response.statusText);
+        
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.error("Error en la respuesta:", response.status, errorText);
+          throw new Error(`Error al crear evento: ${response.status} ${errorText}`);
+        }
+        
+        const data = await response.json();
+        console.log("Evento creado exitosamente:", data);
+        return data;
+      } catch (error) {
+        console.error("Error capturado:", error);
+        throw error;
       }
-      
-      return response.json();
     },
     onSuccess: () => {
       toast({
@@ -146,6 +174,21 @@ export function CreateEventForm({
   
   // Manejar envío del formulario
   const onSubmit = (data: CreateEventFormValues) => {
+    // Verificar la autenticación antes de intentar crear un evento
+    console.log("Verificando autenticación antes de crear evento");
+    
+    if (!user) {
+      toast({
+        title: "Error de autenticación",
+        description: "Debe iniciar sesión para crear eventos",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    console.log("Usuario autenticado:", user);
+    
+    // Proceder con la creación del evento
     eventMutation.mutate(data);
   };
   

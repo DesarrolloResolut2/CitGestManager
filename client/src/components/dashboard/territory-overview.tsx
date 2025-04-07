@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { MapPlaceholder } from "@/components/ui/map-placeholder";
 import { Skeleton } from "@/components/ui/skeleton";
+import { MapPinIcon, ArrowRightIcon, BuildingIcon, HomeIcon, TargetIcon, LandmarkIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 type TerritoryMetrics = {
   citCentersCount: number;
@@ -16,50 +18,138 @@ export function TerritoryOverview() {
     queryKey: ["/api/dashboard-metrics"],
   });
 
+  // Stats card component
+  const StatCard = ({ 
+    title, 
+    value, 
+    icon, 
+    color 
+  }: { 
+    title: string, 
+    value: number | string, 
+    icon: React.ReactNode,
+    color: string 
+  }) => (
+    <div className={cn(
+      "px-4 py-3 rounded-xl shadow-md flex items-center gap-3 bg-gradient-to-br",
+      color === "purple" && "from-purple-50 to-indigo-50 border border-purple-100",
+      color === "blue" && "from-blue-50 to-sky-50 border border-blue-100",
+      color === "amber" && "from-amber-50 to-orange-50 border border-amber-100",
+      color === "emerald" && "from-emerald-50 to-teal-50 border border-emerald-100"
+    )}>
+      <div className={cn(
+        "p-2 rounded-lg flex-shrink-0",
+        color === "purple" && "bg-purple-100 text-purple-600",
+        color === "blue" && "bg-blue-100 text-blue-600",
+        color === "amber" && "bg-amber-100 text-amber-600",
+        color === "emerald" && "bg-emerald-100 text-emerald-600"
+      )}>
+        {icon}
+      </div>
+      <div>
+        <p className="text-sm font-medium text-gray-900">{title}</p>
+        <p className={cn(
+          "text-lg font-bold",
+          color === "purple" && "text-purple-700",
+          color === "blue" && "text-blue-700",
+          color === "amber" && "text-amber-700",
+          color === "emerald" && "text-emerald-700"
+        )}>{value}</p>
+      </div>
+    </div>
+  );
+
   return (
-    <Card className="card-shadow">
-      <CardHeader className="pb-3">
+    <div className="bg-white rounded-xl overflow-hidden shadow-lg">
+      {/* Cabecera con gradiente */}
+      <div className="bg-gradient-to-r from-purple-500 to-indigo-600 p-6">
         <div className="flex justify-between items-center">
-          <CardTitle className="text-lg font-heading">Vista Territorial</CardTitle>
+          <div>
+            <h2 className="text-xl font-bold text-white">Mapa Territorial</h2>
+            <p className="text-purple-100 text-sm mt-1">Distribución de centros y municipios</p>
+          </div>
+          
           <Link href="/territorio">
-            <a className="text-primary text-sm hover:underline">Vista completa</a>
+            <Button 
+              className="rounded-full bg-white/20 text-white hover:bg-white/30 border-0 gap-1.5"
+              size="sm"
+            >
+              <span>Ver mapa</span>
+              <ArrowRightIcon className="h-4 w-4" />
+            </Button>
           </Link>
         </div>
-      </CardHeader>
-      <CardContent>
-        <MapPlaceholder height="h-80" />
+      </div>
+      
+      {/* Mapa */}
+      <div className="px-6 pt-6 pb-4">
+        <div className="rounded-xl overflow-hidden shadow-md border border-gray-200">
+          <MapPlaceholder height="h-64" />
+        </div>
         
-        <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
+        {/* Métricas territoriales */}
+        <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
           {isLoading ? (
             // Skeleton loader para métricas territoriales
             [...Array(4)].map((_, index) => (
-              <div key={index} className="p-2 bg-neutral-100 rounded">
-                <Skeleton className="h-3 w-16 mx-auto mb-1" />
-                <Skeleton className="h-5 w-10 mx-auto" />
+              <div key={index} className="p-4 bg-gray-50 rounded-xl animate-pulse">
+                <div className="flex items-center gap-3">
+                  <Skeleton className="h-10 w-10 rounded-lg" />
+                  <div>
+                    <Skeleton className="h-3 w-20 mb-2" />
+                    <Skeleton className="h-5 w-10" />
+                  </div>
+                </div>
               </div>
             ))
           ) : (
             <>
-              <div className="p-2 bg-neutral-100 rounded">
-                <p className="text-xs text-neutral-600">Centros CIT</p>
-                <p className="font-medium">{metrics?.citCentersCount || 6}</p>
-              </div>
-              <div className="p-2 bg-neutral-100 rounded">
-                <p className="text-xs text-neutral-600">Municipios</p>
-                <p className="font-medium">{metrics?.totalMunicipalities || 47}</p>
-              </div>
-              <div className="p-2 bg-neutral-100 rounded">
-                <p className="text-xs text-neutral-600">Municipios &lt;5000 hab.</p>
-                <p className="font-medium">{metrics?.smallMunicipalities || 32}</p>
-              </div>
-              <div className="p-2 bg-neutral-100 rounded">
-                <p className="text-xs text-neutral-600">Áreas Prioritarias</p>
-                <p className="font-medium">{metrics?.strategicMunicipalities || 8}</p>
-              </div>
+              <StatCard 
+                title="Centros CIT" 
+                value={metrics?.citCentersCount || 6} 
+                icon={<BuildingIcon className="h-5 w-5" />}
+                color="purple"
+              />
+              <StatCard 
+                title="Municipios" 
+                value={metrics?.totalMunicipalities || 47} 
+                icon={<LandmarkIcon className="h-5 w-5" />}
+                color="blue"
+              />
+              <StatCard 
+                title="Rurales" 
+                value={metrics?.smallMunicipalities || 32} 
+                icon={<HomeIcon className="h-5 w-5" />}
+                color="amber"
+              />
+              <StatCard 
+                title="Estratégicos" 
+                value={metrics?.strategicMunicipalities || 8} 
+                icon={<TargetIcon className="h-5 w-5" />}
+                color="emerald"
+              />
             </>
           )}
         </div>
-      </CardContent>
-    </Card>
+      </div>
+      
+      {/* Pie con acción */}
+      <div className="bg-gradient-to-r from-gray-50 to-purple-50 p-4 flex justify-between items-center border-t border-gray-100">
+        <div className="flex items-center text-sm text-gray-500">
+          <MapPinIcon className="h-4 w-4 mr-2 text-purple-500" />
+          <span>Cobertura territorial: 47 municipios</span>
+        </div>
+        
+        <Link href="/territorio">
+          <Button 
+            variant="outline" 
+            className="border-purple-200 text-purple-600 hover:bg-purple-50 transition-colors gap-1.5 rounded-full px-4"
+          >
+            <span>Ampliar mapa</span>
+            <ArrowRightIcon className="h-4 w-4" />
+          </Button>
+        </Link>
+      </div>
+    </div>
   );
 }

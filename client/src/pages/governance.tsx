@@ -46,6 +46,8 @@ export default function Governance() {
     queryKey: ["/api/stakeholders"],
   });
   
+  // Los useQuery no pueden ser usados dentro de otros componentes, así que usaremos un enfoque diferente
+  
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
   };
@@ -126,14 +128,37 @@ export default function Governance() {
                             <UsersIcon className="h-4 w-4 text-primary" />
                             Equipo
                           </h4>
+                          {/* Usar teamSize como un indicador si está disponible */}
+                          {center.teamSize ? (
+                            <p className="text-xs text-neutral-600 pl-6">
+                              {center.teamSize} profesionales
+                            </p>
+                          ) : (
+                            <p className="text-xs text-neutral-500 italic pl-6">
+                              Información de equipo no disponible
+                            </p>
+                          )}
+                          
+                          {/* Los detalles del equipo se mostrarán en la página de detalle del CIT */}
                         </div>
                         
-
                         <div className="space-y-2">
                           <h4 className="text-sm font-medium mb-1 flex items-center gap-1.5 group-hover:text-primary transition-colors duration-300">
                             <NetworkIcon className="h-4 w-4 text-primary" />
                             Alianzas
                           </h4>
+                          {/* Usar allianceCount como un indicador si está disponible */}
+                          {center.allianceCount ? (
+                            <p className="text-xs text-neutral-600 pl-6">
+                              {center.allianceCount} alianzas estratégicas
+                            </p>
+                          ) : (
+                            <p className="text-xs text-neutral-500 italic pl-6">
+                              Información de alianzas no disponible
+                            </p>
+                          )}
+                          
+                          {/* Los detalles de alianzas se mostrarán en la página de detalle del CIT */}
                         </div>
                         
                         <div className="space-y-2">
@@ -141,6 +166,25 @@ export default function Governance() {
                             <BookOpenIcon className="h-4 w-4 text-primary" />
                             Líneas de trabajo
                           </h4>
+                          {/* Usar workLines como un indicador si está disponible */}
+                          {center.workLines ? (
+                            <p className="text-xs text-neutral-600 pl-6">
+                              {center.workLines.split(',').map((line: string, index: number) => (
+                                <Badge 
+                                  key={index} 
+                                  className="mr-1 mb-1 bg-green-50 hover:bg-green-100 text-green-700 border-green-200 transition-colors"
+                                >
+                                  {line.trim()}
+                                </Badge>
+                              ))}
+                            </p>
+                          ) : (
+                            <p className="text-xs text-neutral-500 italic pl-6">
+                              Información de líneas de trabajo no disponible
+                            </p>
+                          )}
+                          
+                          {/* Los detalles de líneas de trabajo se mostrarán en la página de detalle del CIT */}
                         </div>
                         
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-2">

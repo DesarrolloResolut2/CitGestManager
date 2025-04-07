@@ -285,9 +285,10 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   </div>
                   
                   <NavItem 
-                    href="#" 
+                    href="/usuarios" 
                     icon={<ShieldIcon className="h-4 w-4" />} 
                     label="Gestión de Usuarios" 
+                    active={location === "/usuarios"} 
                     onClick={onClose}
                   />
                   

@@ -15,6 +15,9 @@ export const ROLE_PERMISSIONS: Record<string, UserRole[]> = {
   // Administración y configuración - solo administradores y gerentes
   governance: ["admin", "manager"],
   
+  // Gestión de usuarios - solo administradores
+  "users/manage": ["admin"],
+  
   // Proyectos - diferentes niveles de acceso
   projects: ["admin", "manager", "coordinator", "collaborator"],
   "projects/create": ["admin", "manager", "coordinator"],

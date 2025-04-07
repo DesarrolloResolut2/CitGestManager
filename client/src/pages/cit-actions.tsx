@@ -93,7 +93,8 @@ interface CitAction {
   id: number;
   citCenterId: number | null;
   title: string;
-  actionDate: string;
+  startDate: string;
+  endDate?: string;
   objective: string;
   participants: string;
   description: string;
@@ -106,7 +107,8 @@ interface CitAction {
 const actionFormSchema = z.object({
   title: z.string().min(3, "El título debe tener al menos 3 caracteres"),
   citCenterId: z.string().optional(),
-  actionDate: z.date(),
+  startDate: z.date(),
+  endDate: z.date().optional(),
   objective: z.string().min(5, "El objetivo debe tener al menos 5 caracteres"),
   participants: z.string().min(3, "Los participantes deben tener al menos 3 caracteres"),
   description: z.string().min(10, "La descripción debe tener al menos 10 caracteres"),
@@ -145,7 +147,8 @@ export default function CitActionsPage() {
       const actionData = {
         ...data,
         citCenterId: data.citCenterId ? Number(data.citCenterId) : null,
-        actionDate: data.actionDate.toISOString().split('T')[0], // Formato YYYY-MM-DD
+        startDate: data.startDate.toISOString().split('T')[0], // Formato YYYY-MM-DD
+        endDate: data.endDate ? data.endDate.toISOString().split('T')[0] : null,
         results: data.results || null
       };
       
@@ -177,7 +180,8 @@ export default function CitActionsPage() {
       const actionData = {
         ...data,
         citCenterId: data.citCenterId ? Number(data.citCenterId) : null,
-        actionDate: data.actionDate.toISOString().split('T')[0], // Formato YYYY-MM-DD
+        startDate: data.startDate.toISOString().split('T')[0], // Formato YYYY-MM-DD
+        endDate: data.endDate ? data.endDate.toISOString().split('T')[0] : null,
         results: data.results || null
       };
       
@@ -232,7 +236,8 @@ export default function CitActionsPage() {
     defaultValues: {
       title: "",
       citCenterId: undefined,
-      actionDate: new Date(),
+      startDate: new Date(),
+      endDate: undefined,
       objective: "",
       participants: "",
       description: "",
@@ -246,7 +251,8 @@ export default function CitActionsPage() {
     defaultValues: {
       title: "",
       citCenterId: undefined,
-      actionDate: new Date(),
+      startDate: new Date(),
+      endDate: undefined,
       objective: "",
       participants: "",
       description: "",
@@ -283,7 +289,8 @@ export default function CitActionsPage() {
     editForm.reset({
       title: action.title,
       citCenterId: action.citCenterId?.toString(),
-      actionDate: new Date(action.actionDate),
+      startDate: new Date(action.startDate),
+      endDate: action.endDate ? new Date(action.endDate) : undefined,
       objective: action.objective,
       participants: action.participants,
       description: action.description,
@@ -342,7 +349,8 @@ export default function CitActionsPage() {
                   createForm.reset({
                     title: "",
                     citCenterId: undefined,
-                    actionDate: new Date(),
+                    startDate: new Date(),
+                    endDate: undefined,
                     objective: "",
                     participants: "",
                     description: "",
@@ -403,7 +411,7 @@ export default function CitActionsPage() {
                       <div>
                         <CardTitle className="text-lg">{action.title}</CardTitle>
                         <CardDescription>
-                          {format(new Date(action.actionDate), "dd MMMM yyyy", { locale: es })}
+                          {format(new Date(action.startDate), "dd MMMM yyyy", { locale: es })}
                         </CardDescription>
                       </div>
                       <Badge variant="outline" className="ml-2">
@@ -547,44 +555,89 @@ export default function CitActionsPage() {
                 />
               </div>
               
-              <FormField
-                control={createForm.control}
-                name="actionDate"
-                render={({ field }) => (
-                  <FormItem className="flex flex-col">
-                    <FormLabel>Fecha de la acción</FormLabel>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <FormControl>
-                          <Button
-                            variant={"outline"}
-                            className="pl-3 text-left font-normal"
-                          >
-                            {field.value ? (
-                              format(field.value, "PPP", { locale: es })
-                            ) : (
-                              <span>Seleccionar fecha</span>
-                            )}
-                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                          </Button>
-                        </FormControl>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar
-                          mode="single"
-                          selected={field.value}
-                          onSelect={field.onChange}
-                          disabled={(date) =>
-                            date > new Date() || date < new Date("2021-01-01")
-                          }
-                          locale={es}
-                        />
-                      </PopoverContent>
-                    </Popover>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <FormField
+                  control={createForm.control}
+                  name="startDate"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-col">
+                      <FormLabel>Fecha de inicio</FormLabel>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant={"outline"}
+                              className="pl-3 text-left font-normal"
+                            >
+                              {field.value ? (
+                                format(field.value, "PPP", { locale: es })
+                              ) : (
+                                <span>Seleccionar fecha</span>
+                              )}
+                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={field.value}
+                            onSelect={field.onChange}
+                            disabled={(date) =>
+                              date > new Date() || date < new Date("2021-01-01")
+                            }
+                            locale={es}
+                          />
+                        </PopoverContent>
+                      </Popover>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={createForm.control}
+                  name="endDate"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-col">
+                      <FormLabel>Fecha de finalización (opcional)</FormLabel>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant={"outline"}
+                              className="pl-3 text-left font-normal"
+                            >
+                              {field.value ? (
+                                format(field.value, "PPP", { locale: es })
+                              ) : (
+                                <span>Seleccionar fecha</span>
+                              )}
+                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={field.value}
+                            onSelect={field.onChange}
+                            disabled={(date) =>
+                              date < (createForm.getValues().startDate || new Date()) || 
+                              date < new Date("2021-01-01")
+                            }
+                            locale={es}
+                          />
+                        </PopoverContent>
+                      </Popover>
+                      <FormDescription>
+                        Déjala en blanco si la acción ya está completada.
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
               
               <FormField
                 control={createForm.control}
@@ -746,45 +799,92 @@ export default function CitActionsPage() {
                   />
                 </div>
                 
-                <FormField
-                  control={editForm.control}
-                  name="actionDate"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-col">
-                      <FormLabel>Fecha de la acción</FormLabel>
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <FormControl>
-                            <Button
-                              variant={"outline"}
-                              className="pl-3 text-left font-normal"
-                              disabled={!hasRole(['admin', 'manager'])}
-                            >
-                              {field.value ? (
-                                format(field.value, "PPP", { locale: es })
-                              ) : (
-                                <span>Seleccionar fecha</span>
-                              )}
-                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            </Button>
-                          </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                          <Calendar
-                            mode="single"
-                            selected={field.value}
-                            onSelect={field.onChange}
-                            disabled={(date) =>
-                              date > new Date() || date < new Date("2021-01-01") || !hasRole(['admin', 'manager'])
-                            }
-                            locale={es}
-                          />
-                        </PopoverContent>
-                      </Popover>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormField
+                    control={editForm.control}
+                    name="startDate"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-col">
+                        <FormLabel>Fecha de inicio</FormLabel>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <FormControl>
+                              <Button
+                                variant={"outline"}
+                                className="pl-3 text-left font-normal"
+                                disabled={!hasRole(['admin', 'manager'])}
+                              >
+                                {field.value ? (
+                                  format(field.value, "PPP", { locale: es })
+                                ) : (
+                                  <span>Seleccionar fecha</span>
+                                )}
+                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                              </Button>
+                            </FormControl>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar
+                              mode="single"
+                              selected={field.value}
+                              onSelect={field.onChange}
+                              disabled={(date) =>
+                                date > new Date() || date < new Date("2021-01-01") || !hasRole(['admin', 'manager'])
+                              }
+                              locale={es}
+                            />
+                          </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={editForm.control}
+                    name="endDate"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-col">
+                        <FormLabel>Fecha de finalización (opcional)</FormLabel>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <FormControl>
+                              <Button
+                                variant={"outline"}
+                                className="pl-3 text-left font-normal"
+                                disabled={!hasRole(['admin', 'manager'])}
+                              >
+                                {field.value ? (
+                                  format(field.value, "PPP", { locale: es })
+                                ) : (
+                                  <span>Seleccionar fecha</span>
+                                )}
+                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                              </Button>
+                            </FormControl>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar
+                              mode="single"
+                              selected={field.value}
+                              onSelect={field.onChange}
+                              disabled={(date) =>
+                                date < (editForm.getValues().startDate || new Date()) || 
+                                date < new Date("2021-01-01") ||
+                                !hasRole(['admin', 'manager'])
+                              }
+                              locale={es}
+                            />
+                          </PopoverContent>
+                        </Popover>
+                        <FormDescription>
+                          Déjala en blanco si la acción ya está completada.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
                 
                 <FormField
                   control={editForm.control}

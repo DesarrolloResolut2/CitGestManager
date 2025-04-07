@@ -12,7 +12,13 @@ import Events from "@/pages/events";
 import Evaluation from "@/pages/evaluation";
 import Documents from "@/pages/documents";
 import Support from "@/pages/support";
+import SupportAdmin from "@/pages/support-admin";
 import CITCenterDetail from "@/pages/cit-center-detail";
+import CitActions from "@/pages/cit-actions";
+import Surveys from "@/pages/surveys";
+import SurveysAdmin from "@/pages/surveys-admin";
+import Survey from "@/pages/survey";
+import SurveyResults from "@/pages/survey-results";
 import { ProtectedRoute } from "./lib/protected-route";
 import { AuthProvider } from "@/hooks/use-auth";
 
@@ -28,6 +34,12 @@ function Router() {
       <ProtectedRoute path="/evaluacion" component={Evaluation} requiredModule="evaluation" />
       <ProtectedRoute path="/documentos" component={Documents} requiredModule="documents" />
       <ProtectedRoute path="/soporte" component={Support} requiredModule="support" />
+      <ProtectedRoute path="/soporte-admin" component={SupportAdmin} requiredModule="support" />
+      <ProtectedRoute path="/acciones-cit" component={CitActions} requiredModule="evaluation" />
+      <ProtectedRoute path="/encuestas" component={Surveys} requiredModule="evaluation" />
+      <ProtectedRoute path="/encuestas-admin" component={SurveysAdmin} requiredModule="evaluation" />
+      <ProtectedRoute path="/encuesta/:id" component={Survey} />
+      <ProtectedRoute path="/encuesta-resultados/:id" component={SurveyResults} requiredModule="evaluation" />
       <Route path="/auth" component={AuthPage} />
       <Route component={NotFound} />
     </Switch>

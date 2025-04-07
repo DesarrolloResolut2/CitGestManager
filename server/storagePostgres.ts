@@ -239,9 +239,11 @@ export class PostgresStorage implements IStorage {
 
   async getUpcomingEvents(): Promise<schema.Event[]> {
     const now = new Date();
+    // Convertimos la fecha a formato ISO para que pueda ser procesada correctamente
+    const isoDate = now.toISOString();
     // En SQL, hacemos una comparación directa con la fecha
     return await db.select().from(events).where(
-      sql`${events.eventDate} > ${now}`
+      sql`${events.eventDate} > ${isoDate}`
     );
   }
 

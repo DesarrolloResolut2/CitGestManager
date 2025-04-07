@@ -1,6 +1,8 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { insertDemoDocuments } from "./demoDocuments";
+import { createTeruelUser } from "./demoUser";
 
 const app = express();
 app.use(express.json());
@@ -74,5 +76,15 @@ app.use((req, res, next) => {
     reusePort: true,
   }, () => {
     log(`serving on port ${port}`);
+    
+    // Insertar documentos de demostración
+    insertDemoDocuments().catch(err => {
+      console.error("Error al insertar documentos de demostración:", err);
+    });
+    
+    // Crear usuario de prueba para CIT Teruel
+    createTeruelUser().catch(err => {
+      console.error("Error al crear usuario de prueba para CIT Teruel:", err);
+    });
   });
 })();

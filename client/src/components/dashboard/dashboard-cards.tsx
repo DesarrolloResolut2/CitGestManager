@@ -7,7 +7,9 @@ import {
   TrendingUpIcon,
   TrendingDownIcon,
   ArrowRightIcon,
-  BarChart3Icon
+  BarChart3Icon,
+  MapPinIcon,
+  AlertCircleIcon
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -23,26 +25,39 @@ type DashboardMetrics = {
   citCentersCount: number;
 };
 
+// Skeleton moderno para las tarjetas
 const CardSkeleton = () => (
-  <Card className="overflow-hidden border-slate-200 hover:border-slate-300 transition-all duration-300 shadow-sm hover:shadow">
-    <CardContent className="p-0">
-      <div className="p-5">
-        <div className="flex justify-between items-start">
-          <div className="w-3/4 space-y-2">
-            <Skeleton className="h-4 w-28" />
-            <Skeleton className="h-9 w-16" />
-          </div>
-          <Skeleton className="h-12 w-12 rounded-xl" />
+  <div className="bg-white rounded-xl overflow-hidden border border-gray-100 shadow-lg hover:shadow-xl transition-all duration-300">
+    <div className="p-6">
+      <div className="flex items-center justify-between">
+        <div className="space-y-3">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-10 w-24" />
         </div>
+        <Skeleton className="h-14 w-14 rounded-full" />
       </div>
-      <div className="h-1.5 w-full bg-slate-100">
-        <Skeleton className="h-full w-2/3" />
+      <div className="mt-6">
+        <Skeleton className="h-2 w-full rounded-full" />
       </div>
-      <div className="px-5 py-3 bg-slate-50 border-t border-slate-100">
+    </div>
+    <div className="px-6 py-4 bg-gray-50">
+      <div className="flex justify-between items-center">
         <Skeleton className="h-4 w-36" />
+        <Skeleton className="h-6 w-6 rounded-full" />
       </div>
-    </CardContent>
-  </Card>
+    </div>
+  </div>
+);
+
+// Componente moderno y elegante para el estado de error
+const ErrorState = () => (
+  <div className="text-center p-8 bg-white rounded-xl border border-gray-100 shadow-lg">
+    <div className="bg-red-50 mx-auto w-20 h-20 flex items-center justify-center rounded-full mb-4">
+      <AlertCircleIcon className="h-10 w-10 text-red-400" />
+    </div>
+    <h3 className="text-xl font-semibold text-gray-800 mb-2">No se pudieron cargar los datos</h3>
+    <p className="text-gray-500 max-w-sm mx-auto">Hubo un problema al obtener la información del dashboard. Intenta recargar la página.</p>
+  </div>
 );
 
 export function DashboardCards() {
@@ -61,110 +76,115 @@ export function DashboardCards() {
   }
 
   if (isError || !metrics) {
-    return (
-      <div className="text-center p-6 text-slate-500 bg-slate-50 rounded-lg border border-slate-200">
-        <BarChart3Icon className="h-12 w-12 mx-auto text-slate-400 mb-3" />
-        <h3 className="text-lg font-medium text-slate-700 mb-1">Error al cargar las métricas</h3>
-        <p className="text-sm">No se pudo obtener la información del panel de control</p>
-      </div>
-    );
+    return <ErrorState />;
   }
 
+  // Definición moderna de tarjetas con datos reales
   const cards = [
     {
       title: "Proyectos Activos",
       value: metrics.activeProjects,
-      iconClass: "text-blue-600 bg-blue-100",
-      icon: <ClipboardCheckIcon className="h-6 w-6" />,
-      progress: 75,
-      progressColor: "bg-blue-500",
+      icon: <ClipboardCheckIcon className="h-8 w-8" />,
+      colors: {
+        bgGradient: "from-blue-500 to-indigo-600",
+        iconBg: "bg-white/20",
+        textColor: "text-white",
+        accentColor: "bg-blue-400"
+      },
       trend: { value: "8%", isPositive: true, text: "respecto al trimestre anterior" },
     },
     {
       title: "Municipios Cubiertos",
       value: metrics.totalMunicipalities,
-      iconClass: "text-indigo-600 bg-indigo-100",
-      icon: <BuildingIcon className="h-6 w-6" />,
-      progress: 62,
-      progressColor: "bg-indigo-500",
+      icon: <MapPinIcon className="h-8 w-8" />,
+      colors: {
+        bgGradient: "from-purple-500 to-pink-600",
+        iconBg: "bg-white/20",
+        textColor: "text-white",
+        accentColor: "bg-purple-400"
+      },
       trend: { value: "12%", isPositive: true, text: "respecto al trimestre anterior" },
     },
     {
-      title: "Eventos Programados",
+      title: "Eventos Próximos",
       value: metrics.upcomingEventsCount,
-      iconClass: "text-amber-600 bg-amber-100",
-      icon: <CalendarIcon className="h-6 w-6" />,
-      progress: 45,
-      progressColor: "bg-amber-500",
-      trend: { text: "Próximo evento: 12/10/2023" },
+      icon: <CalendarIcon className="h-8 w-8" />,
+      colors: {
+        bgGradient: "from-amber-500 to-orange-600",
+        iconBg: "bg-white/20",
+        textColor: "text-white",
+        accentColor: "bg-amber-400"
+      },
+      trend: { text: "Próximo evento en 3 días" },
     },
     {
-      title: "Stakeholders Activos",
+      title: "Stakeholders",
       value: metrics.activeStakeholders,
-      iconClass: "text-emerald-600 bg-emerald-100",
-      icon: <UsersIcon className="h-6 w-6" />,
-      progress: 58,
-      progressColor: "bg-emerald-500",
-      trend: { value: "5%", isPositive: true, text: "respecto al trimestre anterior" },
+      icon: <UsersIcon className="h-8 w-8" />,
+      colors: {
+        bgGradient: "from-emerald-500 to-teal-600",
+        iconBg: "bg-white/20",
+        textColor: "text-white",
+        accentColor: "bg-emerald-400"
+      },
+      trend: { value: "5%", isPositive: true, text: "nuevas colaboraciones" },
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
       {cards.map((card, index) => (
-        <Card 
+        <div 
           key={index} 
-          className="overflow-hidden border-slate-200 hover:border-slate-300 transition-all duration-300 shadow-sm hover:shadow group"
+          className={cn(
+            "rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1",
+            "bg-gradient-to-br", 
+            card.colors.bgGradient
+          )}
         >
-          <CardContent className="p-0">
-            {/* Contenido principal */}
-            <div className="p-5">
-              <div className="flex justify-between items-start">
-                <div>
-                  <p className="text-sm font-medium text-slate-500">{card.title}</p>
-                  <p className="text-2xl font-bold text-slate-800 mt-1">{card.value}</p>
-                </div>
+          <div className="p-6">
+            <div className="flex justify-between items-start">
+              <div>
+                <h3 className={cn("font-medium text-sm opacity-90", card.colors.textColor)}>
+                  {card.title}
+                </h3>
+                <p className={cn("text-3xl font-bold mt-1", card.colors.textColor)}>
+                  {card.value}
+                </p>
+              </div>
+              <div className={cn("p-3 rounded-full", card.colors.iconBg)}>
+                {card.icon}
+              </div>
+            </div>
+            
+            {/* Indicador de tendencia */}
+            <div className="mt-6 flex items-center space-x-2">
+              {card.trend.value && (
                 <div className={cn(
-                  "p-3 rounded-xl transition-transform duration-300 group-hover:scale-110",
-                  card.iconClass
+                  "flex items-center text-xs font-semibold px-2 py-1 rounded-full",
+                  card.trend.isPositive ? "bg-white/20 text-white" : "bg-red-500/20 text-white"
                 )}>
-                  {card.icon}
+                  {card.trend.isPositive ? (
+                    <TrendingUpIcon className="h-3 w-3 mr-1" />
+                  ) : (
+                    <TrendingDownIcon className="h-3 w-3 mr-1" />
+                  )}
+                  {card.trend.value}
                 </div>
-              </div>
+              )}
+              <span className={cn("text-xs opacity-80", card.colors.textColor)}>
+                {card.trend.text}
+              </span>
             </div>
-
-            {/* Barra de progreso */}
-            <div className="h-1.5 w-full bg-slate-100">
-              <div 
-                className={cn("h-full transition-all duration-700 ease-out", card.progressColor)} 
-                style={{ width: `${card.progress}%` }}
-              />
-            </div>
-
-            {/* Footer */}
-            <div className="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-              <div className="flex items-center text-sm">
-                {card.trend.value ? (
-                  <span className={cn(
-                    "flex items-center font-medium",
-                    card.trend.isPositive ? 'text-emerald-600' : 'text-rose-600'
-                  )}>
-                    {card.trend.isPositive ? (
-                      <TrendingUpIcon className="h-4 w-4 mr-1" />
-                    ) : (
-                      <TrendingDownIcon className="h-4 w-4 mr-1" />
-                    )}
-                    {card.trend.value}
-                  </span>
-                ) : null}
-                <span className="text-slate-500 text-xs ml-2">{card.trend.text}</span>
-              </div>
-              <button className="text-primary hover:text-primary/80 transition-colors">
-                <ArrowRightIcon className="h-4 w-4" />
-              </button>
-            </div>
-          </CardContent>
-        </Card>
+          </div>
+          
+          {/* Barra de acción */}
+          <div className="flex justify-end p-3 bg-black/10">
+            <button className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors text-white">
+              <ArrowRightIcon className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
       ))}
     </div>
   );

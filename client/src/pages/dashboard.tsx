@@ -8,7 +8,16 @@ import { UpcomingEvents } from "@/components/dashboard/upcoming-events";
 import { TerritoryOverview } from "@/components/dashboard/territory-overview";
 import { PerformanceMetrics } from "@/components/dashboard/performance-metrics";
 import { RecentDocuments } from "@/components/dashboard/recent-documents";
-import { BarChart3Icon, MapPinIcon, FileTextIcon, CalendarIcon, ClipboardCheckIcon } from "lucide-react";
+import { 
+  BarChart3Icon, 
+  MapPinIcon, 
+  FileTextIcon, 
+  CalendarIcon, 
+  ClipboardCheckIcon, 
+  ArrowRightIcon,
+  Clock3Icon
+} from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export default function Dashboard() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -17,22 +26,36 @@ export default function Dashboard() {
     setSidebarOpen(!sidebarOpen);
   };
 
-  // Componente Card de Instagram
-  const InstagramCard = ({ 
+  // Componente moderno para las secciones del dashboard
+  const DashboardSection = ({ 
     title, 
     children, 
-    icon 
+    icon,
+    showViewAll = true,
+    className = "",
+    bgColor = "bg-white",
+    headingColor = "text-gray-800"
   }: { 
     title: string, 
     children: React.ReactNode, 
-    icon?: React.ReactNode 
+    icon?: React.ReactNode,
+    showViewAll?: boolean,
+    className?: string,
+    bgColor?: string,
+    headingColor?: string
   }) => (
-    <div className="bg-white border border-gray-200 rounded-xl overflow-hidden mb-6 shadow-sm">
-      <div className="flex items-center justify-between p-3 border-b border-gray-100">
-        <div className="flex items-center space-x-2">
-          {icon}
-          <h3 className="font-bold text-base">{title}</h3>
+    <div className={cn("rounded-xl overflow-hidden shadow-md", bgColor, className)}>
+      <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+        <div className="flex items-center gap-3">
+          {icon && <div className="text-primary">{icon}</div>}
+          <h2 className={cn("font-semibold text-lg", headingColor)}>{title}</h2>
         </div>
+        {showViewAll && (
+          <button className="flex items-center gap-1 text-sm font-medium text-primary hover:text-primary/80 transition-colors">
+            <span>Ver todo</span>
+            <ArrowRightIcon className="h-4 w-4" />
+          </button>
+        )}
       </div>
       <div className="p-0">
         {children}
@@ -40,8 +63,16 @@ export default function Dashboard() {
     </div>
   );
 
+  // Componente para mostrar la última actualización
+  const LastUpdate = () => (
+    <div className="flex items-center text-sm text-gray-500 mb-6">
+      <Clock3Icon className="h-4 w-4 mr-2" />
+      <span>Última actualización: {new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit' })}</span>
+    </div>
+  );
+
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50">
+    <div className="flex h-screen overflow-hidden bg-gray-100">
       {/* Barra lateral */}
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       
@@ -49,72 +80,87 @@ export default function Dashboard() {
       <main className="flex-1 flex flex-col overflow-y-auto">
         <Header onToggleSidebar={toggleSidebar} />
         
-        {/* Contenido del Dashboard con estilo visual de Instagram */}
-        <div className="max-w-screen-lg mx-auto w-full pt-6 pb-8 px-4">
+        {/* Contenido del Dashboard - Diseño Moderno */}
+        <div className="max-w-screen-xl mx-auto w-full pt-8 pb-10 px-6">
+          {/* Título y última actualización */}
+          <div className="mb-8">
+            <h1 className="text-2xl font-bold text-gray-900 mb-2">Panel de Control</h1>
+            <LastUpdate />
+          </div>
+          
           {/* Dashboard Cards */}
-          <div className="mb-6">
+          <div className="mb-10">
             <DashboardCards />
           </div>
           
-          {/* Contenido principal */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Columna principal */}
-            <div className="md:col-span-2 space-y-4">
-              {/* Proyectos Recientes */}
-              <InstagramCard
-                title="Proyectos activos"
-                icon={<ClipboardCheckIcon className="h-5 w-5 text-primary" />}
+          {/* Contenido principal - 3 columnas en desktop, 1 en móvil */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            {/* Columna 1 - Proyectos Activos (Ocupa 5/12) */}
+            <div className="lg:col-span-5 space-y-8">
+              <DashboardSection
+                title="Proyectos Activos"
+                icon={<ClipboardCheckIcon className="h-5 w-5" />}
+                className="h-full"
               >
                 <RecentProjects />
-              </InstagramCard>
-              
-              {/* Mapa del territorio */}
-              <InstagramCard 
-                title="Mapa territorial" 
-                icon={<MapPinIcon className="h-5 w-5 text-primary" />}
-              >
-                <TerritoryOverview />
-              </InstagramCard>
+              </DashboardSection>
             </div>
             
-            {/* Sidebar Derecho - similar a Instagram */}
-            <div className="hidden md:block space-y-6">
+            {/* Columna 2 - Mapa territorial (Ocupa 4/12) */}
+            <div className="lg:col-span-4 space-y-8">
+              <DashboardSection
+                title="Distribución Territorial" 
+                icon={<MapPinIcon className="h-5 w-5" />}
+                className="h-full"
+              >
+                <TerritoryOverview />
+              </DashboardSection>
+            </div>
+            
+            {/* Columna 3 - Panel lateral (Ocupa 3/12) */}
+            <div className="lg:col-span-3 space-y-8">
               {/* Eventos próximos */}
-              <InstagramCard 
-                title="Eventos próximos"
-                icon={<CalendarIcon className="h-5 w-5 text-primary" />}
+              <DashboardSection 
+                title="Próximos Eventos"
+                icon={<CalendarIcon className="h-5 w-5" />}
+                bgColor="bg-gradient-to-br from-amber-50 to-orange-50"
+                className="border border-amber-100"
               >
                 <UpcomingEvents />
-              </InstagramCard>
+              </DashboardSection>
               
               {/* Métricas de rendimiento */}
-              <InstagramCard 
-                title="Métricas de rendimiento" 
-                icon={<BarChart3Icon className="h-5 w-5 text-primary" />}
+              <DashboardSection 
+                title="Análisis de Rendimiento" 
+                icon={<BarChart3Icon className="h-5 w-5" />}
+                bgColor="bg-gradient-to-br from-blue-50 to-indigo-50"
+                className="border border-blue-100"
               >
                 <PerformanceMetrics />
-              </InstagramCard>
+              </DashboardSection>
               
               {/* Documentos recientes */}
-              <InstagramCard 
-                title="Documentos recientes" 
-                icon={<FileTextIcon className="h-5 w-5 text-primary" />}
+              <DashboardSection 
+                title="Documentos Recientes" 
+                icon={<FileTextIcon className="h-5 w-5" />}
+                bgColor="bg-gradient-to-br from-emerald-50 to-teal-50"
+                className="border border-emerald-100"
               >
                 <RecentDocuments />
-              </InstagramCard>
+              </DashboardSection>
               
-              {/* Footer Links - Estilo Instagram */}
-              <div className="p-4">
+              {/* Footer Links */}
+              <div className="p-4 rounded-xl bg-white shadow-sm border border-gray-100">
                 <div className="flex flex-wrap text-xs text-gray-500 gap-2">
-                  <a href="#" className="hover:underline">Acerca de</a>
+                  <a href="#" className="hover:text-primary">Acerca de</a>
                   <span className="text-gray-300">•</span>
-                  <a href="#" className="hover:underline">Ayuda</a>
+                  <a href="#" className="hover:text-primary">Ayuda</a>
                   <span className="text-gray-300">•</span>
-                  <a href="#" className="hover:underline">Privacidad</a>
+                  <a href="#" className="hover:text-primary">Privacidad</a>
                   <span className="text-gray-300">•</span>
-                  <a href="#" className="hover:underline">Términos</a>
+                  <a href="#" className="hover:text-primary">Términos</a>
                 </div>
-                <div className="mt-4 text-xs text-gray-400">
+                <div className="mt-3 text-xs text-gray-400">
                   © 2025 CITGEST - Todos los derechos reservados
                 </div>
               </div>

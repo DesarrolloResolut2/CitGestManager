@@ -32,14 +32,14 @@ export const ROLE_PERMISSIONS: Record<string, UserRole[]> = {
   "events/delete": ["admin"],
   
   // Evaluación - acceso restringido
-  evaluation: ["admin", "manager", "coordinator"],
+  evaluation: ["admin", "manager", "coordinator", "collaborator", "guest", "user"],
   
   // Documentos - diferentes niveles de acceso
   documents: ["admin", "manager", "coordinator", "collaborator", "guest", "user"],
   "documents/upload": ["admin", "manager", "coordinator"],
   "documents/delete": ["admin", "manager"],
   
-  // Soporte - todos los usuarios autenticados
+  // Soporte - accesible para todos los usuarios autenticados
   support: ["admin", "manager", "coordinator", "collaborator", "guest", "user"],
 };
 

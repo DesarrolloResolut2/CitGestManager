@@ -213,14 +213,16 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 />
               )}
               
-              {/* Evaluación - accesible para todos, autenticados o no */}
-              <NavItem 
-                href="/evaluacion" 
-                icon={<BarChart3Icon className="h-4 w-4" />} 
-                label="Evaluación" 
-                active={location === "/evaluacion"} 
-                onClick={onClose}
-              />
+              {/* Evaluación - solo para usuarios autenticados */}
+              {can("evaluation") && (
+                <NavItem 
+                  href="/evaluacion" 
+                  icon={<BarChart3Icon className="h-4 w-4" />} 
+                  label="Evaluación" 
+                  active={location === "/evaluacion"} 
+                  onClick={onClose}
+                />
+              )}
               
               {/* Documentos - accesible para todos los usuarios autenticados */}
               {can("documents") && (
@@ -233,14 +235,16 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 />
               )}
               
-              {/* Soporte - accesible para todos, autenticados o no */}
-              <NavItem 
-                href="/soporte" 
-                icon={<HelpCircleIcon className="h-4 w-4" />} 
-                label="Soporte" 
-                active={location === "/soporte"} 
-                onClick={onClose}
-              />
+              {/* Soporte - solo para usuarios autenticados */}
+              {can("support") && (
+                <NavItem 
+                  href="/soporte" 
+                  icon={<HelpCircleIcon className="h-4 w-4" />} 
+                  label="Soporte" 
+                  active={location === "/soporte"} 
+                  onClick={onClose}
+                />
+              )}
 
               {/* Mostrar sección de administración solo para admin y manager */}
               {(userRole === "admin" || userRole === "manager") && (

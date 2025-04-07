@@ -25,9 +25,9 @@ function Router() {
       <ProtectedRoute path="/proyectos" component={Projects} requiredModule="projects" />
       <ProtectedRoute path="/territorio" component={Territory} requiredModule="territory" />
       <ProtectedRoute path="/eventos" component={Events} requiredModule="events" />
-      <Route path="/evaluacion" component={Evaluation} />
+      <ProtectedRoute path="/evaluacion" component={Evaluation} requiredModule="evaluation" />
       <ProtectedRoute path="/documentos" component={Documents} requiredModule="documents" />
-      <Route path="/soporte" component={Support} />
+      <ProtectedRoute path="/soporte" component={Support} requiredModule="support" />
       <Route path="/auth" component={AuthPage} />
       <Route component={NotFound} />
     </Switch>

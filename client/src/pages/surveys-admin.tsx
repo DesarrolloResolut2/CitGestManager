@@ -154,7 +154,7 @@ export default function SurveysAdminPage() {
 
   // Consulta para obtener preguntas de una encuesta
   const { data: surveyQuestions, isLoading: isLoadingQuestions, refetch: refetchQuestions } = useQuery<SurveyQuestion[]>({
-    queryKey: ['/api/surveys/questions', selectedSurvey?.id],
+    queryKey: [`/api/surveys/${selectedSurvey?.id}/questions`],
     enabled: Boolean(selectedSurvey) && isQuestionsDialogOpen,
   });
 
@@ -265,7 +265,7 @@ export default function SurveysAdminPage() {
       return apiRequest('/api/survey-questions', 'POST', questionData);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/surveys/questions', selectedSurvey?.id] });
+      queryClient.invalidateQueries({ queryKey: [`/api/surveys/${selectedSurvey?.id}/questions`] });
       setIsAddQuestionDialogOpen(false);
       toast({
         title: "Pregunta creada",
@@ -294,7 +294,7 @@ export default function SurveysAdminPage() {
       return apiRequest(`/api/survey-questions/${id}`, 'PUT', questionData);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/surveys/questions', selectedSurvey?.id] });
+      queryClient.invalidateQueries({ queryKey: [`/api/surveys/${selectedSurvey?.id}/questions`] });
       setIsEditQuestionDialogOpen(false);
       toast({
         title: "Pregunta actualizada",
@@ -318,7 +318,7 @@ export default function SurveysAdminPage() {
       return apiRequest(`/api/survey-questions/${id}`, 'DELETE');
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/surveys/questions', selectedSurvey?.id] });
+      queryClient.invalidateQueries({ queryKey: [`/api/surveys/${selectedSurvey?.id}/questions`] });
       setIsDeleteQuestionDialogOpen(false);
       toast({
         title: "Pregunta eliminada",
@@ -670,7 +670,7 @@ export default function SurveysAdminPage() {
                                   <ClipboardListIcon className="h-4 w-4 mr-2" />
                                   Gestionar Preguntas
                                 </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => navigate(`/survey-results/${survey.id}`)}>
+                                <DropdownMenuItem onClick={() => navigate(`/resultados-encuesta/${survey.id}`)}>
                                   <BarChartIcon className="h-4 w-4 mr-2" />
                                   Ver Resultados
                                 </DropdownMenuItem>

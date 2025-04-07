@@ -114,7 +114,7 @@ export default function SurveyPage() {
 
   // Consulta para obtener las preguntas de la encuesta
   const { data: questions, isLoading: isLoadingQuestions, error: questionsError } = useQuery<SurveyQuestion[]>({
-    queryKey: ['/api/surveys/questions', surveyId],
+    queryKey: [`/api/surveys/${surveyId}/questions`],
     enabled: surveyId > 0
   });
 

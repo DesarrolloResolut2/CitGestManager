@@ -155,7 +155,7 @@ export default function SurveyResultsPage() {
 
   // Consulta para obtener las preguntas de la encuesta
   const { data: questions, isLoading: isLoadingQuestions, error: questionsError } = useQuery<SurveyQuestion[]>({
-    queryKey: ['/api/surveys/questions', surveyId],
+    queryKey: [`/api/surveys/${surveyId}/questions`],
     enabled: surveyId > 0 && hasRole(['admin', 'manager'])
   });
 
@@ -323,7 +323,7 @@ export default function SurveyResultsPage() {
           <Button 
             variant="ghost" 
             size="sm" 
-            onClick={() => navigate('/surveys-admin')}
+            onClick={() => navigate('/encuestas-admin')}
             className="mb-4"
           >
             <ArrowLeftIcon className="h-4 w-4 mr-1" />

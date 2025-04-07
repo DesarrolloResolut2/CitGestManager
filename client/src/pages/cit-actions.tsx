@@ -146,7 +146,7 @@ export default function CitActionsPage() {
       // Convertir formData a la estructura esperada por la API
       const actionData = {
         ...data,
-        citCenterId: data.citCenterId ? Number(data.citCenterId) : null,
+        citCenterId: data.citCenterId && data.citCenterId !== "0" ? Number(data.citCenterId) : null,
         startDate: data.startDate.toISOString().split('T')[0], // Formato YYYY-MM-DD
         endDate: data.endDate ? data.endDate.toISOString().split('T')[0] : null,
         results: data.results || null
@@ -179,7 +179,7 @@ export default function CitActionsPage() {
       // Convertir formData a la estructura esperada por la API
       const actionData = {
         ...data,
-        citCenterId: data.citCenterId ? Number(data.citCenterId) : null,
+        citCenterId: data.citCenterId && data.citCenterId !== "0" ? Number(data.citCenterId) : null,
         startDate: data.startDate.toISOString().split('T')[0], // Formato YYYY-MM-DD
         endDate: data.endDate ? data.endDate.toISOString().split('T')[0] : null,
         results: data.results || null
@@ -320,9 +320,9 @@ export default function CitActionsPage() {
     const searchLower = searchTerm.toLowerCase();
     return (
       action.title.toLowerCase().includes(searchLower) ||
-      action.objective.toLowerCase().includes(searchLower) ||
-      action.description.toLowerCase().includes(searchLower) ||
-      action.participants.toLowerCase().includes(searchLower) ||
+      (action.objective && action.objective.toLowerCase().includes(searchLower)) ||
+      (action.description && action.description.toLowerCase().includes(searchLower)) ||
+      (action.participants && action.participants.toLowerCase().includes(searchLower)) ||
       (action.results && action.results.toLowerCase().includes(searchLower)) ||
       getCenterName(action.citCenterId).toLowerCase().includes(searchLower)
     );
@@ -540,7 +540,7 @@ export default function CitActionsPage() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          <SelectItem value="">Red CIT (General)</SelectItem>
+                          <SelectItem value="0">Red CIT (General)</SelectItem>
                           {centers?.map(center => (
                             <SelectItem key={center.id} value={center.id.toString()}>
                               {center.name}
@@ -784,7 +784,7 @@ export default function CitActionsPage() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="">Red CIT (General)</SelectItem>
+                            <SelectItem value="0">Red CIT (General)</SelectItem>
                             {centers?.map(center => (
                               <SelectItem key={center.id} value={center.id.toString()}>
                                 {center.name}

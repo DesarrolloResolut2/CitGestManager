@@ -2,8 +2,17 @@ import { QueryClient, QueryFunction } from "@tanstack/react-query";
 
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
-    const text = (await res.text()) || res.statusText;
-    throw new Error(`${res.status}: ${text}`);
+    try {
+      const text = await res.text();
+      console.error(`Error en respuesta HTTP: ${res.status}`, {
+        statusText: res.statusText,
+        responseBody: text || "Cuerpo de respuesta vacío"
+      });
+      throw new Error(`${res.status}: ${text || res.statusText}`);
+    } catch (err) {
+      console.error("Error al procesar respuesta fallida:", err);
+      throw new Error(`${res.status}: ${res.statusText}`);
+    }
   }
 }
 

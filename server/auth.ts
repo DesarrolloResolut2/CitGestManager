@@ -5,7 +5,7 @@ import session from "express-session";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import { storage } from "./storage";
-import { User as SelectUser } from "@shared/schema";
+import { User, User as SelectUser } from "@shared/schema";
 
 declare global {
   namespace Express {
@@ -79,44 +79,81 @@ export function setupAuth(app: Express) {
 
   app.post("/api/register", async (req, res, next) => {
     try {
+      console.log("Solicitud de registro recibida:", {
+        body: req.body,
+        headers: req.headers,
+      });
+      
+      // Validación de datos entrantes
+      if (!req.body.username || !req.body.password || !req.body.email || !req.body.fullName) {
+        console.error("Datos de registro incompletos:", req.body);
+        return res.status(400).json({ message: "Faltan campos obligatorios para el registro" });
+      }
+      
+      // Verificar si el usuario ya existe
       const existingUser = await storage.getUserByUsername(req.body.username);
       if (existingUser) {
+        console.log("Intento de registro con nombre de usuario existente:", req.body.username);
         return res.status(400).json({ message: "El nombre de usuario ya existe" });
       }
 
-      const user = await storage.createUser({
+      // Verificar si el email ya existe
+      const existingEmail = await storage.getUserByEmail(req.body.email);
+      if (existingEmail) {
+        console.log("Intento de registro con email existente:", req.body.email);
+        return res.status(400).json({ message: "El correo electrónico ya está registrado" });
+      }
+
+      // Preparar datos del usuario
+      const userData = {
         ...req.body,
         password: await hashPassword(req.body.password),
+      };
+      
+      console.log("Creando nuevo usuario con datos:", {
+        ...userData,
+        password: "[REDACTADO]"
+      });
+      
+      // Crear el usuario
+      const user = await storage.createUser(userData);
+      console.log("Usuario creado exitosamente:", {
+        id: user.id,
+        username: user.username
       });
 
-      // Eliminar el campo de contraseña para la respuesta
-      const userResponse = { ...user };
-      delete userResponse.password;
+      // Crear un nuevo objeto sin el campo de contraseña
+      const { password, ...userWithoutPassword } = user;
 
+      // Iniciar sesión automáticamente
       req.login(user, (err) => {
-        if (err) return next(err);
-        res.status(201).json(userResponse);
+        if (err) {
+          console.error("Error al iniciar sesión después del registro:", err);
+          return next(err);
+        }
+        console.log("Inicio de sesión exitoso después del registro para:", user.username);
+        res.status(201).json(userWithoutPassword);
       });
     } catch (error) {
+      console.error("Error en el proceso de registro:", error);
       next(error);
     }
   });
 
   app.post("/api/login", (req, res, next) => {
-    passport.authenticate("local", (err, user, info) => {
+    passport.authenticate("local", (err: Error | null, user: Express.User | false, info: any) => {
       if (err) return next(err);
       if (!user) {
         return res.status(401).json({ message: "Credenciales incorrectas" });
       }
       
-      req.login(user, (err) => {
+      req.login(user, (err: Error | null) => {
         if (err) return next(err);
         
-        // Eliminar el campo de contraseña para la respuesta
-        const userResponse = { ...user };
-        delete userResponse.password;
+        // Eliminar el campo de contraseña para la respuesta y crear un nuevo objeto
+        const { password, ...userWithoutPassword } = user as User;
         
-        res.status(200).json(userResponse);
+        res.status(200).json(userWithoutPassword);
       });
     })(req, res, next);
   });
@@ -131,10 +168,9 @@ export function setupAuth(app: Express) {
   app.get("/api/user", (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     
-    // Eliminar el campo de contraseña para la respuesta
-    const userResponse = { ...req.user };
-    delete userResponse.password;
+    // Crear un nuevo objeto sin la contraseña
+    const { password, ...userWithoutPassword } = req.user as User;
     
-    res.json(userResponse);
+    res.json(userWithoutPassword);
   });
 }

@@ -55,10 +55,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const registerMutation = useMutation({
     mutationFn: async (credentials: InsertUser) => {
-      const res = await apiRequest("POST", "/api/register", credentials);
-      return await res.json();
+      console.log("Datos de registro enviados:", credentials);
+      try {
+        const res = await apiRequest("POST", "/api/register", credentials);
+        const data = await res.json();
+        console.log("Respuesta de registro:", data);
+        return data;
+      } catch (error) {
+        console.error("Error en la solicitud de registro:", error);
+        throw error;
+      }
     },
     onSuccess: (user: SelectUser) => {
+      console.log("Registro exitoso:", user);
       queryClient.setQueryData(["/api/user"], user);
       toast({
         title: "Registro exitoso",
@@ -66,6 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
     },
     onError: (error: Error) => {
+      console.error("Error en la mutación de registro:", error);
       toast({
         title: "Error al registrarse",
         description: error.message,

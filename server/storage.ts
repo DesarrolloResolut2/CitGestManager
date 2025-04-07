@@ -270,10 +270,15 @@ export class MemStorage implements IStorage {
   async createCITCenter(center: InsertCITCenter): Promise<CITCenter> {
     const id = this.currentId.citCenters++;
     const now = new Date();
+    
+    // Creamos un objeto que cumpla con el tipo CITCenter
     const citCenter: CITCenter = {
-      ...center,
       id,
+      name: center.name,
       createdAt: now,
+      location: center.location,
+      contactEmail: center.contactEmail,
+      // Campos opcionales con valores por defecto
       status: center.status || null,
       mission: center.mission || null,
       vision: center.vision || null,
@@ -286,7 +291,8 @@ export class MemStorage implements IStorage {
       infrastructureData: center.infrastructureData || null,
       associativeData: center.associativeData || null,
       teamSize: center.teamSize || null,
-      workLines: center.workLines || null
+      workLines: center.workLines || null,
+      allianceCount: center.allianceCount || null
     };
     this.citCentersMap.set(id, citCenter);
     return citCenter;
@@ -296,7 +302,29 @@ export class MemStorage implements IStorage {
     const existingCenter = this.citCentersMap.get(id);
     if (!existingCenter) return undefined;
     
-    const updatedCenter = { ...existingCenter, ...center };
+    // Actualizamos solo los campos proporcionados, conservando los tipos correctos
+    const updatedCenter: CITCenter = {
+      ...existingCenter,
+      // Actualizamos solo si se proporcionan datos
+      name: center.name !== undefined ? center.name : existingCenter.name,
+      location: center.location !== undefined ? center.location : existingCenter.location,
+      contactEmail: center.contactEmail !== undefined ? center.contactEmail : existingCenter.contactEmail,
+      status: center.status !== undefined ? center.status : existingCenter.status,
+      mission: center.mission !== undefined ? center.mission : existingCenter.mission,
+      vision: center.vision !== undefined ? center.vision : existingCenter.vision,
+      objectives: center.objectives !== undefined ? center.objectives : existingCenter.objectives,
+      contactPhone: center.contactPhone !== undefined ? center.contactPhone : existingCenter.contactPhone,
+      latitude: center.latitude !== undefined ? center.latitude : existingCenter.latitude,
+      longitude: center.longitude !== undefined ? center.longitude : existingCenter.longitude,
+      demographicData: center.demographicData !== undefined ? center.demographicData : existingCenter.demographicData,
+      economicData: center.economicData !== undefined ? center.economicData : existingCenter.economicData,
+      infrastructureData: center.infrastructureData !== undefined ? center.infrastructureData : existingCenter.infrastructureData,
+      associativeData: center.associativeData !== undefined ? center.associativeData : existingCenter.associativeData,
+      teamSize: center.teamSize !== undefined ? center.teamSize : existingCenter.teamSize,
+      workLines: center.workLines !== undefined ? center.workLines : existingCenter.workLines,
+      allianceCount: center.allianceCount !== undefined ? center.allianceCount : existingCenter.allianceCount
+    };
+    
     this.citCentersMap.set(id, updatedCenter);
     return updatedCenter;
   }
@@ -924,9 +952,9 @@ export class MemStorage implements IStorage {
     });
     
     // Crear eventos de ejemplo
+    // Helper para manejar fechas de eventos
     const formatDate = (date: Date): Date => {
-      // Devolvemos la fecha directamente en vez de convertirla a string
-      return date;
+      return date; // Mantenemos el objeto Date original
     };
     
     const fechaHoy = new Date();

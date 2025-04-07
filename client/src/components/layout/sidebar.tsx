@@ -213,16 +213,14 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 />
               )}
               
-              {/* Evaluación - solo admin, manager, coordinator */}
-              {can("evaluation") && (
-                <NavItem 
-                  href="/evaluacion" 
-                  icon={<BarChart3Icon className="h-4 w-4" />} 
-                  label="Evaluación" 
-                  active={location === "/evaluacion"} 
-                  onClick={onClose}
-                />
-              )}
+              {/* Evaluación - accesible para todos, autenticados o no */}
+              <NavItem 
+                href="/evaluacion" 
+                icon={<BarChart3Icon className="h-4 w-4" />} 
+                label="Evaluación" 
+                active={location === "/evaluacion"} 
+                onClick={onClose}
+              />
               
               {/* Documentos - accesible para todos los usuarios autenticados */}
               {can("documents") && (

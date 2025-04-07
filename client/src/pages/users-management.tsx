@@ -505,13 +505,13 @@ export default function UsersManagement() {
                       <FormControl>
                         <Select
                           value={field.value?.toString() || ""}
-                          onValueChange={(value) => field.onChange(value ? parseInt(value) : null)}
+                          onValueChange={(value) => field.onChange(value === "0" ? null : parseInt(value))}
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Seleccionar centro" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="">Sin asignar</SelectItem>
+                            <SelectItem value="0">Sin asignar</SelectItem>
                             {citCenters.map((center: CITCenter) => (
                               <SelectItem key={center.id} value={center.id.toString()}>
                                 {center.name}
@@ -650,13 +650,13 @@ export default function UsersManagement() {
                       <FormControl>
                         <Select
                           value={field.value?.toString() || ""}
-                          onValueChange={(value) => field.onChange(value ? parseInt(value) : null)}
+                          onValueChange={(value) => field.onChange(value === "0" ? null : parseInt(value))}
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Seleccionar centro" />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="">Sin asignar</SelectItem>
+                            <SelectItem value="0">Sin asignar</SelectItem>
                             {citCenters.map((center: CITCenter) => (
                               <SelectItem key={center.id} value={center.id.toString()}>
                                 {center.name}

@@ -9,14 +9,19 @@ import {
   MapIcon, 
   CalendarIcon, 
   BarChart3Icon, 
-  FolderIcon, 
+  FileTextIcon, 
   HelpCircleIcon,
   UserIcon,
   SettingsIcon,
   LogOutIcon,
   ChevronRightIcon,
-  ShieldIcon,
-  AlertTriangleIcon
+  ShieldAlertIcon,
+  AlertTriangleIcon,
+  FileIcon,
+  LayoutDashboardIcon,
+  UsersIcon,
+  CheckCircleIcon,
+  InboxIcon
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -33,10 +38,11 @@ type NavItemProps = {
   active?: boolean;
   onClick?: () => void;
   badge?: string | number;
+  isSubItem?: boolean;
 };
 
 // Corregimos el problema del anidamiento de <a> dentro de <a> usando div en lugar de <a>
-const NavItem = ({ href, icon, label, active, onClick, badge }: NavItemProps) => {
+const NavItem = ({ href, icon, label, active, onClick, badge, isSubItem = false }: NavItemProps) => {
   const [_, navigate] = useLocation();
   
   const handleClick = (e: React.MouseEvent) => {
@@ -48,32 +54,59 @@ const NavItem = ({ href, icon, label, active, onClick, badge }: NavItemProps) =>
   return (
     <div
       className={cn(
-        "flex items-center px-3 py-2 text-sm transition-colors cursor-pointer relative",
+        "group flex items-center px-3 py-2 text-sm transition-all rounded-lg cursor-pointer relative mb-1",
+        isSubItem ? "ml-6 pl-4" : "",
         active 
-          ? "bg-blue-100 text-blue-700 font-medium"
-          : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+          ? "bg-primary/10 text-primary font-medium"
+          : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
       )}
       onClick={handleClick}
     >
-      <span className={cn(
-        "mr-3 flex items-center justify-center w-5 h-5",
-        active ? "text-blue-700" : "text-gray-500"
+      <div className={cn(
+        "mr-3 flex items-center justify-center w-5 h-5 transition-transform duration-200 group-hover:scale-110",
+        active ? "text-primary" : "text-slate-500"
       )}>
         {icon}
-      </span>
+      </div>
       <span className="flex-1 font-medium">{label}</span>
       
       {badge && (
         <span className={cn(
-          "text-xs font-medium rounded-full px-2 py-0.5 ml-2 min-w-[18px] text-center",
+          "text-xs font-bold rounded-full px-2 py-0.5 ml-2 min-w-[20px] text-center transition-all duration-200",
           active 
-            ? "bg-blue-200 text-blue-800" 
-            : "bg-gray-200 text-gray-700"
+            ? "bg-primary text-white" 
+            : "bg-slate-200 text-slate-700 group-hover:bg-primary/60 group-hover:text-white"
         )}>
           {badge}
         </span>
       )}
+      
+      {!isSubItem && (
+        <span className={cn(
+          "absolute left-0 top-1/2 transform -translate-y-1/2 w-1 rounded-r-full transition-all duration-200",
+          active ? "bg-primary h-5/6" : "h-0 group-hover:h-1/3 group-hover:bg-primary/40"
+        )} />
+      )}
     </div>
+  );
+};
+
+// Componente para agrupar elementos de navegación secundarios
+const NavGroup = ({ 
+  title, 
+  children 
+}: { 
+  title: string, 
+  children: React.ReactNode 
+}) => {
+  return (
+    <>
+      <div className="px-3 py-2 mt-4 text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center">
+        <span className="mr-2 bg-gradient-to-r from-primary/20 to-transparent h-px flex-grow" />
+        {title}
+      </div>
+      {children}
+    </>
   );
 };
 
@@ -115,10 +148,10 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
 
   return (
     <>
-      {/* Overlay (solo visible en móvil cuando el sidebar está abierto) */}
+      {/* Overlay con efecto blur (solo visible en móvil cuando el sidebar está abierto) */}
       {isMobile && isOpen && (
         <div 
-          className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity z-40" 
+          className="fixed inset-0 bg-slate-900/30 backdrop-blur-sm transition-opacity z-40" 
           onClick={onClose}
         />
       )}
@@ -126,43 +159,47 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
       {/* Sidebar */}
       <aside 
         className={cn(
-          "fixed lg:static z-30 h-full overflow-hidden transition-all duration-150",
-          "bg-gray-50 border-r border-gray-200 w-64",
+          "fixed lg:static z-50 h-full overflow-hidden transition-all duration-300 ease-in-out",
+          "bg-white border-r border-slate-200 w-72 shadow-lg lg:shadow-none",
           isMobile 
             ? isOpen
-              ? "transform-none" 
-              : "transform -translate-x-full"
-            : "transform-none"
+              ? "translate-x-0" 
+              : "-translate-x-full"
+            : "translate-x-0"
         )}
       >
         <div className="flex flex-col h-full">
-          {/* Header/Logo */}
-          <div className="p-4 border-b border-gray-200">
+          {/* Header/Logo con gradiente sutil */}
+          <div className="p-5 bg-gradient-to-b from-slate-50 to-white border-b border-slate-200">
             <div className="flex items-center space-x-3">
-              <div className="h-10 w-10 flex items-center justify-center">
-                <img src={RedCITLogo} alt="REDCIT Logo" className="h-10 w-auto object-contain" />
+              <div className="h-10 w-10 flex items-center justify-center bg-white rounded-xl shadow-sm p-1.5 border border-slate-100">
+                <img 
+                  src={RedCITLogo} 
+                  alt="REDCIT Logo" 
+                  className="h-full w-auto object-contain transition-transform duration-300 hover:scale-105" 
+                />
               </div>
               <div>
-                <h1 className="font-sans font-semibold text-lg text-gray-900">CITGEST</h1>
-                <p className="text-xs text-gray-500">Centros de Innovación Territorial</p>
+                <h1 className="font-bold text-lg text-slate-800 bg-gradient-to-r from-primary to-blue-500 bg-clip-text text-transparent">
+                  CITGEST
+                </h1>
+                <p className="text-xs text-slate-500">Centros de Innovación Territorial</p>
               </div>
             </div>
           </div>
 
-          {/* Contenido scrollable */}
-          <div className="overflow-y-auto flex-1">
+          {/* Contenido scrollable con efecto de desvanecimiento en los bordes */}
+          <div className="overflow-y-auto flex-1 pb-4 scrollbar-hide">
             {/* Menú principal */}
-            <nav className="pt-4 pb-4 space-y-1">
-              <div className="px-3 pb-2 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                Principal
-              </div>
+            <div className="px-3 pt-5 pb-2">
+              <p className="text-xs font-medium text-slate-400 px-3 mb-2">MENÚ PRINCIPAL</p>
               
               {/* Panel de Control para admin o Mi Perfil para usuarios regulares */}
               {userRole === "admin" ? (
                 <NavItem 
                   href="/dashboard" 
-                  icon={<HomeIcon className="h-4 w-4" />} 
-                  label="PANEL DE CONTROL" 
+                  icon={<LayoutDashboardIcon className="h-4 w-4" />} 
+                  label="Panel de Control" 
                   active={location === "/dashboard" || location === "/"} 
                   onClick={onClose}
                 />
@@ -170,7 +207,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 <NavItem 
                   href="/perfil" 
                   icon={<UserIcon className="h-4 w-4" />} 
-                  label="MI PERFIL" 
+                  label="Mi Perfil" 
                   active={location === "/perfil" || location === "/"} 
                   onClick={onClose}
                 />
@@ -179,8 +216,8 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               {/* RED CIT - accesible para todos */}
               <NavItem 
                 href="/gobernanza" 
-                icon={<ScrollIcon className="h-4 w-4" />} 
-                label="RED CIT" 
+                icon={<UsersIcon className="h-4 w-4" />} 
+                label="Red CIT" 
                 active={location === "/gobernanza"} 
                 onClick={onClose}
               />
@@ -189,7 +226,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               {can("projects") && (
                 <NavItem 
                   href="/proyectos" 
-                  icon={<ClipboardListIcon className="h-4 w-4" />} 
+                  icon={<CheckCircleIcon className="h-4 w-4" />} 
                   label="Proyectos" 
                   active={location === "/proyectos"} 
                   onClick={onClose}
@@ -228,7 +265,10 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                       href="/evaluacion" 
                       icon={<BarChart3Icon className="h-4 w-4" />} 
                       label="Evaluación" 
-                      active={location === "/evaluacion"} 
+                      active={location === "/evaluacion" || 
+                        location === "/encuestas" || 
+                        location === "/encuestas-admin" || 
+                        location === "/acciones-cit"} 
                       onClick={onClose}
                     />
                   ) : (
@@ -243,31 +283,34 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   )}
                   
                   {/* Subsecciones de Evaluación */}
-                  <div className="pl-8">
+                  <div>
                     <NavItem 
                       href="/encuestas" 
-                      icon={<ClipboardListIcon className="h-3 w-3" />} 
+                      icon={<ClipboardListIcon className="h-3.5 w-3.5" />} 
                       label="Encuestas" 
                       active={location === "/encuestas"} 
                       onClick={onClose}
+                      isSubItem
                     />
                     
                     {(userRole === "admin" || userRole === "manager" || userRole === "coordinator") && (
                       <NavItem 
                         href="/encuestas-admin" 
-                        icon={<ClipboardListIcon className="h-3 w-3" />} 
+                        icon={<ScrollIcon className="h-3.5 w-3.5" />} 
                         label="Admin. Encuestas" 
                         active={location === "/encuestas-admin"} 
                         onClick={onClose}
+                        isSubItem
                       />
                     )}
                     
                     <NavItem 
                       href="/acciones-cit" 
-                      icon={<ClipboardListIcon className="h-3 w-3" />} 
+                      icon={<CheckCircleIcon className="h-3.5 w-3.5" />} 
                       label="Acciones CIT" 
                       active={location === "/acciones-cit"} 
                       onClick={onClose}
+                      isSubItem
                     />
                   </div>
                 </>
@@ -277,7 +320,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               {can("documents") && (
                 <NavItem 
                   href="/documentos" 
-                  icon={<FolderIcon className="h-4 w-4" />} 
+                  icon={<FileTextIcon className="h-4 w-4" />} 
                   label="Documentos" 
                   active={location === "/documentos"} 
                   onClick={onClose}
@@ -288,7 +331,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               {can("support") && (
                 <NavItem 
                   href="/soporte" 
-                  icon={<HelpCircleIcon className="h-4 w-4" />} 
+                  icon={<InboxIcon className="h-4 w-4" />} 
                   label="Soporte" 
                   active={location === "/soporte"} 
                   onClick={onClose}
@@ -297,14 +340,10 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
 
               {/* Mostrar sección de administración solo para admin y manager */}
               {(userRole === "admin" || userRole === "manager") && (
-                <>
-                  <div className="px-3 py-2 mt-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                    Administración
-                  </div>
-                  
+                <NavGroup title="Administración">
                   <NavItem 
                     href="/usuarios" 
-                    icon={<ShieldIcon className="h-4 w-4" />} 
+                    icon={<ShieldAlertIcon className="h-4 w-4" />} 
                     label="Gestión de Usuarios" 
                     active={location === "/usuarios"} 
                     onClick={onClose}
@@ -316,43 +355,41 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                     label="Configuración" 
                     onClick={onClose}
                   />
-                </>
+                </NavGroup>
               )}
               
-              <div className="px-3 py-2 mt-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                Mi Cuenta
-              </div>
-              
-              <NavItem 
-                href="/perfil" 
-                icon={<UserIcon className="h-4 w-4" />} 
-                label="Perfil" 
-                active={location === "/perfil"}
-                onClick={onClose}
-              />
-            </nav>
+              <NavGroup title="Mi Cuenta">
+                <NavItem 
+                  href="/perfil" 
+                  icon={<UserIcon className="h-4 w-4" />} 
+                  label="Perfil" 
+                  active={location === "/perfil"}
+                  onClick={onClose}
+                />
+              </NavGroup>
+            </div>
           </div>
           
-          {/* Footer / User section */}
+          {/* Footer / User section con gradiente sutil */}
           {user && (
-            <div className="mt-auto border-t border-gray-200 p-4">
+            <div className="mt-auto border-t border-slate-200 bg-gradient-to-t from-slate-50 to-white p-4">
               <div className="flex items-center space-x-3">
-                <Avatar className="h-8 w-8 border border-gray-200 shadow-sm">
+                <Avatar className="h-10 w-10 border-2 border-white shadow-sm transition-all duration-200 hover:shadow-md">
                   <AvatarImage src="" alt={user.username} />
-                  <AvatarFallback className="bg-blue-100 text-blue-700 font-medium">
+                  <AvatarFallback className="bg-gradient-to-br from-primary to-blue-600 text-white font-medium">
                     {user.username.substring(0, 2).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate">{user.fullName || user.username}</p>
-                  <p className="text-xs text-gray-500 truncate">
+                  <p className="text-sm font-medium text-slate-800 truncate">{user.fullName || user.username}</p>
+                  <p className="text-xs text-slate-500 truncate">
                     {userRole ? roleLabels[userRole as UserRole] : "Usuario"}
                   </p>
                 </div>
                 <Button 
                   variant="ghost" 
                   size="sm"
-                  className="h-8 w-8 rounded-md text-gray-500 hover:text-gray-700 hover:bg-gray-100"
+                  className="h-9 w-9 rounded-full text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
                   onClick={handleLogout}
                 >
                   <LogOutIcon className="h-4 w-4" />

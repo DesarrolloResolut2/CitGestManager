@@ -387,162 +387,179 @@ export function implementDemoDataMethods(storage: MemStorage) {
       return this.createSurveyAnswer(answerData);
     };
     
-    // Crear encuestas
+    // Crear encuesta sobre el CIT
     createSurvey({
-      title: "Satisfacción de servicios CIT",
-      description: "Encuesta para evaluar la calidad de los servicios ofrecidos por los Centros de Innovación Territorial",
+      title: "TÚ opinión nos IMPORTA",
+      description: "Encuesta sobre el CIT",
       isActive: true,
     }).then(survey1 => {
-      // Crear preguntas para la primera encuesta
+      // Crear preguntas para la encuesta sobre el CIT
       createSurveyQuestion({
         surveyId: survey1.id,
-        questionText: "¿Cómo calificaría la calidad general de los servicios recibidos?",
-        questionType: "scale_0_10",
-        options: null,
-        order: 1,
-      }).then(q1 => {
-        createSurveyQuestion({
-          surveyId: survey1.id,
-          questionText: "¿Qué tan útiles han sido las herramientas proporcionadas para su proyecto?",
-          questionType: "scale_1_5",
-          options: null,
-          order: 2,
-        }).then(q2 => {
-          createSurveyQuestion({
-            surveyId: survey1.id,
-            questionText: "¿Cuál de los siguientes servicios ha utilizado?",
-            questionType: "multiple_choice",
-            options: ["Asesoría técnica", "Capacitación", "Networking", "Financiamiento", "Infraestructura"],
-            order: 3,
-          }).then(q3 => {
-            createSurveyQuestion({
-              surveyId: survey1.id,
-              questionText: "Por favor, comparta sus sugerencias para mejorar nuestros servicios:",
-              questionType: "free_text",
-              options: null,
-              order: 4,
-            }).then(q4 => {
-              // Crear respuestas para la encuesta
-              createSurveyResponse({
-                surveyId: survey1.id,
-                userId: 1, // admin
-              }).then(response => {
-                createSurveyAnswer({
-                  responseId: response.id,
-                  questionId: q1.id,
-                  answerValueNumeric: 8,
-                  answerValueText: null,
-                });
-                createSurveyAnswer({
-                  responseId: response.id,
-                  questionId: q2.id,
-                  answerValueNumeric: 4,
-                  answerValueText: null,
-                });
-                createSurveyAnswer({
-                  responseId: response.id,
-                  questionId: q3.id,
-                  answerValueNumeric: null,
-                  answerValueText: "Asesoría técnica,Networking",
-                });
-                createSurveyAnswer({
-                  responseId: response.id,
-                  questionId: q4.id,
-                  answerValueNumeric: null,
-                  answerValueText: "Me gustaría que hubiera más eventos de networking entre emprendedores y empresas establecidas.",
-                });
-              });
-              
-              createSurveyResponse({
-                surveyId: survey1.id,
-                userId: 2, // usuario
-              }).then(response => {
-                createSurveyAnswer({
-                  responseId: response.id,
-                  questionId: q1.id,
-                  answerValueNumeric: 9,
-                  answerValueText: null,
-                });
-                createSurveyAnswer({
-                  responseId: response.id,
-                  questionId: q2.id,
-                  answerValueNumeric: 5,
-                  answerValueText: null,
-                });
-                createSurveyAnswer({
-                  responseId: response.id,
-                  questionId: q3.id,
-                  answerValueNumeric: null,
-                  answerValueText: "Capacitación,Financiamiento",
-                });
-                createSurveyAnswer({
-                  responseId: response.id,
-                  questionId: q4.id,
-                  answerValueNumeric: null,
-                  answerValueText: "El servicio ha sido excelente. Sugeriría ampliar el horario de atención.",
-                });
-              });
-            });
-          });
-        });
-      });
-    });
-    
-    // Crear segunda encuesta
-    createSurvey({
-      title: "Evaluación de impacto territorial",
-      description: "Medir el impacto de las iniciativas de innovación en el desarrollo territorial",
-      isActive: true,
-    }).then(survey2 => {
-      createSurveyQuestion({
-        surveyId: survey2.id,
-        questionText: "En una escala del 0 al 10, ¿cómo calificaría el impacto de las iniciativas de innovación en su comunidad?",
+        questionText: "En una escala del 0 al 10, ¿qué tan probable es que recomiendes los servicios/actividades del CIT a otra persona u organización?",
         questionType: "scale_0_10",
         options: null,
         order: 1,
       });
+      
       createSurveyQuestion({
-        surveyId: survey2.id,
-        questionText: "¿En qué medida considera que estas iniciativas han generado nuevas oportunidades económicas?",
+        surveyId: survey1.id,
+        questionText: "En términos generales, ¿qué tan satisfecho/a estás con el CIT?",
         questionType: "scale_1_5",
         options: null,
         order: 2,
       });
+      
       createSurveyQuestion({
-        surveyId: survey2.id,
-        questionText: "¿Cuáles de los siguientes beneficios ha observado en su territorio?",
-        questionType: "multiple_choice",
-        options: ["Aumento del empleo", "Desarrollo de nuevas empresas", "Mejora en infraestructura", "Atracción de inversiones", "Retención de talento local"],
+        surveyId: survey1.id,
+        questionText: "¿Consideras que las acciones y servicios del CIT responden a las necesidades reales del territorio y de sus actores?",
+        questionType: "scale_1_5",
+        options: null,
         order: 3,
+      });
+      
+      createSurveyQuestion({
+        surveyId: survey1.id,
+        questionText: "¿Cómo evaluarías la calidad de la información y los recursos proporcionados (ej. asesorías, capacitaciones, documentación)?",
+        questionType: "scale_1_5",
+        options: null,
+        order: 4,
+      });
+      
+      createSurveyQuestion({
+        surveyId: survey1.id,
+        questionText: "¿Qué iniciativas, mejoras o sugerencias te gustaría proponer para que el CIT tenga un mayor impacto?",
+        questionType: "free_text",
+        options: null,
+        order: 5,
       });
     });
     
-    // Crear tercera encuesta
+    // Crear encuesta sobre la aplicación
     createSurvey({
-      title: "Necesidades de formación",
-      description: "Identificar necesidades de capacitación para equipos de innovación",
-      isActive: false,
-    }).then(survey3 => {
+      title: "TÚ opinión nos IMPORTA",
+      description: "Encuesta sobre la aplicación",
+      isActive: true,
+    }).then(survey2 => {
       createSurveyQuestion({
-        surveyId: survey3.id,
-        questionText: "¿Cuáles son las áreas en las que necesita mejorar sus habilidades?",
+        surveyId: survey2.id,
+        questionText: "¿Con qué frecuencia utilizas la aplicación?",
         questionType: "multiple_choice",
-        options: ["Gestión de proyectos", "Innovación territorial", "Análisis de datos", "Diseño de servicios", "Financiamiento"],
+        options: ["A diario", "Varias veces por semana", "Una vez por semana", "Ocasionalmente"],
         order: 1,
       });
+      
       createSurveyQuestion({
-        surveyId: survey3.id,
-        questionText: "¿Qué modalidad de formación prefiere?",
-        questionType: "multiple_choice",
-        options: ["Online - autoestudio", "Online - con tutor", "Presencial", "Formato híbrido", "Mentorías personalizadas"],
+        surveyId: survey2.id,
+        questionText: "¿Qué tan fácil te resulta navegar y encontrar lo que buscas en la aplicación?",
+        questionType: "scale_1_5",
+        options: null,
         order: 2,
       });
+      
       createSurveyQuestion({
-        surveyId: survey3.id,
-        questionText: "Describa brevemente sus objetivos de formación para este año:",
-        questionType: "free_text",
+        surveyId: survey2.id,
+        questionText: "¿Cómo calificarías la claridad y atractivo visual de la interfaz?",
+        questionType: "scale_1_5",
         options: null,
         order: 3,
+      });
+      
+      createSurveyQuestion({
+        surveyId: survey2.id,
+        questionText: "¿Qué tan útiles consideras las herramientas y secciones disponibles (ej. Territorio, agenda de eventos, noticias)?",
+        questionType: "scale_1_5",
+        options: null,
+        order: 4,
+      });
+      
+      createSurveyQuestion({
+        surveyId: survey2.id,
+        questionText: "¿Qué mejoras o funcionalidades adicionales te gustaría ver incorporadas en la aplicación?",
+        questionType: "free_text",
+        options: null,
+        order: 5,
+      });
+    });
+    
+    // Crear algunas respuestas de ejemplo
+    createSurveyResponse({
+      surveyId: 1, // Primera encuesta (CIT)
+      userId: 2, // usuario
+    }).then(response => {
+      createSurveyAnswer({
+        responseId: response.id,
+        questionId: 1,
+        answerValueNumeric: 9,
+        answerValueText: null,
+      });
+      
+      createSurveyAnswer({
+        responseId: response.id,
+        questionId: 2,
+        answerValueNumeric: 4,
+        answerValueText: null,
+      });
+      
+      createSurveyAnswer({
+        responseId: response.id,
+        questionId: 3,
+        answerValueNumeric: 5,
+        answerValueText: null,
+      });
+      
+      createSurveyAnswer({
+        responseId: response.id,
+        questionId: 4,
+        answerValueNumeric: 4,
+        answerValueText: null,
+      });
+      
+      createSurveyAnswer({
+        responseId: response.id,
+        questionId: 5,
+        answerValueNumeric: null,
+        answerValueText: "Me gustaría que se ofrecieran más talleres prácticos y oportunidades de networking con otros emprendedores de la región.",
+      });
+    });
+    
+    createSurveyResponse({
+      surveyId: 2, // Segunda encuesta (Aplicación)
+      userId: 1, // admin
+    }).then(response => {
+      createSurveyAnswer({
+        responseId: response.id,
+        questionId: 6,
+        answerValueNumeric: null,
+        answerValueText: "A diario",
+      });
+      
+      createSurveyAnswer({
+        responseId: response.id,
+        questionId: 7,
+        answerValueNumeric: 5,
+        answerValueText: null,
+      });
+      
+      createSurveyAnswer({
+        responseId: response.id,
+        questionId: 8,
+        answerValueNumeric: 4,
+        answerValueText: null,
+      });
+      
+      createSurveyAnswer({
+        responseId: response.id,
+        questionId: 9,
+        answerValueNumeric: 5,
+        answerValueText: null,
+      });
+      
+      createSurveyAnswer({
+        responseId: response.id,
+        questionId: 10,
+        answerValueNumeric: null,
+        answerValueText: "Sería útil contar con notificaciones para eventos cercanos y poder sincronizar con calendarios externos.",
       });
     });
   };

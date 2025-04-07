@@ -97,11 +97,14 @@ export default function SurveysPage() {
         <Header onToggleSidebar={toggleSidebar} />
         
         <div className="p-4 md:p-6 space-y-6 flex-1">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
             <div>
-              <h1 className="text-2xl font-bold">Encuestas y Evaluaciones</h1>
-              <p className="text-muted-foreground">
-                Responde a encuestas y ayúdanos a mejorar nuestros servicios
+              <h1 className="text-3xl font-bold text-primary">TÚ opinión nos IMPORTA</h1>
+              <p className="text-muted-foreground mt-2">
+                Tu participación en estas encuestas es fundamental para mejorar nuestros servicios y la plataforma
+              </p>
+              <p className="text-muted-foreground mt-1">
+                Tus respuestas nos ayudarán a adaptar mejor nuestra oferta a las necesidades reales del territorio
               </p>
             </div>
             
@@ -137,38 +140,47 @@ export default function SurveysPage() {
               ))
             ) : surveys && surveys.length > 0 ? (
               surveys.map(survey => (
-                <Card key={survey.id} className="flex flex-col">
+                <Card key={survey.id} className="flex flex-col hover:shadow-md transition-shadow">
                   <CardHeader className="pb-2">
                     <div className="flex justify-between items-start">
-                      <CardTitle className="text-lg">{survey.title}</CardTitle>
+                      <CardTitle className="text-lg text-primary font-bold">{survey.title}</CardTitle>
                       <Badge variant={survey.isActive ? "default" : "outline"}>
                         {survey.isActive ? "Activa" : "Inactiva"}
                       </Badge>
                     </div>
                     <CardDescription>
-                      Actualizada el {formatDate(survey.updatedAt)}
+                      {survey.description === "Encuesta sobre el CIT" && (
+                        <Badge variant="secondary" className="mt-1">Centro de Innovación Territorial</Badge>
+                      )}
+                      {survey.description === "Encuesta sobre la aplicación" && (
+                        <Badge variant="secondary" className="mt-1">Plataforma CITGEST</Badge>
+                      )}
                     </CardDescription>
                   </CardHeader>
                   
                   <CardContent className="flex-1">
-                    <p className="text-sm text-muted-foreground">
-                      {survey.description || "Sin descripción disponible"}
+                    <p className="text-sm text-muted-foreground mb-2">
+                      Tu participación nos ayudará a mejorar y adaptarnos a tus necesidades.
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      Actualizada el {formatDate(survey.updatedAt)}
                     </p>
                   </CardContent>
                   
                   <CardFooter className="flex justify-end space-x-2 pt-2 border-t">
                     <Button 
-                      variant="outline" 
+                      variant="default" 
                       size="sm" 
                       onClick={() => handleSurveyClick(survey.id)}
+                      className="w-full"
                     >
                       <ClipboardCheckIcon className="h-4 w-4 mr-1" />
-                      Responder
+                      Responder Encuesta
                     </Button>
                     
                     {hasRole(['admin', 'manager']) && (
                       <Button 
-                        variant="ghost" 
+                        variant="outline" 
                         size="sm" 
                         onClick={() => handleResultsClick(survey.id)}
                       >

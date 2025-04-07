@@ -3,6 +3,8 @@ import { useRoute, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { usePermissions } from "@/hooks/use-permissions";
 import { ProtectedRoute } from "@/lib/protected-route";
+import { Document, Packer, Paragraph, TextRun, HeadingLevel } from "docx";
+import { saveAs } from "file-saver";
 
 // Componentes UI
 import {
@@ -280,6 +282,53 @@ export default function SurveyResultsPage() {
     link.click();
     document.body.removeChild(link);
   };
+  
+  // Función para exportar resultados como Word (DOCX)
+  const exportToWord = () => {
+    if (!results || !questions || !survey) return;
+    
+    try {
+      // Crear un documento más sencillo
+      const doc = new Document({
+        sections: [{
+          properties: {},
+          children: [
+            new Paragraph({
+              text: `Resultados de Encuesta: ${survey.title || 'Sin título'}`,
+              heading: HeadingLevel.HEADING_1
+            }),
+            new Paragraph({ text: "" }),
+            new Paragraph({
+              text: `Total de respuestas: ${results.totalResponses}`,
+            }),
+            new Paragraph({
+              text: `Tasa de finalización: ${results.completionRate}%`
+            }),
+            new Paragraph({
+              text: `Tiempo promedio para completar: ${results.averageTimeToComplete} minutos`
+            }),
+            new Paragraph({ text: "" }),
+            new Paragraph({
+              text: "Resultados detallados por pregunta:",
+              heading: HeadingLevel.HEADING_2
+            }),
+          ]
+        }]
+      });
+      
+      // Generar y descargar el archivo simplificado
+      Packer.toBlob(doc).then(blob => {
+        saveAs(blob, `resultados_encuesta_${surveyId}.docx`);
+        alert("Descarga iniciada. Se generó un documento simple. Para detalles completos, use la exportación CSV.");
+      }).catch(err => {
+        console.error("Error al generar documento Word:", err);
+        alert("Error al generar el documento Word. Intente con la exportación CSV.");
+      });
+    } catch (error) {
+      console.error("Error al crear documento Word:", error);
+      alert("Error al crear el documento Word. Intente con la exportación CSV.");
+    }
+  };
 
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
@@ -367,14 +416,24 @@ export default function SurveyResultsPage() {
                     </SelectContent>
                   </Select>
                   
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={exportToCSV}
-                  >
-                    <DownloadIcon className="h-4 w-4 mr-1" />
-                    Exportar CSV
-                  </Button>
+                  <div className="flex space-x-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={exportToCSV}
+                    >
+                      <DownloadIcon className="h-4 w-4 mr-1" />
+                      Exportar CSV
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={exportToWord}
+                    >
+                      <FileTextIcon className="h-4 w-4 mr-1" />
+                      Exportar Word
+                    </Button>
+                  </div>
                 </div>
               </div>
               

@@ -249,3 +249,123 @@ export type InsertEventRegistration = z.infer<typeof insertEventRegistrationSche
 
 export type Municipality = typeof municipalities.$inferSelect;
 export type InsertMunicipality = z.infer<typeof insertMunicipalitySchema>;
+
+// Sistema de Atención al Usuario (Tickets de Soporte)
+export const supportTickets = pgTable("support_tickets", {
+  id: serial("id").primaryKey(),
+  ticketId: text("ticket_id").notNull().unique(), // Identificador único del ticket
+  userId: integer("user_id"), // Usuario que crea el ticket (si está autenticado)
+  contactInfo: text("contact_info").notNull(), // Email, teléfono u otra forma de contacto
+  channel: text("channel").notNull(), // Canal: app_form, email, chat, phone_call, other
+  query: text("query").notNull(), // Consulta o descripción del problema
+  status: text("status").notNull().default("nuevo"), // nuevo, asignado, en_progreso, en_espera_usuario, resuelto, cerrado
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  firstResponseAt: timestamp("first_response_at"),
+  resolvedAt: timestamp("resolved_at"),
+  firstContactResolution: boolean("first_contact_resolution").default(false),
+  assignedTo: integer("assigned_to"), // ID del miembro del equipo asignado
+  resolutionNotes: text("resolution_notes"),
+  tags: json("tags"), // Para categorizar incidencias (almacenado como JSON array)
+});
+
+export const insertSupportTicketSchema = createInsertSchema(supportTickets).omit({
+  id: true,
+  ticketId: true, // Se generará automáticamente
+  createdAt: true,
+  firstResponseAt: true,
+  resolvedAt: true,
+});
+
+// Sistema de Encuestas
+export const surveys = pgTable("surveys", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertSurveySchema = createInsertSchema(surveys).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const surveyQuestions = pgTable("survey_questions", {
+  id: serial("id").primaryKey(),
+  surveyId: integer("survey_id").notNull().references(() => surveys.id),
+  questionText: text("question_text").notNull(),
+  questionType: text("question_type").notNull(), // scale_0_10, scale_1_5, multiple_choice, free_text
+  options: json("options"), // Para preguntas de opción múltiple (almacenado como JSON array)
+  order: integer("order").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertSurveyQuestionSchema = createInsertSchema(surveyQuestions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const surveyResponses = pgTable("survey_responses", {
+  id: serial("id").primaryKey(),
+  surveyId: integer("survey_id").notNull().references(() => surveys.id),
+  userId: integer("user_id"), // Usuario que responde (si está autenticado)
+  submittedAt: timestamp("submitted_at").notNull().defaultNow(),
+});
+
+export const insertSurveyResponseSchema = createInsertSchema(surveyResponses).omit({
+  id: true,
+  submittedAt: true,
+});
+
+export const surveyAnswers = pgTable("survey_answers", {
+  id: serial("id").primaryKey(),
+  responseId: integer("response_id").notNull().references(() => surveyResponses.id),
+  questionId: integer("question_id").notNull().references(() => surveyQuestions.id),
+  answerValueNumeric: integer("answer_value_numeric"), // Para escalas numéricas
+  answerValueText: text("answer_value_text"), // Para texto libre o selección
+});
+
+export const insertSurveyAnswerSchema = createInsertSchema(surveyAnswers).omit({
+  id: true,
+});
+
+// Acciones CIT
+export const citActions = pgTable("cit_actions", {
+  id: serial("id").primaryKey(),
+  citCenterId: integer("cit_center_id"), // Centro CIT asociado (null si es general)
+  title: text("title").notNull(),
+  actionDate: date("action_date").notNull(),
+  objective: text("objective").notNull(),
+  participants: text("participants").notNull(),
+  description: text("description").notNull(),
+  results: text("results"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const insertCitActionSchema = createInsertSchema(citActions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+// Tipos adicionales para los nuevos modelos
+export type SupportTicket = typeof supportTickets.$inferSelect;
+export type InsertSupportTicket = z.infer<typeof insertSupportTicketSchema>;
+
+export type Survey = typeof surveys.$inferSelect;
+export type InsertSurvey = z.infer<typeof insertSurveySchema>;
+
+export type SurveyQuestion = typeof surveyQuestions.$inferSelect;
+export type InsertSurveyQuestion = z.infer<typeof insertSurveyQuestionSchema>;
+
+export type SurveyResponse = typeof surveyResponses.$inferSelect;
+export type InsertSurveyResponse = z.infer<typeof insertSurveyResponseSchema>;
+
+export type SurveyAnswer = typeof surveyAnswers.$inferSelect;
+export type InsertSurveyAnswer = z.infer<typeof insertSurveyAnswerSchema>;
+
+export type CitAction = typeof citActions.$inferSelect;
+export type InsertCitAction = z.infer<typeof insertCitActionSchema>;

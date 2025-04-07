@@ -9,11 +9,19 @@ import {
   projects, type Project, type InsertProject,
   events, type Event, type InsertEvent,
   eventRegistrations, type EventRegistration, type InsertEventRegistration,
-  municipalities, type Municipality, type InsertMunicipality
+  municipalities, type Municipality, type InsertMunicipality,
+  // Nuevos modelos
+  supportTickets, type SupportTicket, type InsertSupportTicket,
+  surveys, type Survey, type InsertSurvey,
+  surveyQuestions, type SurveyQuestion, type InsertSurveyQuestion,
+  surveyResponses, type SurveyResponse, type InsertSurveyResponse,
+  surveyAnswers, type SurveyAnswer, type InsertSurveyAnswer,
+  citActions, type CitAction, type InsertCitAction
 } from "@shared/schema";
 import session from "express-session";
 import createMemoryStore from "memorystore";
 import { createCITCenters } from "./citCenters";
+import { applyStorageImplementations } from "./storageImplementation";
 
 // Creamos el tipo MemoryStore
 const MemoryStore = createMemoryStore(session);
@@ -88,25 +96,74 @@ export interface IStorage {
   getMunicipality(id: number): Promise<Municipality | undefined>;
   createMunicipality(municipality: InsertMunicipality): Promise<Municipality>;
   
+  // Tickets de Soporte
+  getSupportTickets(): Promise<SupportTicket[]>;
+  getSupportTicket(id: number): Promise<SupportTicket | undefined>;
+  getSupportTicketByTicketId(ticketId: string): Promise<SupportTicket | undefined>;
+  getSupportTicketsByStatus(status: string): Promise<SupportTicket[]>;
+  getSupportTicketsByAssignedTo(userId: number): Promise<SupportTicket[]>;
+  getSupportTicketsByChannel(channel: string): Promise<SupportTicket[]>;
+  createSupportTicket(ticket: InsertSupportTicket): Promise<SupportTicket>;
+  updateSupportTicket(id: number, ticket: Partial<SupportTicket>): Promise<SupportTicket | undefined>;
+  
+  // Encuestas
+  getSurveys(): Promise<Survey[]>;
+  getActiveSurveys(): Promise<Survey[]>;
+  getSurvey(id: number): Promise<Survey | undefined>;
+  createSurvey(survey: InsertSurvey): Promise<Survey>;
+  updateSurvey(id: number, survey: Partial<InsertSurvey>): Promise<Survey | undefined>;
+  
+  // Preguntas de Encuestas
+  getSurveyQuestions(surveyId: number): Promise<SurveyQuestion[]>;
+  getSurveyQuestion(id: number): Promise<SurveyQuestion | undefined>;
+  createSurveyQuestion(question: InsertSurveyQuestion): Promise<SurveyQuestion>;
+  updateSurveyQuestion(id: number, question: Partial<InsertSurveyQuestion>): Promise<SurveyQuestion | undefined>;
+  
+  // Respuestas de Encuestas
+  getSurveyResponses(surveyId: number): Promise<SurveyResponse[]>;
+  getSurveyResponse(id: number): Promise<SurveyResponse | undefined>;
+  createSurveyResponse(response: InsertSurveyResponse): Promise<SurveyResponse>;
+  
+  // Respuestas a Preguntas de Encuestas
+  getSurveyAnswers(responseId: number): Promise<SurveyAnswer[]>;
+  getSurveyAnswer(id: number): Promise<SurveyAnswer | undefined>;
+  createSurveyAnswer(answer: InsertSurveyAnswer): Promise<SurveyAnswer>;
+  
+  // Acciones CIT
+  getCitActions(): Promise<CitAction[]>;
+  getCitActionsByCitCenter(citCenterId: number): Promise<CitAction[]>;
+  getCitAction(id: number): Promise<CitAction | undefined>;
+  createCitAction(action: InsertCitAction): Promise<CitAction>;
+  updateCitAction(id: number, action: Partial<InsertCitAction>): Promise<CitAction | undefined>;
+  deleteCitAction(id: number): Promise<boolean>;
+  
   sessionStore: session.Store;
 }
 
 export class MemStorage implements IStorage {
-  private usersMap: Map<number, User>;
-  private citCentersMap: Map<number, CITCenter>;
-  private citCenterTeamMembersMap: Map<number, CITCenterTeamMember>;
-  private citCenterAlliancesMap: Map<number, CITCenterAlliance>;
-  private citCenterWorkLinesMap: Map<number, CITCenterWorkLine>;
-  private documentsMap: Map<number, Document>;
-  private stakeholdersMap: Map<number, Stakeholder>;
-  private projectsMap: Map<number, Project>;
-  private eventsMap: Map<number, Event>;
-  private eventRegistrationsMap: Map<number, EventRegistration>;
-  private municipalitiesMap: Map<number, Municipality>;
+  // Hacemos las propiedades accesibles para que el módulo storageImplementation pueda usarlas
+  usersMap: Map<number, User>;
+  citCentersMap: Map<number, CITCenter>;
+  citCenterTeamMembersMap: Map<number, CITCenterTeamMember>;
+  citCenterAlliancesMap: Map<number, CITCenterAlliance>;
+  citCenterWorkLinesMap: Map<number, CITCenterWorkLine>;
+  documentsMap: Map<number, Document>;
+  stakeholdersMap: Map<number, Stakeholder>;
+  projectsMap: Map<number, Project>;
+  eventsMap: Map<number, Event>;
+  eventRegistrationsMap: Map<number, EventRegistration>;
+  municipalitiesMap: Map<number, Municipality>;
+  // Nuevos mapas para las entidades adicionales
+  supportTicketsMap: Map<number, SupportTicket>;
+  surveysMap: Map<number, Survey>;
+  surveyQuestionsMap: Map<number, SurveyQuestion>;
+  surveyResponsesMap: Map<number, SurveyResponse>;
+  surveyAnswersMap: Map<number, SurveyAnswer>;
+  citActionsMap: Map<number, CitAction>;
   
   sessionStore: session.Store;
   
-  private currentId: {
+  currentId: {
     users: number;
     citCenters: number;
     citCenterTeamMembers: number;
@@ -118,6 +175,13 @@ export class MemStorage implements IStorage {
     events: number;
     eventRegistrations: number;
     municipalities: number;
+    // Nuevos IDs
+    supportTickets: number;
+    surveys: number;
+    surveyQuestions: number;
+    surveyResponses: number;
+    surveyAnswers: number;
+    citActions: number;
   };
 
   constructor() {
@@ -133,6 +197,14 @@ export class MemStorage implements IStorage {
     this.eventRegistrationsMap = new Map();
     this.municipalitiesMap = new Map();
     
+    // Inicializar los nuevos mapas
+    this.supportTicketsMap = new Map();
+    this.surveysMap = new Map();
+    this.surveyQuestionsMap = new Map();
+    this.surveyResponsesMap = new Map();
+    this.surveyAnswersMap = new Map();
+    this.citActionsMap = new Map();
+    
     this.currentId = {
       users: 1,
       citCenters: 1,
@@ -145,6 +217,13 @@ export class MemStorage implements IStorage {
       events: 1,
       eventRegistrations: 1,
       municipalities: 1,
+      // Inicializar los nuevos IDs
+      supportTickets: 1,
+      surveys: 1,
+      surveyQuestions: 1,
+      surveyResponses: 1,
+      surveyAnswers: 1,
+      citActions: 1,
     };
     
     this.sessionStore = new MemoryStore({
@@ -195,6 +274,7 @@ export class MemStorage implements IStorage {
       ...center,
       id,
       createdAt: now,
+      status: center.status || null,
       mission: center.mission || null,
       vision: center.vision || null,
       objectives: center.objectives || null,
@@ -204,7 +284,9 @@ export class MemStorage implements IStorage {
       demographicData: center.demographicData || null,
       economicData: center.economicData || null,
       infrastructureData: center.infrastructureData || null,
-      associativeData: center.associativeData || null
+      associativeData: center.associativeData || null,
+      teamSize: center.teamSize || null,
+      workLines: center.workLines || null
     };
     this.citCentersMap.set(id, citCenter);
     return citCenter;
@@ -270,6 +352,7 @@ export class MemStorage implements IStorage {
       ...alliance,
       id,
       createdAt: now,
+      status: alliance.status || "active", // Default status
       description: alliance.description || null,
       startDate: alliance.startDate || null,
       endDate: alliance.endDate || null,
@@ -307,6 +390,7 @@ export class MemStorage implements IStorage {
       ...workLine,
       id,
       createdAt: now,
+      status: workLine.status || "active", // Default status
       objectives: workLine.objectives || null,
       responsibleId: workLine.responsibleId || null,
       startDate: workLine.startDate || null,
@@ -485,9 +569,12 @@ export class MemStorage implements IStorage {
     }
 
     if (event.citCenterId !== undefined) {
-      eventData.citCenterId = event.citCenterId === 0 || event.citCenterId === "0" ? 
-                              null : 
-                              Number(event.citCenterId);
+      if (event.citCenterId === 0 || 
+          (typeof event.citCenterId === 'string' && event.citCenterId === "0")) {
+        eventData.citCenterId = null;
+      } else {
+        eventData.citCenterId = Number(event.citCenterId);
+      }
     }
 
     const updatedEvent = { 
@@ -656,7 +743,7 @@ export class MemStorage implements IStorage {
       name: "Universidad de Zaragoza",
       type: "academia",
       description: "Colaboración en investigación aplicada y transferencia de conocimiento.",
-      startDate: new Date(2022, 3, 15),
+      startDate: "2022-04-15",
       status: "activa",
       contactPerson: "Dr. Miguel Álvarez",
       contactEmail: "malvarez@unizar.es",
@@ -668,7 +755,7 @@ export class MemStorage implements IStorage {
       name: "Cooperativa Agrícola Teruel",
       type: "privada",
       description: "Alianza para la implementación de tecnologías en el sector agrícola.",
-      startDate: new Date(2023, 1, 10),
+      startDate: "2023-02-10",
       status: "activa",
       contactPerson: "Lucía Pérez",
       contactEmail: "lperez@coopteruel.com",
@@ -680,7 +767,7 @@ export class MemStorage implements IStorage {
       name: "Junta de Extremadura",
       type: "pública",
       description: "Marco de colaboración para el desarrollo de políticas de innovación territorial.",
-      startDate: new Date(2021, 9, 5),
+      startDate: "2021-10-05",
       status: "activa",
       contactPerson: "Manuel Vega",
       contactEmail: "mvega@juntaex.es",
@@ -695,7 +782,7 @@ export class MemStorage implements IStorage {
       objectives: "Mejorar la productividad, optimizar recursos, reducir el impacto ambiental.",
       status: "activa",
       responsibleId: 2, // Carlos Sánchez
-      startDate: new Date(2022, 5, 1)
+      startDate: "2022-06-01"
     });
     
     const linea2_centro1 = this.createCITCenterWorkLine({
@@ -705,7 +792,7 @@ export class MemStorage implements IStorage {
       objectives: "Diversificar la economía local, preservar el patrimonio cultural, generar nuevas oportunidades de empleo.",
       status: "activa",
       responsibleId: 3, // Laura Fernández
-      startDate: new Date(2023, 2, 15)
+      startDate: "2023-03-15"
     });
     
     const linea1_centro2 = this.createCITCenterWorkLine({
@@ -715,7 +802,7 @@ export class MemStorage implements IStorage {
       objectives: "Atraer y retener talento, generar nuevas iniciativas empresariales, crear redes de colaboración.",
       status: "activa",
       responsibleId: 4, // Javier Rodríguez
-      startDate: new Date(2022, 8, 1)
+      startDate: "2022-09-01"
     });
     
     // Crear documentos de ejemplo
@@ -837,8 +924,9 @@ export class MemStorage implements IStorage {
     });
     
     // Crear eventos de ejemplo
-    const formatDate = (date: Date): string => {
-      return date.toISOString().split('T')[0] + 'T' + date.toTimeString().split(' ')[0];
+    const formatDate = (date: Date): Date => {
+      // Devolvemos la fecha directamente en vez de convertirla a string
+      return date;
     };
     
     const fechaHoy = new Date();
@@ -944,3 +1032,6 @@ export class MemStorage implements IStorage {
 }
 
 export const storage = new MemStorage();
+
+// Aplicar las implementaciones para las nuevas funciones
+applyStorageImplementations(storage);

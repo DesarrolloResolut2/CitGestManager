@@ -10,18 +10,17 @@ import {
   CalendarIcon, 
   BarChart3Icon, 
   FileTextIcon, 
-  HelpCircleIcon,
   UserIcon,
   SettingsIcon,
   LogOutIcon,
-  ChevronRightIcon,
-  ShieldAlertIcon,
-  AlertTriangleIcon,
-  FileIcon,
-  LayoutDashboardIcon,
-  UsersIcon,
-  CheckCircleIcon,
-  InboxIcon
+  SearchIcon,
+  MessagesSquareIcon,
+  CompassIcon,
+  PlusSquareIcon,
+  HeartIcon,
+  BookmarkIcon,
+  TrendingUpIcon,
+  MenuIcon
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -34,15 +33,15 @@ import RedCITLogo from "@/assets/redcit-logo.png";
 type NavItemProps = {
   href: string;
   icon: React.ReactNode;
-  label: string;
+  label?: string;
   active?: boolean;
   onClick?: () => void;
   badge?: string | number;
-  isSubItem?: boolean;
+  expanded?: boolean;
 };
 
-// Corregimos el problema del anidamiento de <a> dentro de <a> usando div en lugar de <a>
-const NavItem = ({ href, icon, label, active, onClick, badge, isSubItem = false }: NavItemProps) => {
+// Componente NavItem estilo Instagram
+const NavItem = ({ href, icon, label, active, onClick, badge, expanded = true }: NavItemProps) => {
   const [_, navigate] = useLocation();
   
   const handleClick = (e: React.MouseEvent) => {
@@ -54,59 +53,37 @@ const NavItem = ({ href, icon, label, active, onClick, badge, isSubItem = false 
   return (
     <div
       className={cn(
-        "group flex items-center px-3 py-2 text-sm transition-all rounded-lg cursor-pointer relative mb-1",
-        isSubItem ? "ml-6 pl-4" : "",
+        "group flex items-center transition-all duration-200 cursor-pointer relative py-3 my-1",
+        expanded ? "px-4 rounded-lg" : "px-0 justify-center",
         active 
-          ? "bg-primary/10 text-primary font-medium"
-          : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+          ? "font-medium" 
+          : "text-gray-600 hover:text-gray-900"
       )}
       onClick={handleClick}
     >
       <div className={cn(
-        "mr-3 flex items-center justify-center w-5 h-5 transition-transform duration-200 group-hover:scale-110",
-        active ? "text-primary" : "text-slate-500"
+        "flex items-center justify-center transition-transform duration-200",
+        expanded ? "w-6 h-6 mr-4" : "w-6 h-6",
+        active ? "text-black scale-110" : "text-gray-500 group-hover:scale-110"
       )}>
         {icon}
       </div>
-      <span className="flex-1 font-medium">{label}</span>
       
-      {badge && (
+      {expanded && label && (
         <span className={cn(
-          "text-xs font-bold rounded-full px-2 py-0.5 ml-2 min-w-[20px] text-center transition-all duration-200",
-          active 
-            ? "bg-primary text-white" 
-            : "bg-slate-200 text-slate-700 group-hover:bg-primary/60 group-hover:text-white"
+          "flex-1 text-base",
+          active ? "font-semibold" : ""
         )}>
-          {badge}
+          {label}
         </span>
       )}
       
-      {!isSubItem && (
-        <span className={cn(
-          "absolute left-0 top-1/2 transform -translate-y-1/2 w-1 rounded-r-full transition-all duration-200",
-          active ? "bg-primary h-5/6" : "h-0 group-hover:h-1/3 group-hover:bg-primary/40"
-        )} />
+      {badge && expanded && (
+        <span className="ml-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 min-w-[20px] flex items-center justify-center px-1">
+          {badge}
+        </span>
       )}
     </div>
-  );
-};
-
-// Componente para agrupar elementos de navegación secundarios
-const NavGroup = ({ 
-  title, 
-  children 
-}: { 
-  title: string, 
-  children: React.ReactNode 
-}) => {
-  return (
-    <>
-      <div className="px-3 py-2 mt-4 text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center">
-        <span className="mr-2 bg-gradient-to-r from-primary/20 to-transparent h-px flex-grow" />
-        {title}
-      </div>
-      {children}
-    </>
   );
 };
 
@@ -120,6 +97,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
   const { user, logoutMutation } = useAuth();
   const { can, getRole } = usePermissions();
   const isMobile = useIsMobile();
+  const [expanded, setExpanded] = useState(true);
   
   // Obtener el rol del usuario
   const userRole = getRole();
@@ -146,21 +124,32 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
     logoutMutation.mutate();
   };
 
+  // Función para obtener iniciales del nombre
+  const getInitials = (name: string) => {
+    if (!name) return 'U';
+    return name
+      .split(' ')
+      .map(part => part[0])
+      .join('')
+      .toUpperCase()
+      .substring(0, 2);
+  };
+
   return (
     <>
-      {/* Overlay con efecto blur (solo visible en móvil cuando el sidebar está abierto) */}
+      {/* Overlay (solo visible en móvil) */}
       {isMobile && isOpen && (
         <div 
-          className="fixed inset-0 bg-slate-900/30 backdrop-blur-sm transition-opacity z-40" 
+          className="fixed inset-0 bg-black/20 transition-opacity z-40" 
           onClick={onClose}
         />
       )}
       
-      {/* Sidebar */}
+      {/* Sidebar estilo Instagram */}
       <aside 
         className={cn(
-          "fixed lg:static z-50 h-full overflow-hidden transition-all duration-300 ease-in-out",
-          "bg-white border-r border-slate-200 w-72 shadow-lg lg:shadow-none",
+          "fixed lg:static z-50 h-full transition-all duration-300 border-r border-gray-200",
+          expanded ? "w-[240px]" : "w-[72px]",
           isMobile 
             ? isOpen
               ? "translate-x-0" 
@@ -168,235 +157,153 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             : "translate-x-0"
         )}
       >
-        <div className="flex flex-col h-full">
-          {/* Header/Logo con gradiente sutil */}
-          <div className="p-5 bg-gradient-to-b from-slate-50 to-white border-b border-slate-200">
-            <div className="flex items-center space-x-3">
-              <div className="h-10 w-10 flex items-center justify-center bg-white rounded-xl shadow-sm p-1.5 border border-slate-100">
-                <img 
-                  src={RedCITLogo} 
-                  alt="REDCIT Logo" 
-                  className="h-full w-auto object-contain transition-transform duration-300 hover:scale-105" 
-                />
+        <div className="flex flex-col h-full bg-white py-8 px-2">
+          {/* Logo */}
+          <div className={cn(
+            "mb-8 flex items-center", 
+            expanded ? "px-4 justify-start" : "justify-center"
+          )}>
+            {expanded ? (
+              <div className="font-bold text-xl flex items-center text-black">
+                <img src={RedCITLogo} alt="Logo" className="h-8 mr-2" />
+                <span>CITGEST</span>
               </div>
-              <div>
-                <h1 className="font-bold text-lg text-slate-800 bg-gradient-to-r from-primary to-blue-500 bg-clip-text text-transparent">
-                  CITGEST
-                </h1>
-                <p className="text-xs text-slate-500">Centros de Innovación Territorial</p>
-              </div>
-            </div>
+            ) : (
+              <img src={RedCITLogo} alt="Logo" className="h-8" />
+            )}
           </div>
 
-          {/* Contenido scrollable con efecto de desvanecimiento en los bordes */}
-          <div className="overflow-y-auto flex-1 pb-4 scrollbar-hide">
-            {/* Menú principal */}
-            <div className="px-3 pt-5 pb-2">
-              <p className="text-xs font-medium text-slate-400 px-3 mb-2">MENÚ PRINCIPAL</p>
-              
-              {/* Panel de Control para admin o Mi Perfil para usuarios regulares */}
-              {userRole === "admin" ? (
-                <NavItem 
-                  href="/dashboard" 
-                  icon={<LayoutDashboardIcon className="h-4 w-4" />} 
-                  label="Panel de Control" 
-                  active={location === "/dashboard" || location === "/"} 
-                  onClick={onClose}
-                />
-              ) : (
-                <NavItem 
-                  href="/perfil" 
-                  icon={<UserIcon className="h-4 w-4" />} 
-                  label="Mi Perfil" 
-                  active={location === "/perfil" || location === "/"} 
-                  onClick={onClose}
-                />
-              )}
-              
-              {/* RED CIT - accesible para todos */}
+          {/* Menú principal */}
+          <div className="flex-1 overflow-y-auto scrollbar-hide">
+            <NavItem 
+              href="/dashboard" 
+              icon={<HomeIcon className="h-6 w-6" />} 
+              label="Inicio" 
+              active={location === "/dashboard" || location === "/"} 
+              onClick={onClose}
+              expanded={expanded}
+            />
+            
+            <NavItem 
+              href="#" 
+              icon={<SearchIcon className="h-6 w-6" />} 
+              label="Buscar" 
+              active={false}
+              onClick={onClose}
+              expanded={expanded}
+            />
+            
+            <NavItem 
+              href="#" 
+              icon={<CompassIcon className="h-6 w-6" />} 
+              label="Explorar" 
+              active={false}
+              onClick={onClose}
+              expanded={expanded}
+            />
+            
+            <NavItem 
+              href="#" 
+              icon={<MessagesSquareIcon className="h-6 w-6" />} 
+              label="Mensajes" 
+              active={false}
+              onClick={onClose}
+              expanded={expanded}
+              badge="3"
+            />
+            
+            <NavItem 
+              href="#" 
+              icon={<HeartIcon className="h-6 w-6" />} 
+              label="Notificaciones" 
+              active={false}
+              onClick={onClose}
+              expanded={expanded}
+            />
+            
+            <NavItem 
+              href="#" 
+              icon={<PlusSquareIcon className="h-6 w-6" />} 
+              label="Crear" 
+              active={false}
+              onClick={onClose}
+              expanded={expanded}
+            />
+            
+            {/* Solo mostrar estos ítems si hay permisos específicos */}
+            {can("projects") && (
               <NavItem 
-                href="/gobernanza" 
-                icon={<UsersIcon className="h-4 w-4" />} 
-                label="Red CIT" 
-                active={location === "/gobernanza"} 
+                href="/proyectos" 
+                icon={<TrendingUpIcon className="h-6 w-6" />} 
+                label="Proyectos" 
+                active={location === "/proyectos"} 
                 onClick={onClose}
+                expanded={expanded}
               />
-              
-              {/* Proyectos - admin, manager, coordinator, collaborator */}
-              {can("projects") && (
-                <NavItem 
-                  href="/proyectos" 
-                  icon={<CheckCircleIcon className="h-4 w-4" />} 
-                  label="Proyectos" 
-                  active={location === "/proyectos"} 
-                  onClick={onClose}
-                  badge="2"
-                />
-              )}
-              
-              {/* Territorio - todos excepto usuario básico */}
-              {can("territory") && (
-                <NavItem 
-                  href="/territorio" 
-                  icon={<MapIcon className="h-4 w-4" />} 
-                  label="Territorio" 
-                  active={location === "/territorio"} 
-                  onClick={onClose}
-                />
-              )}
-              
-              {/* Eventos - accesible para todos los usuarios autenticados */}
-              {can("events") && (
-                <NavItem 
-                  href="/eventos" 
-                  icon={<CalendarIcon className="h-4 w-4" />} 
-                  label="Eventos" 
-                  active={location === "/eventos"} 
-                  onClick={onClose}
-                />
-              )}
-              
-              {/* Evaluación - diferentes vistas para admin y usuarios normales */}
-              {can("evaluation") && (
-                <>
-                  {userRole === "admin" ? (
-                    // Panel de evaluación para admin
-                    <NavItem 
-                      href="/evaluacion" 
-                      icon={<BarChart3Icon className="h-4 w-4" />} 
-                      label="Evaluación" 
-                      active={location === "/evaluacion" || 
-                        location === "/encuestas" || 
-                        location === "/encuestas-admin" || 
-                        location === "/acciones-cit"} 
-                      onClick={onClose}
-                    />
-                  ) : (
-                    // Panel de evaluación específico para usuarios del CIT
-                    <NavItem 
-                      href="/evaluacion-cit" 
-                      icon={<BarChart3Icon className="h-4 w-4" />} 
-                      label="Evaluación CIT" 
-                      active={location === "/evaluacion-cit"} 
-                      onClick={onClose}
-                    />
-                  )}
-                  
-                  {/* Subsecciones de Evaluación */}
-                  <div>
-                    <NavItem 
-                      href="/encuestas" 
-                      icon={<ClipboardListIcon className="h-3.5 w-3.5" />} 
-                      label="Encuestas" 
-                      active={location === "/encuestas"} 
-                      onClick={onClose}
-                      isSubItem
-                    />
-                    
-                    {(userRole === "admin" || userRole === "manager" || userRole === "coordinator") && (
-                      <NavItem 
-                        href="/encuestas-admin" 
-                        icon={<ScrollIcon className="h-3.5 w-3.5" />} 
-                        label="Admin. Encuestas" 
-                        active={location === "/encuestas-admin"} 
-                        onClick={onClose}
-                        isSubItem
-                      />
-                    )}
-                    
-                    <NavItem 
-                      href="/acciones-cit" 
-                      icon={<CheckCircleIcon className="h-3.5 w-3.5" />} 
-                      label="Acciones CIT" 
-                      active={location === "/acciones-cit"} 
-                      onClick={onClose}
-                      isSubItem
-                    />
-                  </div>
-                </>
-              )}
-              
-              {/* Documentos - accesible para todos los usuarios autenticados */}
-              {can("documents") && (
-                <NavItem 
-                  href="/documentos" 
-                  icon={<FileTextIcon className="h-4 w-4" />} 
-                  label="Documentos" 
-                  active={location === "/documentos"} 
-                  onClick={onClose}
-                />
-              )}
-              
-              {/* Soporte - solo para usuarios autenticados */}
-              {can("support") && (
-                <NavItem 
-                  href="/soporte" 
-                  icon={<InboxIcon className="h-4 w-4" />} 
-                  label="Soporte" 
-                  active={location === "/soporte"} 
-                  onClick={onClose}
-                />
-              )}
-
-              {/* Mostrar sección de administración solo para admin y manager */}
-              {(userRole === "admin" || userRole === "manager") && (
-                <NavGroup title="Administración">
-                  <NavItem 
-                    href="/usuarios" 
-                    icon={<ShieldAlertIcon className="h-4 w-4" />} 
-                    label="Gestión de Usuarios" 
-                    active={location === "/usuarios"} 
-                    onClick={onClose}
-                  />
-                  
-                  <NavItem 
-                    href="#" 
-                    icon={<SettingsIcon className="h-4 w-4" />} 
-                    label="Configuración" 
-                    onClick={onClose}
-                  />
-                </NavGroup>
-              )}
-              
-              <NavGroup title="Mi Cuenta">
-                <NavItem 
-                  href="/perfil" 
-                  icon={<UserIcon className="h-4 w-4" />} 
-                  label="Perfil" 
-                  active={location === "/perfil"}
-                  onClick={onClose}
-                />
-              </NavGroup>
-            </div>
-          </div>
-          
-          {/* Footer / User section con gradiente sutil */}
-          {user && (
-            <div className="mt-auto border-t border-slate-200 bg-gradient-to-t from-slate-50 to-white p-4">
-              <div className="flex items-center space-x-3">
-                <Avatar className="h-10 w-10 border-2 border-white shadow-sm transition-all duration-200 hover:shadow-md">
-                  <AvatarImage src="" alt={user.username} />
-                  <AvatarFallback className="bg-gradient-to-br from-primary to-blue-600 text-white font-medium">
-                    {user.username.substring(0, 2).toUpperCase()}
+            )}
+            
+            {can("territory") && (
+              <NavItem 
+                href="/territorio" 
+                icon={<MapIcon className="h-6 w-6" />} 
+                label="Territorio" 
+                active={location === "/territorio"} 
+                onClick={onClose}
+                expanded={expanded}
+              />
+            )}
+            
+            {can("events") && (
+              <NavItem 
+                href="/eventos" 
+                icon={<CalendarIcon className="h-6 w-6" />} 
+                label="Eventos" 
+                active={location === "/eventos"} 
+                onClick={onClose}
+                expanded={expanded}
+              />
+            )}
+            
+            {can("documents") && (
+              <NavItem 
+                href="/documentos" 
+                icon={<FileTextIcon className="h-6 w-6" />} 
+                label="Documentos" 
+                active={location === "/documentos"} 
+                onClick={onClose}
+                expanded={expanded}
+              />
+            )}
+            
+            {/* Perfil */}
+            <NavItem 
+              href="/perfil" 
+              icon={
+                <Avatar className="h-6 w-6 border border-gray-300">
+                  <AvatarImage src="" alt={user?.username || 'User'} />
+                  <AvatarFallback className="bg-gradient-to-tl from-purple-500 to-pink-500 text-white text-xs font-medium">
+                    {user?.fullName ? getInitials(user.fullName) : 'U'}
                   </AvatarFallback>
                 </Avatar>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-slate-800 truncate">{user.fullName || user.username}</p>
-                  <p className="text-xs text-slate-500 truncate">
-                    {userRole ? roleLabels[userRole as UserRole] : "Usuario"}
-                  </p>
-                </div>
-                <Button 
-                  variant="ghost" 
-                  size="sm"
-                  className="h-9 w-9 rounded-full text-slate-500 hover:text-red-600 hover:bg-red-50 transition-colors"
-                  onClick={handleLogout}
-                >
-                  <LogOutIcon className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          )}
+              } 
+              label="Perfil" 
+              active={location === "/perfil"} 
+              onClick={onClose}
+              expanded={expanded}
+            />
+          </div>
+
+          {/* Footer - Toggle y Menú */}
+          <div className="mt-auto">
+            <NavItem 
+              href="#" 
+              icon={<MenuIcon className="h-6 w-6" />} 
+              label="Más" 
+              active={false}
+              onClick={() => setExpanded(!expanded)}
+              expanded={expanded}
+            />
+          </div>
         </div>
       </aside>
     </>

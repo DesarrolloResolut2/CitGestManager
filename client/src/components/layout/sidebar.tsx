@@ -157,13 +157,21 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 Principal
               </div>
               
-              {/* Dashboard - accesible para todos los usuarios autenticados */}
-              {can("dashboard") && (
+              {/* Panel de Control para admin o Mi Perfil para usuarios regulares */}
+              {userRole === "admin" ? (
                 <NavItem 
                   href="/" 
                   icon={<HomeIcon className="h-4 w-4" />} 
                   label="PANEL DE CONTROL" 
                   active={location === "/"} 
+                  onClick={onClose}
+                />
+              ) : (
+                <NavItem 
+                  href="/perfil" 
+                  icon={<UserIcon className="h-4 w-4" />} 
+                  label="MI PERFIL" 
+                  active={location === "/perfil"} 
                   onClick={onClose}
                 />
               )}
@@ -213,16 +221,28 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 />
               )}
               
-              {/* Evaluación - solo para usuarios autenticados */}
+              {/* Evaluación - diferentes vistas para admin y usuarios normales */}
               {can("evaluation") && (
                 <>
-                  <NavItem 
-                    href="/evaluacion" 
-                    icon={<BarChart3Icon className="h-4 w-4" />} 
-                    label="Evaluación" 
-                    active={location === "/evaluacion"} 
-                    onClick={onClose}
-                  />
+                  {userRole === "admin" ? (
+                    // Panel de evaluación para admin
+                    <NavItem 
+                      href="/evaluacion" 
+                      icon={<BarChart3Icon className="h-4 w-4" />} 
+                      label="Evaluación" 
+                      active={location === "/evaluacion"} 
+                      onClick={onClose}
+                    />
+                  ) : (
+                    // Panel de evaluación específico para usuarios del CIT
+                    <NavItem 
+                      href="/evaluacion-cit" 
+                      icon={<BarChart3Icon className="h-4 w-4" />} 
+                      label="Evaluación CIT" 
+                      active={location === "/evaluacion-cit"} 
+                      onClick={onClose}
+                    />
+                  )}
                   
                   {/* Subsecciones de Evaluación */}
                   <div className="pl-8">
@@ -306,9 +326,10 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               </div>
               
               <NavItem 
-                href="#" 
+                href="/perfil" 
                 icon={<UserIcon className="h-4 w-4" />} 
                 label="Perfil" 
+                active={location === "/perfil"}
                 onClick={onClose}
               />
             </nav>

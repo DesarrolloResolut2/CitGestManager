@@ -20,6 +20,8 @@ import SurveysAdmin from "@/pages/surveys-admin";
 import Survey from "@/pages/survey";
 import SurveyResults from "@/pages/survey-results";
 import UsersManagement from "@/pages/users-management";
+import UserProfile from "@/pages/user-profile";
+import UserEvaluation from "@/pages/user-evaluation";
 import { ProtectedRoute } from "./lib/protected-route";
 import { AuthProvider } from "@/hooks/use-auth";
 
@@ -42,6 +44,8 @@ function Router() {
       <ProtectedRoute path="/encuesta/:id" component={Survey} />
       <ProtectedRoute path="/encuesta-resultados/:id" component={SurveyResults} requiredModule="evaluation" />
       <ProtectedRoute path="/usuarios" component={UsersManagement} requiredModule="users/manage" />
+      <ProtectedRoute path="/perfil" component={UserProfile} />
+      <ProtectedRoute path="/evaluacion-cit" component={UserEvaluation} requiredModule="evaluation" />
       <Route path="/auth" component={AuthPage} />
       <Route component={NotFound} />
     </Switch>

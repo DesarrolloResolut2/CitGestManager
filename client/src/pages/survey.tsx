@@ -162,8 +162,7 @@ export default function SurveyPage() {
         };
       });
       
-      return apiRequest('/api/survey-responses', 'POST', {
-        surveyId: data.surveyId,
+      return apiRequest(`/api/surveys/${data.surveyId}/responses`, 'POST', {
         answers: formattedAnswers
       });
     },

@@ -336,11 +336,15 @@ export const citActions = pgTable("cit_actions", {
   id: serial("id").primaryKey(),
   citCenterId: integer("cit_center_id"), // Centro CIT asociado (null si es general)
   title: text("title").notNull(),
-  actionDate: date("action_date").notNull(),
-  objective: text("objective").notNull(),
-  participants: text("participants").notNull(),
   description: text("description").notNull(),
-  results: text("results"),
+  status: text("status").notNull(), // planned, in_progress, completed
+  startDate: date("start_date").notNull(),
+  endDate: date("end_date"),
+  location: text("location").notNull(),
+  actionType: text("action_type").notNull(), // capacity_building, networking, diagnostic, research, etc.
+  participants: text("participants").notNull(), // Número de participantes como texto
+  evaluationScore: integer("evaluation_score"), // Puntuación de evaluación (si está disponible)
+  evaluationComments: text("evaluation_comments"), // Comentarios de evaluación
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

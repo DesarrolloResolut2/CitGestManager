@@ -52,6 +52,10 @@ declare module "./storage" {
     createCitAction(action: InsertCitAction): Promise<CitAction>;
     updateCitAction(id: number, action: Partial<InsertCitAction>): Promise<CitAction | undefined>;
     deleteCitAction(id: number): Promise<boolean>;
+    
+    // Métodos de inicialización de datos
+    initDemoSurveys(): void;
+    initDemoActions(): void;
   }
 }
 
@@ -328,7 +332,9 @@ export function implementCitActionMethods(storage: MemStorage) {
       createdAt: now,
       updatedAt: now,
       citCenterId: action.citCenterId || null,
-      results: action.results || null
+      evaluationScore: action.evaluationScore || null,
+      evaluationComments: action.evaluationComments || null,
+      endDate: action.endDate || null
     };
     
     this.citActionsMap.set(id, newAction);
@@ -361,6 +367,267 @@ export function implementCitActionMethods(storage: MemStorage) {
 }
 
 // Función para aplicar todas las implementaciones al objeto storage
+// Implementación para crear datos demo
+export function implementDemoDataMethods(storage: MemStorage) {
+  storage.initDemoSurveys = function(): void {
+    // Crear encuestas de ejemplo
+    const createSurvey = async (surveyData: InsertSurvey) => {
+      return this.createSurvey(surveyData);
+    };
+    
+    const createSurveyQuestion = async (questionData: InsertSurveyQuestion) => {
+      return this.createSurveyQuestion(questionData);
+    };
+    
+    const createSurveyResponse = async (responseData: InsertSurveyResponse) => {
+      return this.createSurveyResponse(responseData);
+    };
+    
+    const createSurveyAnswer = async (answerData: InsertSurveyAnswer) => {
+      return this.createSurveyAnswer(answerData);
+    };
+    
+    // Crear encuestas
+    createSurvey({
+      title: "Satisfacción de servicios CIT",
+      description: "Encuesta para evaluar la calidad de los servicios ofrecidos por los Centros de Innovación Territorial",
+      isActive: true,
+    }).then(survey1 => {
+      // Crear preguntas para la primera encuesta
+      createSurveyQuestion({
+        surveyId: survey1.id,
+        questionText: "¿Cómo calificaría la calidad general de los servicios recibidos?",
+        questionType: "scale_0_10",
+        options: null,
+        order: 1,
+      }).then(q1 => {
+        createSurveyQuestion({
+          surveyId: survey1.id,
+          questionText: "¿Qué tan útiles han sido las herramientas proporcionadas para su proyecto?",
+          questionType: "scale_1_5",
+          options: null,
+          order: 2,
+        }).then(q2 => {
+          createSurveyQuestion({
+            surveyId: survey1.id,
+            questionText: "¿Cuál de los siguientes servicios ha utilizado?",
+            questionType: "multiple_choice",
+            options: ["Asesoría técnica", "Capacitación", "Networking", "Financiamiento", "Infraestructura"],
+            order: 3,
+          }).then(q3 => {
+            createSurveyQuestion({
+              surveyId: survey1.id,
+              questionText: "Por favor, comparta sus sugerencias para mejorar nuestros servicios:",
+              questionType: "free_text",
+              options: null,
+              order: 4,
+            }).then(q4 => {
+              // Crear respuestas para la encuesta
+              createSurveyResponse({
+                surveyId: survey1.id,
+                userId: 1, // admin
+              }).then(response => {
+                createSurveyAnswer({
+                  responseId: response.id,
+                  questionId: q1.id,
+                  answerValueNumeric: 8,
+                  answerValueText: null,
+                });
+                createSurveyAnswer({
+                  responseId: response.id,
+                  questionId: q2.id,
+                  answerValueNumeric: 4,
+                  answerValueText: null,
+                });
+                createSurveyAnswer({
+                  responseId: response.id,
+                  questionId: q3.id,
+                  answerValueNumeric: null,
+                  answerValueText: "Asesoría técnica,Networking",
+                });
+                createSurveyAnswer({
+                  responseId: response.id,
+                  questionId: q4.id,
+                  answerValueNumeric: null,
+                  answerValueText: "Me gustaría que hubiera más eventos de networking entre emprendedores y empresas establecidas.",
+                });
+              });
+              
+              createSurveyResponse({
+                surveyId: survey1.id,
+                userId: 2, // usuario
+              }).then(response => {
+                createSurveyAnswer({
+                  responseId: response.id,
+                  questionId: q1.id,
+                  answerValueNumeric: 9,
+                  answerValueText: null,
+                });
+                createSurveyAnswer({
+                  responseId: response.id,
+                  questionId: q2.id,
+                  answerValueNumeric: 5,
+                  answerValueText: null,
+                });
+                createSurveyAnswer({
+                  responseId: response.id,
+                  questionId: q3.id,
+                  answerValueNumeric: null,
+                  answerValueText: "Capacitación,Financiamiento",
+                });
+                createSurveyAnswer({
+                  responseId: response.id,
+                  questionId: q4.id,
+                  answerValueNumeric: null,
+                  answerValueText: "El servicio ha sido excelente. Sugeriría ampliar el horario de atención.",
+                });
+              });
+            });
+          });
+        });
+      });
+    });
+    
+    // Crear segunda encuesta
+    createSurvey({
+      title: "Evaluación de impacto territorial",
+      description: "Medir el impacto de las iniciativas de innovación en el desarrollo territorial",
+      isActive: true,
+    }).then(survey2 => {
+      createSurveyQuestion({
+        surveyId: survey2.id,
+        questionText: "En una escala del 0 al 10, ¿cómo calificaría el impacto de las iniciativas de innovación en su comunidad?",
+        questionType: "scale_0_10",
+        options: null,
+        order: 1,
+      });
+      createSurveyQuestion({
+        surveyId: survey2.id,
+        questionText: "¿En qué medida considera que estas iniciativas han generado nuevas oportunidades económicas?",
+        questionType: "scale_1_5",
+        options: null,
+        order: 2,
+      });
+      createSurveyQuestion({
+        surveyId: survey2.id,
+        questionText: "¿Cuáles de los siguientes beneficios ha observado en su territorio?",
+        questionType: "multiple_choice",
+        options: ["Aumento del empleo", "Desarrollo de nuevas empresas", "Mejora en infraestructura", "Atracción de inversiones", "Retención de talento local"],
+        order: 3,
+      });
+    });
+    
+    // Crear tercera encuesta
+    createSurvey({
+      title: "Necesidades de formación",
+      description: "Identificar necesidades de capacitación para equipos de innovación",
+      isActive: false,
+    }).then(survey3 => {
+      createSurveyQuestion({
+        surveyId: survey3.id,
+        questionText: "¿Cuáles son las áreas en las que necesita mejorar sus habilidades?",
+        questionType: "multiple_choice",
+        options: ["Gestión de proyectos", "Innovación territorial", "Análisis de datos", "Diseño de servicios", "Financiamiento"],
+        order: 1,
+      });
+      createSurveyQuestion({
+        surveyId: survey3.id,
+        questionText: "¿Qué modalidad de formación prefiere?",
+        questionType: "multiple_choice",
+        options: ["Online - autoestudio", "Online - con tutor", "Presencial", "Formato híbrido", "Mentorías personalizadas"],
+        order: 2,
+      });
+      createSurveyQuestion({
+        surveyId: survey3.id,
+        questionText: "Describa brevemente sus objetivos de formación para este año:",
+        questionType: "free_text",
+        options: null,
+        order: 3,
+      });
+    });
+  };
+
+  storage.initDemoActions = function(): void {
+    // Crear acciones CIT de ejemplo
+    const citCenters = Array.from(this.citCentersMap.values());
+    if (citCenters.length === 0) return;
+    
+    const createCitAction = async (actionData: InsertCitAction) => {
+      return this.createCitAction(actionData);
+    };
+
+    createCitAction({
+      title: "Taller de innovación abierta",
+      description: "Taller práctico para aprender metodologías de innovación abierta y aplicarlas a retos territoriales",
+      citCenterId: citCenters[0].id,
+      status: "completed",
+      startDate: "2024-03-15",
+      endDate: "2024-03-16",
+      location: "Centro CIT Principal",
+      actionType: "capacity_building",
+      participants: "25",
+      evaluationScore: 4.8,
+      evaluationComments: "Excelente taller, muy práctico y aplicable",
+    });
+
+    createCitAction({
+      title: "Foro de transformación digital para municipios",
+      description: "Evento para compartir experiencias y buenas prácticas en la implementación de estrategias de digitalización a nivel municipal",
+      citCenterId: citCenters[0].id,
+      status: "in_progress",
+      startDate: "2024-04-01",
+      endDate: "2024-05-30",
+      location: "Virtual - Plataforma Zoom",
+      actionType: "networking",
+      participants: "120",
+      evaluationScore: null,
+      evaluationComments: null,
+    });
+
+    createCitAction({
+      title: "Diagnóstico territorial participativo",
+      description: "Proceso de diagnóstico participativo para identificar oportunidades de innovación en el territorio",
+      citCenterId: citCenters.length > 1 ? citCenters[1].id : citCenters[0].id,
+      status: "planned",
+      startDate: "2024-06-10",
+      endDate: "2024-07-15",
+      location: "Múltiples ubicaciones",
+      actionType: "diagnostic",
+      participants: "0",
+      evaluationScore: null,
+      evaluationComments: null,
+    });
+
+    createCitAction({
+      title: "Programa de mentorías para emprendedores locales",
+      description: "Ciclo de mentorías especializadas para fortalecer emprendimientos con base territorial",
+      citCenterId: citCenters[0].id,
+      status: "completed",
+      startDate: "2024-02-01",
+      endDate: "2024-03-30",
+      location: "Centro CIT Principal",
+      actionType: "capacity_building",
+      participants: "15",
+      evaluationScore: 4.5,
+      evaluationComments: "Gran impacto en los proyectos participantes. 3 de ellos consiguieron financiamiento adicional.",
+    });
+
+    createCitAction({
+      title: "Estudio de caso: Innovación rural",
+      description: "Elaboración de estudio de caso sobre experiencias exitosas de innovación en zonas rurales",
+      citCenterId: citCenters.length > 1 ? citCenters[1].id : citCenters[0].id,
+      status: "in_progress",
+      startDate: "2024-03-01",
+      endDate: "2024-05-31",
+      location: "Varios municipios rurales",
+      actionType: "research",
+      participants: "5",
+      evaluationScore: null,
+      evaluationComments: null,
+    });
+  };
+}
+
 export function applyStorageImplementations(storage: MemStorage) {
   implementSupportTicketMethods(storage);
   implementSurveyMethods(storage);
@@ -368,4 +635,5 @@ export function applyStorageImplementations(storage: MemStorage) {
   implementSurveyResponseMethods(storage);
   implementSurveyAnswerMethods(storage);
   implementCitActionMethods(storage);
+  implementDemoDataMethods(storage);
 }

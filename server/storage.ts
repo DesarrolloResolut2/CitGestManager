@@ -1056,10 +1056,20 @@ export class MemStorage implements IStorage {
       userId: 1, // admin
       attended: null,
     });
+    
+    // Inicializamos los datos demo en initDemoData, no aquí
   }
 }
 
-export const storage = new MemStorage();
+// Crear la instancia primero
+const memStorage = new MemStorage();
 
-// Aplicar las implementaciones para las nuevas funciones
-applyStorageImplementations(storage);
+// Aplicar las implementaciones para permitir el uso de los métodos
+applyStorageImplementations(memStorage);
+
+// Inicializar los datos demo después de aplicar las implementaciones
+memStorage.initDemoSurveys();
+memStorage.initDemoActions();
+
+// Exportar la instancia
+export const storage = memStorage;

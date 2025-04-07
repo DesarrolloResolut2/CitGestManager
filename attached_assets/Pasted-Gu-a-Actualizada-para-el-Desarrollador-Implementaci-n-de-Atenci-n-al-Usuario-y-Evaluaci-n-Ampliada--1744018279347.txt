@@ -1,0 +1,307 @@
+Guía Actualizada para el Desarrollador: Implementación de Atención al Usuario y Evaluación Ampliada en CITGEST
+
+Objetivo General: Ampliar la sección de "Evaluación y Monitoreo" y la funcionalidad de soporte, implementando un sistema interno de gestión de tickets ("CRM Interno"), un sistema de encuestas para recoger feedback, y una sección para documentar las "Acciones CIT", todo integrado en la plataforma CITGEST.
+
+Contexto: Basándonos en la estructura existente y los nuevos requisitos, necesitamos construir y/o mejorar:
+
+Un sistema interno para registrar, gestionar y monitorear interacciones de soporte multicanal.
+
+Métricas clave derivadas de este sistema (Tiempo Respuesta, FCR, Consultas/Canal).
+
+Una funcionalidad para crear, distribuir y analizar encuestas sobre el CIT y la aplicación.
+
+Una nueva sección para registrar las actividades ("Acciones CIT").
+
+Parte 1: Implementación del Sistema de Atención al Usuario Interno (CRM Interno)
+
+(Esta sección refina la guía anterior basada en el "Plan de atención multicanal simple y conciso")
+
+1.1. Backend (Node.js/Express - server/)
+
+Modelo de Datos (shared/schema.ts y Base de Datos/storage.ts):
+
+Modelo SupportTicket (Revisado):
+
+ticketId: String/Number (PK).
+
+userId: String/Number (FK a Usuarios, si aplica).
+
+contactInfo: String (Email, Teléfono, etc.).
+
+channel: String (Enum: 'app_form', 'email', 'chat', 'phone_call', 'other'). Alineado con "Canales de atención".
+
+query: String (Consulta del usuario).
+
+status: String (Enum: 'nuevo' (Recepción), 'asignado' (Asignación), 'en_progreso' (Respuesta en curso), 'en_espera_usuario', 'resuelto' (Cierre), 'cerrado' (Cierre final)). Mapea el "Flujo de atención".
+
+createdAt: Date/Timestamp (Implica "Recepción").
+
+firstResponseAt: Date/Timestamp (Nullable).
+
+resolvedAt: Date/Timestamp (Nullable. Implica "Cierre").
+
+firstContactResolution: Boolean (Default: false).
+
+assignedTo: String/Number (FK al miembro del equipo responsable. Implica "Asignación").
+
+resolutionNotes: String (Nullable. Para "Cierre y seguimiento").
+
+(Nuevo Opcional) tags: Array de Strings (Para categorizar/buscar incidencias frecuentes - "Registro de incidencias").
+
+Acción: Implementar CRUD para SupportTicket en la capa de datos.
+
+Módulo de Lógica de Soporte (server/supportLogic.ts):
+
+Funciones CRUD: createTicket, updateTicket (manejar cambios de estado, asignación, firstResponseAt, FCR, resolvedAt), getTicketById, listTickets (con filtros por status, channel, assignedTo, tags, fechas).
+
+Funciones de Métricas (Revisadas):
+
+calculateResponseTimeMetrics(period): Calcula promedio y % < 24h (o el objetivo definido en "Directrices básicas").
+
+calculateFCRMetrics(period): Calcula tasa de FCR.
+
+calculateTicketsByChannel(period): Nuevo indicador. Cuenta tickets agrupados por channel. Retorna { app_form: count, email: count, ... }.
+
+(Opcional) calculateSatisfactionMetrics(period): Si se añade un campo de satisfacción al ticket (ej. post-resolución), calcular aquí. Si no, se obtendrá de las encuestas (ver Parte 2).
+
+Rutas API (server/routes.ts):
+
+Endpoints de Gestión de Tickets (CRUD): /api/support/tickets (POST, GET), /api/support/tickets/:ticketId (GET, PUT, ?DELETE). Asegurar protección por roles (SupportStaff, Admin).
+
+Endpoints de Métricas (Lectura):
+
+GET /api/monitoring/support/response-time
+
+GET /api/monitoring/support/first-contact-resolution
+
+GET /api/monitoring/support/tickets-by-channel Nuevo endpoint.
+
+(Opcional) GET /api/monitoring/support/satisfaction (si la satisfacción se mide por ticket).
+
+Asegurar protección por roles adecuados (Admin, Manager, etc.).
+
+1.2. Frontend (React/TypeScript/Tailwind - client/)
+
+Dashboard de Evaluación y Monitoreo (client/src/pages/Dashboard.tsx o similar):
+
+Acción: Crear subsección "Atención al Usuario".
+
+Componentes:
+
+SupportResponseTimeCard: Muestra métricas de tiempo de respuesta.
+
+FirstContactResolutionCard: Muestra tasa FCR.
+
+TicketsByChannelChart: Nuevo componente. Muestra un gráfico (barras o pie) con la distribución de tickets por canal, usando datos de /api/monitoring/support/tickets-by-channel.
+
+Integración: Usar hooks (useSupportMetrics) para llamar a los endpoints de métricas y pasar datos a los componentes.
+
+Interfaz de Gestión de Tickets (Sección Protegida /support o /admin/support):
+
+Componentes (client/src/components/support/):
+
+TicketList.tsx: Tabla con filtros (status, canal, asignado), paginación. Acciones rápidas.
+
+TicketForm.tsx: Formulario para crear/editar. Campos deben reflejar el modelo SupportTicket, incluyendo channel, status, assignedTo. Botones/lógica clara para:
+
+Registrar 1ª Respuesta (actualiza firstResponseAt).
+
+Marcar FCR (actualiza firstContactResolution al resolver).
+
+Cambiar estado.
+
+(Opcional) Añadir/editar tags.
+
+Integración: Hooks CRUD (useSupportTicketsCRUD) para interactuar con la API /api/support/tickets.
+
+Parte 2: Implementación del Sistema de Encuestas
+
+(Basado en "TÚ opinión nos IMPORTA (encuesta)")
+
+2.1. Backend (Node.js/Express - server/)
+
+Nuevos Modelos de Datos (shared/schema.ts y Base de Datos/storage.ts):
+
+Survey:
+
+surveyId: PK.
+
+title: String (ej. "Encuesta sobre el CIT", "Encuesta sobre la aplicación").
+
+description: String (Opcional).
+
+isActive: Boolean.
+
+createdAt, updatedAt.
+
+SurveyQuestion:
+
+questionId: PK.
+
+surveyId: FK a Survey.
+
+questionText: String.
+
+questionType: Enum ('scale_0_10', 'scale_1_5', 'multiple_choice', 'free_text').
+
+options: Array de Strings (para 'multiple_choice').
+
+order: Number (para ordenar preguntas).
+
+SurveyResponse:
+
+responseId: PK.
+
+surveyId: FK a Survey.
+
+userId: FK a Usuario (si el encuestado está logueado).
+
+submittedAt: Date/Timestamp.
+
+SurveyAnswer:
+
+answerId: PK.
+
+responseId: FK a SurveyResponse.
+
+questionId: FK a SurveyQuestion.
+
+answerValueNumeric: Number (para escalas).
+
+answerValueText: String (para texto libre, opción múltiple seleccionada).
+
+Acción: Implementar CRUD para estos modelos.
+
+Nuevo Módulo de Lógica (server/surveyLogic.ts):
+
+Funciones para crear/gestionar encuestas y preguntas (createSurvey, addQuestion, activateSurvey).
+
+Función para obtener una encuesta activa para un usuario (getActiveSurveyForUser).
+
+Función para guardar respuestas (submitSurveyResponse).
+
+Funciones de Análisis:
+
+getSurveyResults(surveyId, period): Agrega respuestas. Calcula promedios para escalas (NPS, satisfacción, etc.), cuenta opciones múltiples, lista respuestas de texto libre.
+
+calculateOverallSatisfaction(period): Específicamente para la pregunta de satisfacción (Q2 CIT).
+
+calculateNPS(period): Específicamente para la pregunta NPS (Q1 CIT).
+
+Nuevas Rutas API (server/routes.ts):
+
+/api/surveys: GET (listar activas), POST (crear - Admin).
+
+/api/surveys/:surveyId: GET (ver detalles/preguntas - Admin), PUT (actualizar - Admin).
+
+/api/surveys/:surveyId/questions: POST (añadir pregunta - Admin).
+
+/api/surveys/active: GET (obtener encuesta activa para el usuario actual - Usuario logueado).
+
+/api/surveys/:surveyId/responses: POST (enviar respuestas - Usuario logueado).
+
+/api/monitoring/surveys/:surveyId/results: GET (obtener resultados agregados - Admin/Manager).
+
+/api/monitoring/satisfaction: GET (Obtener métrica agregada de satisfacción de encuestas).
+
+/api/monitoring/nps: GET (Obtener métrica agregada de NPS).
+
+2.2. Frontend (React/TypeScript/Tailwind - client/)
+
+Componente de Encuesta (client/src/components/survey/SurveyForm.tsx):
+
+Muestra las preguntas de una encuesta obtenida de /api/surveys/active.
+
+Renderiza diferentes inputs según questionType.
+
+Envía las respuestas a /api/surveys/:surveyId/responses.
+
+Se puede mostrar modalmente, en una página dedicada, o activarse periódicamente.
+
+Dashboard de Evaluación y Monitoreo (client/src/pages/Dashboard.tsx):
+
+Acción: Añadir nueva subsección "Resultados de Encuestas" o integrar en métricas existentes.
+
+Componentes:
+
+MetricCard para mostrar NPS promedio (Q1 CIT).
+
+MetricCard para mostrar Satisfacción promedio (Q2 CIT).
+
+Componentes para visualizar resultados de otras preguntas (calidad recursos, facilidad uso app, etc.).
+
+Un componente para listar/visualizar respuestas de texto libre (Q5 CIT, Q5 App).
+
+Integración: Usar hooks (useSurveyResults) para llamar a /api/monitoring/.../results y mostrar los datos.
+
+(Opcional) Interfaz de Gestión de Encuestas (Sección Admin):
+
+Página para crear/editar encuestas y preguntas.
+
+Interfaz para activar/desactivar encuestas.
+
+Parte 3: Implementación de "Acciones CIT"
+
+(Basado en "Esto debe estar en la información general del CIT")
+
+3.1. Backend (Node.js/Express - server/)
+
+Nuevo Modelo de Datos (shared/schema.ts y Base de Datos/storage.ts):
+
+CitAction:
+
+actionId: PK.
+
+citCenterId: FK al Centro CIT asociado (si aplica, o general).
+
+title: String.
+
+actionDate: Date.
+
+objective: String (Texto).
+
+participants: String (Texto, o podría ser relación a Usuarios/Entidades si se necesita más detalle).
+
+description: String (Texto largo).
+
+results: String (Texto largo).
+
+createdAt, updatedAt.
+
+Acción: Implementar CRUD.
+
+Nuevo Módulo de Lógica (server/citActionLogic.ts):
+
+Funciones CRUD básicas: createAction, getActionById, listActions (con filtros por fecha, CIT), updateAction, deleteAction.
+
+Nuevas Rutas API (server/routes.ts):
+
+/api/cit-actions: GET (listar), POST (crear - Rol: Editor/Admin CIT).
+
+/api/cit-actions/:actionId: GET (ver), PUT (editar), DELETE (borrar - Rol: Editor/Admin CIT).
+
+3.2. Frontend (React/TypeScript/Tailwind - client/)
+
+Nueva Pestaña/Sección en Información del CIT (client/src/pages/CitCenterDetail.tsx o similar):
+
+Acción: Añadir una pestaña llamada "Acciones CIT".
+
+Componentes:
+
+ActionList.tsx: Muestra una lista/tarjetas de acciones obtenidas de /api/cit-actions (filtradas por el CIT actual si aplica).
+
+ActionDetailView.tsx (Opcional): Modal o vista para mostrar todos los detalles de una acción.
+
+ActionForm.tsx (En sección de gestión): Formulario para crear/editar acciones (accesible para roles autorizados).
+
+Integración: Usar hooks (useCitActions) para obtener y mostrar datos.
+
+Consideraciones Finales:
+
+Roles y Permisos: Revisa cuidadosamente qué roles pueden ver métricas, gestionar tickets, crear/ver encuestas, ver resultados de encuestas y gestionar Acciones CIT. Implementa la protección en las rutas API y condicionalmente en el frontend.
+
+Flujo de Datos: Asegúrate de que los datos fluyen correctamente desde la entrada (formularios de soporte, encuestas, formularios de acción) hasta el almacenamiento, la lógica de negocio, las APIs y finalmente las interfaces de usuario (dashboards, listas, detalles).
+
+Directrices: Recuerda al equipo de soporte las "Directrices básicas" (tiempo de respuesta, guía de comunicación, registro de incidencias) que deben seguir al usar el nuevo sistema de tickets.
+
+Mejora Continua: El sistema de encuestas y las métricas de soporte son herramientas clave para la "Evaluación y mejora continua". Asegúrate de que los dashboards presenten la información de forma útil para tomar decisiones.

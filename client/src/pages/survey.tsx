@@ -97,7 +97,7 @@ export default function SurveyPage() {
   const [, navigate] = useLocation();
   
   // Obtener el ID de la encuesta de la URL
-  const [, params] = useRoute<{ id: string }>("/survey/:id");
+  const [, params] = useRoute<{ id: string }>("/encuesta/:id");
   const surveyId = params ? parseInt(params.id) : 0;
   
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -384,7 +384,7 @@ export default function SurveyPage() {
                 <p>Valoramos mucho tu opinión y tus comentarios nos ayudarán a mejorar.</p>
               </CardContent>
               <CardFooter className="flex justify-center">
-                <Button onClick={() => navigate('/surveys')}>
+                <Button onClick={() => navigate('/encuestas')}>
                   <ArrowLeftIcon className="h-4 w-4 mr-2" />
                   Volver a encuestas
                 </Button>
@@ -410,7 +410,7 @@ export default function SurveyPage() {
           <Button 
             variant="ghost" 
             size="sm" 
-            onClick={() => navigate('/surveys')}
+            onClick={() => navigate('/encuestas')}
             className="mb-4"
           >
             <ArrowLeftIcon className="h-4 w-4 mr-1" />

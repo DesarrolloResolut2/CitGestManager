@@ -55,7 +55,7 @@ export default function SurveysPage() {
 
   // Consulta para obtener encuestas activas
   const { data: surveys, isLoading } = useQuery<Survey[]>({
-    queryKey: ['/api/surveys/active'],
+    queryKey: ['/api/surveys', 'active'],
     enabled: true
   });
 
@@ -70,12 +70,12 @@ export default function SurveysPage() {
   };
 
   const handleSurveyClick = (surveyId: number) => {
-    navigate(`/survey/${surveyId}`);
+    navigate(`/encuesta/${surveyId}`);
   };
 
   const handleResultsClick = (surveyId: number) => {
     if (hasRole(['admin', 'manager'])) {
-      navigate(`/survey-results/${surveyId}`);
+      navigate(`/encuesta-resultados/${surveyId}`);
     } else {
       toast({
         title: "Acceso restringido",
@@ -109,7 +109,7 @@ export default function SurveysPage() {
             </div>
             
             {hasRole(['admin', 'manager']) && (
-              <Button onClick={() => navigate('/surveys-admin')}>
+              <Button onClick={() => navigate('/encuestas-admin')}>
                 <ClipboardListIcon className="h-4 w-4 mr-2" />
                 Administrar Encuestas
               </Button>

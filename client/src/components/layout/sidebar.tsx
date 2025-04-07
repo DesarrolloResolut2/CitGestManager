@@ -13,12 +13,6 @@ import {
   UserIcon,
   SettingsIcon,
   LogOutIcon,
-  SearchIcon,
-  MessagesSquareIcon,
-  CompassIcon,
-  PlusSquareIcon,
-  HeartIcon,
-  BookmarkIcon,
   TrendingUpIcon,
   MenuIcon
 } from "lucide-react";
@@ -184,53 +178,18 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               expanded={expanded}
             />
             
-            <NavItem 
-              href="#" 
-              icon={<SearchIcon className="h-6 w-6" />} 
-              label="Buscar" 
-              active={false}
-              onClick={onClose}
-              expanded={expanded}
-            />
+            {/* Navegación original de CITGEST */}
+            {can("governance") && (
+              <NavItem 
+                href="/governance" 
+                icon={<ScrollIcon className="h-6 w-6" />} 
+                label="Gobernanza" 
+                active={location === "/governance"} 
+                onClick={onClose}
+                expanded={expanded}
+              />
+            )}
             
-            <NavItem 
-              href="#" 
-              icon={<CompassIcon className="h-6 w-6" />} 
-              label="Explorar" 
-              active={false}
-              onClick={onClose}
-              expanded={expanded}
-            />
-            
-            <NavItem 
-              href="#" 
-              icon={<MessagesSquareIcon className="h-6 w-6" />} 
-              label="Mensajes" 
-              active={false}
-              onClick={onClose}
-              expanded={expanded}
-              badge="3"
-            />
-            
-            <NavItem 
-              href="#" 
-              icon={<HeartIcon className="h-6 w-6" />} 
-              label="Notificaciones" 
-              active={false}
-              onClick={onClose}
-              expanded={expanded}
-            />
-            
-            <NavItem 
-              href="#" 
-              icon={<PlusSquareIcon className="h-6 w-6" />} 
-              label="Crear" 
-              active={false}
-              onClick={onClose}
-              expanded={expanded}
-            />
-            
-            {/* Solo mostrar estos ítems si hay permisos específicos */}
             {can("projects") && (
               <NavItem 
                 href="/proyectos" 
@@ -264,12 +223,34 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               />
             )}
             
+            {can("evaluation") && (
+              <NavItem 
+                href="/evaluation" 
+                icon={<BarChart3Icon className="h-6 w-6" />} 
+                label="Evaluación" 
+                active={location === "/evaluation"} 
+                onClick={onClose}
+                expanded={expanded}
+              />
+            )}
+            
             {can("documents") && (
               <NavItem 
                 href="/documentos" 
                 icon={<FileTextIcon className="h-6 w-6" />} 
                 label="Documentos" 
                 active={location === "/documentos"} 
+                onClick={onClose}
+                expanded={expanded}
+              />
+            )}
+            
+            {can("support") && (
+              <NavItem 
+                href="/support" 
+                icon={<ClipboardListIcon className="h-6 w-6" />} 
+                label="Soporte" 
+                active={location === "/support"} 
                 onClick={onClose}
                 expanded={expanded}
               />
@@ -293,14 +274,24 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             />
           </div>
 
-          {/* Footer - Toggle y Menú */}
+          {/* Footer - Toggle para expandir/colapsar */}
           <div className="mt-auto">
             <NavItem 
               href="#" 
               icon={<MenuIcon className="h-6 w-6" />} 
-              label="Más" 
+              label="Colapsar menú" 
               active={false}
               onClick={() => setExpanded(!expanded)}
+              expanded={expanded}
+            />
+            
+            {/* Botón de cierre de sesión */}
+            <NavItem 
+              href="#" 
+              icon={<LogOutIcon className="h-6 w-6" />} 
+              label="Cerrar sesión" 
+              active={false}
+              onClick={handleLogout}
               expanded={expanded}
             />
           </div>

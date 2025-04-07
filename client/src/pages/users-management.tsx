@@ -142,7 +142,9 @@ export default function UsersManagement() {
   } = useQuery({
     queryKey: ['/api/users'],
     queryFn: async () => {
-      const data = await apiRequest('/api/users') as User[];
+      const response = await apiRequest('GET', '/api/users');
+      const data = await response.json();
+      console.log("Datos de usuarios cargados:", data);
       return data || [];
     },
   });
@@ -154,7 +156,9 @@ export default function UsersManagement() {
   } = useQuery({
     queryKey: ['/api/cit-centers'],
     queryFn: async () => {
-      const data = await apiRequest('/api/cit-centers') as CITCenter[];
+      const response = await apiRequest('GET', '/api/cit-centers');
+      const data = await response.json();
+      console.log("Datos de centros CIT cargados:", data);
       return data || [];
     },
   });
@@ -165,7 +169,9 @@ export default function UsersManagement() {
   // Mutación para crear usuarios
   const createUserMutation = useMutation({
     mutationFn: async (data: Omit<UserCreateValues, "confirmPassword">) => {
-      return await apiRequest('/api/users', { method: 'POST', data: data } as any);
+      console.log("Enviando datos para crear usuario:", data);
+      const response = await apiRequest('POST', '/api/users', data);
+      return await response.json();
     },
     onSuccess: () => {
       toast({
@@ -188,7 +194,9 @@ export default function UsersManagement() {
   // Mutación para actualizar usuarios
   const updateUserMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number, data: Partial<UserEditValues> }) => {
-      return await apiRequest(`/api/users/${id}`, { method: 'PATCH', data: data } as any);
+      console.log("Enviando datos para actualizar usuario:", { id, data });
+      const response = await apiRequest('PATCH', `/api/users/${id}`, data);
+      return await response.json();
     },
     onSuccess: () => {
       toast({
@@ -254,7 +262,7 @@ export default function UsersManagement() {
   // Función auxiliar para obtener el nombre del Centro CIT basado en el ID
   const getCITCenterName = (citCenterId: number | null) => {
     if (!citCenterId) return "No asignado";
-    const center = citCenters.find(c => c.id === citCenterId);
+    const center = citCenters.find((c: CITCenter) => c.id === citCenterId);
     return center ? center.name : "Desconocido";
   };
 

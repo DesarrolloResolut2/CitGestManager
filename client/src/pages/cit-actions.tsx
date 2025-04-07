@@ -409,9 +409,11 @@ export default function CitActionsPage() {
                   <CardHeader className="pb-2">
                     <div className="flex justify-between items-start">
                       <div>
-                        <CardTitle className="text-lg">{action.title}</CardTitle>
+                        <CardTitle className="text-lg">{action.title || "Sin título"}</CardTitle>
                         <CardDescription>
-                          {format(new Date(action.startDate), "dd MMMM yyyy", { locale: es })}
+                          {action.startDate 
+                            ? format(new Date(action.startDate), "dd MMMM yyyy", { locale: es })
+                            : "Fecha no especificada"}
                         </CardDescription>
                       </div>
                       <Badge variant="outline" className="ml-2">
@@ -425,18 +427,18 @@ export default function CitActionsPage() {
                       <div>
                         <h4 className="text-sm font-medium">Objetivo:</h4>
                         <p className="text-sm text-muted-foreground">
-                          {action.objective.length > 100 
+                          {action.objective && action.objective.length > 100 
                             ? `${action.objective.substring(0, 100)}...` 
-                            : action.objective}
+                            : action.objective || "No especificado"}
                         </p>
                       </div>
                       
                       <div>
                         <h4 className="text-sm font-medium">Participantes:</h4>
                         <p className="text-sm text-muted-foreground">
-                          {action.participants.length > 80 
+                          {action.participants && action.participants.length > 80 
                             ? `${action.participants.substring(0, 80)}...` 
-                            : action.participants}
+                            : action.participants || "No especificado"}
                         </p>
                       </div>
                     </div>

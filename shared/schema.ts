@@ -2,22 +2,6 @@ import { pgTable, text, serial, integer, boolean, timestamp, foreignKey, varchar
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-// Usuarios y autenticación
-export const users = pgTable("users", {
-  id: serial("id").primaryKey(),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
-  fullName: text("full_name").notNull(),
-  email: text("email").notNull().unique(),
-  role: text("role").notNull().default("user"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
-
-export const insertUserSchema = createInsertSchema(users).omit({
-  id: true,
-  createdAt: true,
-});
-
 // Centros CIT (Directorio)
 export const citCenters = pgTable("cit_centers", {
   id: serial("id").primaryKey(),
@@ -44,6 +28,23 @@ export const citCenters = pgTable("cit_centers", {
 });
 
 export const insertCitCenterSchema = createInsertSchema(citCenters).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Usuarios y autenticación
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  username: text("username").notNull().unique(),
+  password: text("password").notNull(),
+  fullName: text("full_name").notNull(),
+  email: text("email").notNull().unique(),
+  role: text("role").notNull().default("user"),
+  citCenterId: integer("cit_center_id").references(() => citCenters.id), // Centro CIT al que está vinculado el usuario
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
   createdAt: true,
 });
@@ -216,40 +217,6 @@ export const insertMunicipalitySchema = createInsertSchema(municipalities).omit(
   id: true,
 });
 
-// Tipos para uso en el frontend
-export type User = typeof users.$inferSelect;
-export type InsertUser = z.infer<typeof insertUserSchema>;
-
-export type CITCenter = typeof citCenters.$inferSelect;
-export type InsertCITCenter = z.infer<typeof insertCitCenterSchema>;
-
-export type CITCenterTeamMember = typeof citCenterTeamMembers.$inferSelect;
-export type InsertCITCenterTeamMember = z.infer<typeof insertCitCenterTeamMemberSchema>;
-
-export type CITCenterAlliance = typeof citCenterAlliances.$inferSelect;
-export type InsertCITCenterAlliance = z.infer<typeof insertCitCenterAllianceSchema>;
-
-export type CITCenterWorkLine = typeof citCenterWorkLines.$inferSelect;
-export type InsertCITCenterWorkLine = z.infer<typeof insertCitCenterWorkLineSchema>;
-
-export type Document = typeof documents.$inferSelect;
-export type InsertDocument = z.infer<typeof insertDocumentSchema>;
-
-export type Stakeholder = typeof stakeholders.$inferSelect;
-export type InsertStakeholder = z.infer<typeof insertStakeholderSchema>;
-
-export type Project = typeof projects.$inferSelect;
-export type InsertProject = z.infer<typeof insertProjectSchema>;
-
-export type Event = typeof events.$inferSelect;
-export type InsertEvent = z.infer<typeof insertEventSchema>;
-
-export type EventRegistration = typeof eventRegistrations.$inferSelect;
-export type InsertEventRegistration = z.infer<typeof insertEventRegistrationSchema>;
-
-export type Municipality = typeof municipalities.$inferSelect;
-export type InsertMunicipality = z.infer<typeof insertMunicipalitySchema>;
-
 // Sistema de Atención al Usuario (Tickets de Soporte)
 export const supportTickets = pgTable("support_tickets", {
   id: serial("id").primaryKey(),
@@ -354,6 +321,40 @@ export const insertCitActionSchema = createInsertSchema(citActions).omit({
   createdAt: true,
   updatedAt: true,
 });
+
+// Tipos para uso en el frontend
+export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;
+
+export type CITCenter = typeof citCenters.$inferSelect;
+export type InsertCITCenter = z.infer<typeof insertCitCenterSchema>;
+
+export type CITCenterTeamMember = typeof citCenterTeamMembers.$inferSelect;
+export type InsertCITCenterTeamMember = z.infer<typeof insertCitCenterTeamMemberSchema>;
+
+export type CITCenterAlliance = typeof citCenterAlliances.$inferSelect;
+export type InsertCITCenterAlliance = z.infer<typeof insertCitCenterAllianceSchema>;
+
+export type CITCenterWorkLine = typeof citCenterWorkLines.$inferSelect;
+export type InsertCITCenterWorkLine = z.infer<typeof insertCitCenterWorkLineSchema>;
+
+export type Document = typeof documents.$inferSelect;
+export type InsertDocument = z.infer<typeof insertDocumentSchema>;
+
+export type Stakeholder = typeof stakeholders.$inferSelect;
+export type InsertStakeholder = z.infer<typeof insertStakeholderSchema>;
+
+export type Project = typeof projects.$inferSelect;
+export type InsertProject = z.infer<typeof insertProjectSchema>;
+
+export type Event = typeof events.$inferSelect;
+export type InsertEvent = z.infer<typeof insertEventSchema>;
+
+export type EventRegistration = typeof eventRegistrations.$inferSelect;
+export type InsertEventRegistration = z.infer<typeof insertEventRegistrationSchema>;
+
+export type Municipality = typeof municipalities.$inferSelect;
+export type InsertMunicipality = z.infer<typeof insertMunicipalitySchema>;
 
 // Tipos adicionales para los nuevos modelos
 export type SupportTicket = typeof supportTickets.$inferSelect;

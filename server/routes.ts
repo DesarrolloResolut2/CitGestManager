@@ -2,12 +2,25 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth } from "./auth";
+import { scrypt, randomBytes, timingSafeEqual } from "crypto";
+import { promisify } from "util";
+
+// Importing hashPassword function from auth.ts 
+// We're reimplementing it here to avoid circular dependencies
+const scryptAsync = promisify(scrypt);
+
+async function hashPassword(password: string) {
+  const salt = randomBytes(16).toString("hex");
+  const buf = (await scryptAsync(password, salt, 64)) as Buffer;
+  return `${buf.toString("hex")}.${salt}`;
+}
 import { 
   insertDocumentSchema, insertProjectSchema, insertEventSchema, 
   insertEventRegistrationSchema, insertStakeholderSchema, 
   insertCitCenterSchema, insertMunicipalitySchema,
   insertSupportTicketSchema, insertSurveySchema, insertSurveyQuestionSchema,
-  insertSurveyResponseSchema, insertSurveyAnswerSchema, insertCitActionSchema
+  insertSurveyResponseSchema, insertSurveyAnswerSchema, insertCitActionSchema,
+  insertUserSchema
 } from "@shared/schema";
 import { ZodError } from "zod";
 import { fromZodError } from "zod-validation-error";
@@ -936,6 +949,111 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       res.status(200).json({ message: "Acción CIT eliminada correctamente" });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // =========================================
+  // NUEVAS RUTAS: GESTIÓN DE USUARIOS
+  // =========================================
+
+  // Obtener todos los usuarios (sólo admin)
+  app.get("/api/users", requireAdmin, async (req, res, next) => {
+    try {
+      const users = await storage.getAllUsers();
+      // Eliminar las contraseñas de la respuesta
+      const safeUsers = users.map(user => {
+        const { password, ...userWithoutPassword } = user;
+        return userWithoutPassword;
+      });
+      res.json(safeUsers);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Obtener un usuario por ID (sólo admin)
+  app.get("/api/users/:id", requireAdmin, async (req, res, next) => {
+    try {
+      const user = await storage.getUser(Number(req.params.id));
+      if (!user) {
+        return res.status(404).json({ message: "Usuario no encontrado" });
+      }
+      // Eliminar la contraseña de la respuesta
+      const { password, ...userWithoutPassword } = user;
+      res.json(userWithoutPassword);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Obtener usuarios por centro CIT (sólo admin)
+  app.get("/api/cit-centers/:id/users", requireAdmin, async (req, res, next) => {
+    try {
+      const users = await storage.getUsersByCITCenter(Number(req.params.id));
+      // Eliminar las contraseñas de la respuesta
+      const safeUsers = users.map(user => {
+        const { password, ...userWithoutPassword } = user;
+        return userWithoutPassword;
+      });
+      res.json(safeUsers);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Crear un nuevo usuario (sólo admin)
+  app.post("/api/users", requireAdmin, validateRequest(insertUserSchema), async (req, res, next) => {
+    try {
+      // Verificar si el nombre de usuario ya existe
+      const existingUser = await storage.getUserByUsername(req.body.username);
+      if (existingUser) {
+        return res.status(400).json({ message: "El nombre de usuario ya existe" });
+      }
+
+      // Hashear la contraseña (usando la función de auth.ts)
+      const hashedPassword = await hashPassword(req.body.password);
+
+      // Crear el usuario con contraseña hasheada
+      const user = await storage.createUser({
+        ...req.body,
+        password: hashedPassword
+      });
+
+      // Eliminar la contraseña de la respuesta
+      const { password, ...userWithoutPassword } = user;
+      res.status(201).json(userWithoutPassword);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Actualizar un usuario existente (sólo admin)
+  app.patch("/api/users/:id", requireAdmin, async (req, res, next) => {
+    try {
+      const userId = Number(req.params.id);
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: "Usuario no encontrado" });
+      }
+
+      // Si se actualiza la contraseña, hashearla
+      let userData = { ...req.body };
+      if (userData.password) {
+        userData.password = await hashPassword(userData.password);
+      }
+      
+      // Actualizar el usuario
+      const updatedUser = await storage.updateUser(userId, userData);
+      if (!updatedUser) {
+        return res.status(500).json({ message: "Error al actualizar el usuario" });
+      }
+      
+      // Eliminar la contraseña de la respuesta
+      const { password, ...userWithoutPassword } = updatedUser;
+      res.json(userWithoutPassword);
     } catch (error) {
       next(error);
     }

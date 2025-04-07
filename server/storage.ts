@@ -31,6 +31,9 @@ export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  getAllUsers(): Promise<User[]>;
+  getUsersByCITCenter(citCenterId: number): Promise<User[]>;
+  updateUser(id: number, userData: Partial<InsertUser>): Promise<User | undefined>;
   
   // Centros CIT
   getCITCenters(): Promise<CITCenter[]>;
@@ -252,10 +255,40 @@ export class MemStorage implements IStorage {
       ...insertUser, 
       id,
       createdAt: now,
+      citCenterId: insertUser.citCenterId || null, // Centro CIT asociado (opcional)
       role: insertUser.role || 'user' // Valor por defecto
     };
     this.usersMap.set(id, user);
     return user;
+  }
+  
+  async getAllUsers(): Promise<User[]> {
+    return Array.from(this.usersMap.values());
+  }
+  
+  async getUsersByCITCenter(citCenterId: number): Promise<User[]> {
+    return Array.from(this.usersMap.values())
+      .filter(user => user.citCenterId === citCenterId);
+  }
+  
+  async updateUser(id: number, userData: Partial<InsertUser>): Promise<User | undefined> {
+    const existingUser = this.usersMap.get(id);
+    if (!existingUser) return undefined;
+    
+    // Crear un nuevo objeto de usuario con los campos actualizados
+    const updatedUser: User = {
+      ...existingUser,
+      // Actualizar solo los campos proporcionados
+      username: userData.username !== undefined ? userData.username : existingUser.username,
+      password: userData.password !== undefined ? userData.password : existingUser.password,
+      fullName: userData.fullName !== undefined ? userData.fullName : existingUser.fullName,
+      email: userData.email !== undefined ? userData.email : existingUser.email,
+      role: userData.role !== undefined ? userData.role : existingUser.role,
+      citCenterId: userData.citCenterId !== undefined ? userData.citCenterId : existingUser.citCenterId
+    };
+    
+    this.usersMap.set(id, updatedUser);
+    return updatedUser;
   }
   
   // Implementación de centros CIT

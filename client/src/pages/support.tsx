@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
+import { Badge } from "@/components/ui/badge";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { queryClient, apiRequest } from "@/lib/queryClient";
 import { 
   HelpCircleIcon, 
   FileQuestionIcon, 
@@ -17,8 +28,82 @@ import {
   MailIcon,
   PhoneIcon,
   SendIcon,
-  SearchIcon
+  SearchIcon,
+  TicketIcon,
+  ClipboardCheckIcon,
+  AlertCircleIcon,
+  CheckCircleIcon,
+  TimerIcon,
+  ClockIcon
 } from "lucide-react";
+
+// Esquema Zod para el formulario de ticket de soporte
+const supportTicketSchema = z.object({
+  contactInfo: z.string().email("Debe proporcionar un correo electrónico válido"),
+  channel: z.enum(["app_form", "email", "chat", "phone_call", "other"], {
+    required_error: "Por favor seleccione un canal de contacto",
+  }),
+  query: z.string().min(10, "La consulta debe tener al menos 10 caracteres"),
+  status: z.enum(["nuevo", "asignado", "en_progreso", "en_espera_usuario", "resuelto", "cerrado"])
+    .default("nuevo").optional(),
+});
+
+// Tipos para los datos del ticket y respuesta de la API
+type SupportTicket = {
+  id: number;
+  ticketId: string;
+  contactInfo: string;
+  channel: string;
+  query: string;
+  status: string;
+  createdAt: string;
+  firstResponseAt: string | null;
+  resolvedAt: string | null;
+  firstContactResolution: boolean;
+  assignedTo: number | null;
+  resolutionNotes: string | null;
+  tags: string[];
+};
+
+// Función para obtener el color del badge según el estado del ticket
+const getStatusColor = (status: string) => {
+  switch (status) {
+    case 'nuevo':
+      return 'bg-blue-100 text-blue-800';
+    case 'asignado':
+      return 'bg-purple-100 text-purple-800';
+    case 'en_progreso':
+      return 'bg-yellow-100 text-yellow-800';
+    case 'en_espera_usuario':
+      return 'bg-orange-100 text-orange-800';
+    case 'resuelto':
+      return 'bg-green-100 text-green-800';
+    case 'cerrado':
+      return 'bg-gray-100 text-gray-800';
+    default:
+      return 'bg-gray-100 text-gray-800';
+  }
+};
+
+// Función para obtener el nombre legible del estado del ticket
+const getStatusName = (status: string) => {
+  switch (status) {
+    case 'nuevo':
+      return 'Nuevo';
+    case 'asignado':
+      return 'Asignado';
+    case 'en_progreso':
+      return 'En progreso';
+    case 'en_espera_usuario':
+      return 'Esperando tu respuesta';
+    case 'resuelto':
+      return 'Resuelto';
+    case 'cerrado':
+      return 'Cerrado';
+    default:
+      return status;
+  }
+};
 
 // Lista de preguntas frecuentes
 const faqs = [
@@ -59,6 +144,104 @@ const faqs = [
 export default function Support() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [ticketCreated, setTicketCreated] = useState<SupportTicket | null>(null);
+  const [viewTicket, setViewTicket] = useState<string>("");
+  const { user } = useAuth();
+  const { toast } = useToast();
+  
+  // Formulario de ticket con zod validation
+  const form = useForm<z.infer<typeof supportTicketSchema>>({
+    resolver: zodResolver(supportTicketSchema),
+    defaultValues: {
+      contactInfo: user?.email || "",
+      channel: "app_form",
+      query: "",
+      status: "nuevo"
+    },
+  });
+  
+  // Actualizar el email si el usuario inicia sesión
+  useEffect(() => {
+    if (user?.email) {
+      form.setValue("contactInfo", user.email);
+    }
+  }, [user, form]);
+
+  // Crear un ticket
+  const createTicketMutation = useMutation<
+    SupportTicket, 
+    Error, 
+    z.infer<typeof supportTicketSchema>
+  >({
+    mutationFn: async (data) => {
+      const response = await fetch('/api/support/tickets', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+      
+      if (!response.ok) {
+        throw new Error('Error al crear el ticket');
+      }
+      
+      const result = await response.json();
+      return result as SupportTicket;
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Ticket creado correctamente",
+        description: `Tu número de ticket es: ${data.ticketId}`,
+      });
+      setTicketCreated(data);
+      form.reset();
+    },
+    onError: (error) => {
+      toast({
+        variant: "destructive",
+        title: "Error al crear el ticket",
+        description: "Ha ocurrido un error. Por favor intenta nuevamente.",
+      });
+    }
+  });
+
+  // Consultar un ticket
+  const { data: ticketData, isLoading: isLoadingTicket } = useQuery<SupportTicket>({
+    queryKey: ['/api/support/tickets/code', viewTicket],
+    queryFn: async () => {
+      if (!viewTicket.trim()) {
+        return null;
+      }
+      const response = await fetch(`/api/support/tickets/code/${viewTicket}`);
+      if (!response.ok) {
+        throw new Error('Error al consultar el ticket');
+      }
+      return response.json();
+    },
+    enabled: viewTicket.length > 0,
+  });
+  
+  // Función para enviar formulario
+  const onSubmit = async (data: z.infer<typeof supportTicketSchema>) => {
+    createTicketMutation.mutate(data);
+  };
+
+  // Manejar búsqueda de ticket
+  const handleTicketSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Solo intentar buscar si hay un código de ticket ingresado
+    if (viewTicket.trim().length > 0) {
+      // El query se activará automáticamente
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Código de ticket requerido",
+        description: "Por favor, ingrese un código de ticket válido",
+      });
+    }
+  };
   
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
@@ -131,41 +314,315 @@ export default function Support() {
             <TabsContent value="contact">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="md:col-span-2">
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Contacta con Soporte</CardTitle>
-                      <CardDescription>Rellena el formulario y te responderemos lo antes posible</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <form className="space-y-4">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                          <div className="space-y-2">
-                            <Label htmlFor="name">Nombre completo</Label>
-                            <Input id="name" placeholder="Introduce tu nombre" />
-                          </div>
-                          <div className="space-y-2">
-                            <Label htmlFor="email">Correo electrónico</Label>
-                            <Input id="email" type="email" placeholder="correo@ejemplo.com" />
-                          </div>
-                        </div>
-                        
-                        <div className="space-y-2">
-                          <Label htmlFor="subject">Asunto</Label>
-                          <Input id="subject" placeholder="Describe brevemente tu consulta" />
-                        </div>
-                        
-                        <div className="space-y-2">
-                          <Label htmlFor="message">Mensaje</Label>
-                          <Textarea id="message" placeholder="Describe detalladamente tu consulta o problema" rows={5} />
-                        </div>
-                        
-                        <Button className="w-full sm:w-auto">
-                          <SendIcon className="h-4 w-4 mr-2" />
-                          Enviar mensaje
-                        </Button>
-                      </form>
-                    </CardContent>
-                  </Card>
+                  <Tabs defaultValue="createTicket">
+                    <TabsList className="mb-4">
+                      <TabsTrigger value="createTicket">Crear ticket de soporte</TabsTrigger>
+                      <TabsTrigger value="checkTicket">Consultar estado</TabsTrigger>
+                    </TabsList>
+                    
+                    {/* Crear nuevo ticket */}
+                    <TabsContent value="createTicket">
+                      {!ticketCreated ? (
+                        <Card>
+                          <CardHeader>
+                            <CardTitle>Contacta con Soporte</CardTitle>
+                            <CardDescription>
+                              Rellena el formulario y te responderemos lo antes posible. Recibirás un código de seguimiento para consultar el estado.
+                            </CardDescription>
+                          </CardHeader>
+                          <CardContent>
+                            <Form {...form}>
+                              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                                <FormField
+                                  control={form.control}
+                                  name="contactInfo"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <FormLabel>Correo electrónico</FormLabel>
+                                      <FormControl>
+                                        <Input
+                                          placeholder="correo@ejemplo.com"
+                                          type="email"
+                                          {...field}
+                                        />
+                                      </FormControl>
+                                      <FormDescription>
+                                        Te enviaremos actualizaciones sobre tu solicitud a este correo.
+                                      </FormDescription>
+                                      <FormMessage />
+                                    </FormItem>
+                                  )}
+                                />
+                                
+                                <FormField
+                                  control={form.control}
+                                  name="channel"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <FormLabel>Canal de contacto preferido</FormLabel>
+                                      <Select
+                                        onValueChange={field.onChange}
+                                        defaultValue={field.value}
+                                      >
+                                        <FormControl>
+                                          <SelectTrigger>
+                                            <SelectValue placeholder="Selecciona un canal" />
+                                          </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                          <SelectItem value="app_form">Formulario web</SelectItem>
+                                          <SelectItem value="email">Correo electrónico</SelectItem>
+                                          <SelectItem value="chat">Chat en línea</SelectItem>
+                                          <SelectItem value="phone_call">Llamada telefónica</SelectItem>
+                                          <SelectItem value="other">Otro</SelectItem>
+                                        </SelectContent>
+                                      </Select>
+                                      <FormDescription>
+                                        Indícanos cómo prefieres que te contactemos.
+                                      </FormDescription>
+                                      <FormMessage />
+                                    </FormItem>
+                                  )}
+                                />
+                                
+                                <FormField
+                                  control={form.control}
+                                  name="query"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <FormLabel>Consulta</FormLabel>
+                                      <FormControl>
+                                        <Textarea
+                                          placeholder="Describe detalladamente tu consulta o problema..."
+                                          rows={5}
+                                          {...field}
+                                        />
+                                      </FormControl>
+                                      <FormMessage />
+                                    </FormItem>
+                                  )}
+                                />
+                                
+                                <Button 
+                                  type="submit" 
+                                  className="w-full md:w-auto"
+                                  disabled={createTicketMutation.isPending}
+                                >
+                                  {createTicketMutation.isPending ? (
+                                    <>Enviando...</>
+                                  ) : (
+                                    <>
+                                      <TicketIcon className="h-4 w-4 mr-2" />
+                                      Enviar solicitud
+                                    </>
+                                  )}
+                                </Button>
+                              </form>
+                            </Form>
+                          </CardContent>
+                        </Card>
+                      ) : (
+                        <Card>
+                          <CardHeader>
+                            <div className="mb-2 flex justify-center">
+                              <div className="rounded-full bg-green-100 p-3">
+                                <CheckCircleIcon className="h-8 w-8 text-green-600" />
+                              </div>
+                            </div>
+                            <CardTitle className="text-center">Solicitud Enviada Correctamente</CardTitle>
+                            <CardDescription className="text-center">
+                              Gracias por contactar con nosotros. Hemos recibido tu solicitud y te responderemos lo antes posible.
+                            </CardDescription>
+                          </CardHeader>
+                          <CardContent>
+                            <div className="border rounded-lg p-4 mb-4 bg-muted/30">
+                              <div className="space-y-2">
+                                <div className="grid grid-cols-3">
+                                  <span className="text-sm font-medium">Código de ticket:</span>
+                                  <span className="text-sm col-span-2 font-bold">{ticketCreated.ticketId}</span>
+                                </div>
+                                <div className="grid grid-cols-3">
+                                  <span className="text-sm font-medium">Estado:</span>
+                                  <span className="col-span-2">
+                                    <Badge className={getStatusColor(ticketCreated.status)}>
+                                      {getStatusName(ticketCreated.status)}
+                                    </Badge>
+                                  </span>
+                                </div>
+                                <div className="grid grid-cols-3">
+                                  <span className="text-sm font-medium">Fecha de creación:</span>
+                                  <span className="text-sm col-span-2">
+                                    {new Date(ticketCreated.createdAt).toLocaleDateString('es-ES', {
+                                      day: '2-digit', 
+                                      month: '2-digit', 
+                                      year: 'numeric', 
+                                      hour: '2-digit', 
+                                      minute: '2-digit'
+                                    })}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                            
+                            <div className="text-center space-y-4">
+                              <p className="text-sm text-muted-foreground">
+                                Guarda este código para hacer seguimiento a tu solicitud. También hemos enviado esta información a tu correo electrónico.
+                              </p>
+                              
+                              <Button variant="outline" onClick={() => setTicketCreated(null)}>
+                                Crear nueva solicitud
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      )}
+                    </TabsContent>
+                    
+                    {/* Consultar ticket */}
+                    <TabsContent value="checkTicket">
+                      <Card>
+                        <CardHeader>
+                          <CardTitle>Consulta el estado de tu solicitud</CardTitle>
+                          <CardDescription>
+                            Introduce el código de ticket que recibiste al crear tu solicitud.
+                          </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                          <form onSubmit={handleTicketSearch} className="space-y-4">
+                            <div className="flex space-x-2">
+                              <Input
+                                placeholder="Ej: CITGS-1234"
+                                value={viewTicket}
+                                onChange={(e) => setViewTicket(e.target.value)}
+                                className="flex-1"
+                              />
+                              <Button type="submit">
+                                <SearchIcon className="h-4 w-4 mr-2" />
+                                Buscar
+                              </Button>
+                            </div>
+                          </form>
+                          
+                          {viewTicket && isLoadingTicket && (
+                            <div className="text-center py-8">
+                              <p>Cargando información del ticket...</p>
+                            </div>
+                          )}
+                          
+                          {viewTicket && !isLoadingTicket && !ticketData && (
+                            <div className="text-center py-8">
+                              <AlertCircleIcon className="h-12 w-12 text-orange-400 mx-auto mb-4" />
+                              <h3 className="text-lg font-medium mb-1">Ticket no encontrado</h3>
+                              <p className="text-muted-foreground">
+                                No encontramos ningún ticket con el código {viewTicket}. Por favor, verifica el código e inténtalo de nuevo.
+                              </p>
+                            </div>
+                          )}
+                          
+                          {viewTicket && !isLoadingTicket && ticketData && (
+                            <div className="mt-6 space-y-6">
+                              <div className="border rounded-lg overflow-hidden">
+                                <div className="bg-muted/30 px-4 py-3 border-b">
+                                  <div className="flex items-center justify-between">
+                                    <h3 className="font-medium">Detalles del ticket</h3>
+                                    <Badge className={getStatusColor(ticketData.status)}>
+                                      {getStatusName(ticketData.status)}
+                                    </Badge>
+                                  </div>
+                                </div>
+                                <div className="p-4 space-y-3">
+                                  <div className="grid grid-cols-3 gap-1">
+                                    <span className="text-sm font-medium">Código:</span>
+                                    <span className="text-sm col-span-2">{ticketData.ticketId}</span>
+                                  </div>
+                                  <div className="grid grid-cols-3 gap-1">
+                                    <span className="text-sm font-medium">Creado:</span>
+                                    <span className="text-sm col-span-2">
+                                      {new Date(ticketData.createdAt).toLocaleDateString('es-ES', {
+                                        day: '2-digit', 
+                                        month: '2-digit', 
+                                        year: 'numeric', 
+                                        hour: '2-digit', 
+                                        minute: '2-digit'
+                                      })}
+                                    </span>
+                                  </div>
+                                  {ticketData.firstResponseAt && (
+                                    <div className="grid grid-cols-3 gap-1">
+                                      <span className="text-sm font-medium">Primera respuesta:</span>
+                                      <span className="text-sm col-span-2">
+                                        {new Date(ticketData.firstResponseAt).toLocaleDateString('es-ES', {
+                                          day: '2-digit', 
+                                          month: '2-digit', 
+                                          year: 'numeric', 
+                                          hour: '2-digit', 
+                                          minute: '2-digit'
+                                        })}
+                                      </span>
+                                    </div>
+                                  )}
+                                  {ticketData.resolvedAt && (
+                                    <div className="grid grid-cols-3 gap-1">
+                                      <span className="text-sm font-medium">Resuelto:</span>
+                                      <span className="text-sm col-span-2">
+                                        {new Date(ticketData.resolvedAt).toLocaleDateString('es-ES', {
+                                          day: '2-digit', 
+                                          month: '2-digit', 
+                                          year: 'numeric', 
+                                          hour: '2-digit', 
+                                          minute: '2-digit'
+                                        })}
+                                      </span>
+                                    </div>
+                                  )}
+                                  <Separator />
+                                  <div className="space-y-2">
+                                    <span className="text-sm font-medium">Consulta:</span>
+                                    <p className="text-sm whitespace-pre-wrap bg-muted/30 p-3 rounded">
+                                      {ticketData.query}
+                                    </p>
+                                  </div>
+                                  {ticketData.resolutionNotes && (
+                                    <div className="space-y-2">
+                                      <span className="text-sm font-medium">Notas de resolución:</span>
+                                      <p className="text-sm whitespace-pre-wrap bg-green-50 p-3 rounded border border-green-100">
+                                        {ticketData.resolutionNotes}
+                                      </p>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                              
+                              {ticketData.status === "resuelto" && (
+                                <div className="flex justify-center">
+                                  <Button variant="ghost" onClick={() => setViewTicket("")}>
+                                    Cerrar detalles
+                                  </Button>
+                                </div>
+                              )}
+                              
+                              {ticketData.status === "en_espera_usuario" && (
+                                <Card className="border-orange-200 bg-orange-50">
+                                  <CardContent className="p-4">
+                                    <div className="flex items-start">
+                                      <AlertCircleIcon className="h-5 w-5 text-orange-500 mr-2 flex-shrink-0 mt-0.5" />
+                                      <div>
+                                        <h4 className="font-medium text-orange-800">Se requiere tu atención</h4>
+                                        <p className="text-sm text-orange-700">
+                                          Nuestro equipo de soporte está esperando información adicional de tu parte.
+                                          Por favor, responde al correo electrónico que te hemos enviado.
+                                        </p>
+                                      </div>
+                                    </div>
+                                  </CardContent>
+                                </Card>
+                              )}
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+                    </TabsContent>
+                  </Tabs>
                 </div>
                 
                 <div>
@@ -193,6 +650,14 @@ export default function Support() {
                       </div>
                       
                       <Separator />
+                      
+                      <div>
+                        <h3 className="font-medium flex items-center">
+                          <ClockIcon className="h-4 w-4 text-primary mr-2" />
+                          Tiempo de respuesta
+                        </h3>
+                        <p className="text-sm text-neutral-600 mt-1">Respondemos en menos de 24 horas en días laborables.</p>
+                      </div>
                       
                       <div>
                         <h3 className="font-medium flex items-center">

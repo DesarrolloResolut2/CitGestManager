@@ -27,7 +27,7 @@ function Router() {
       <ProtectedRoute path="/eventos" component={Events} requiredModule="events" />
       <ProtectedRoute path="/evaluacion" component={Evaluation} requiredModule="evaluation" />
       <ProtectedRoute path="/documentos" component={Documents} requiredModule="documents" />
-      <ProtectedRoute path="/soporte" component={Support} requiredModule="support" />
+      <Route path="/soporte" component={Support} />
       <Route path="/auth" component={AuthPage} />
       <Route component={NotFound} />
     </Switch>

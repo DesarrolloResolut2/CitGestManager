@@ -235,16 +235,14 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 />
               )}
               
-              {/* Soporte - accesible para todos los usuarios autenticados */}
-              {can("support") && (
-                <NavItem 
-                  href="/soporte" 
-                  icon={<HelpCircleIcon className="h-4 w-4" />} 
-                  label="Soporte" 
-                  active={location === "/soporte"} 
-                  onClick={onClose}
-                />
-              )}
+              {/* Soporte - accesible para todos, autenticados o no */}
+              <NavItem 
+                href="/soporte" 
+                icon={<HelpCircleIcon className="h-4 w-4" />} 
+                label="Soporte" 
+                active={location === "/soporte"} 
+                onClick={onClose}
+              />
 
               {/* Mostrar sección de administración solo para admin y manager */}
               {(userRole === "admin" || userRole === "manager") && (

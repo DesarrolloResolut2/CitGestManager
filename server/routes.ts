@@ -2,9 +2,21 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth } from "./auth";
-import { insertDocumentSchema, insertProjectSchema, insertEventSchema, insertEventRegistrationSchema, insertStakeholderSchema, insertCitCenterSchema, insertMunicipalitySchema } from "@shared/schema";
+import { 
+  insertDocumentSchema, insertProjectSchema, insertEventSchema, 
+  insertEventRegistrationSchema, insertStakeholderSchema, 
+  insertCitCenterSchema, insertMunicipalitySchema,
+  insertSupportTicketSchema, insertSurveySchema, insertSurveyQuestionSchema,
+  insertSurveyResponseSchema, insertSurveyAnswerSchema, insertCitActionSchema
+} from "@shared/schema";
 import { ZodError } from "zod";
 import { fromZodError } from "zod-validation-error";
+import { 
+  calculateResponseTimeMetrics, calculateFCRMetrics, calculateTicketsByChannel 
+} from "./supportLogic";
+import { 
+  getSurveyResults, calculateNPS, calculateOverallSatisfaction 
+} from "./surveyLogic";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Configurar autenticación
@@ -20,7 +32,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Middleware para validar rol de administrador
   const requireAdmin = (req: any, res: any, next: any) => {
-    if (!req.isAuthenticated() || req.user.role !== "admin") {
+    if (!req.isAuthenticated() || !req.user || req.user.role !== "admin") {
       return res.status(403).json({ message: "Permisos insuficientes" });
     }
     next();
@@ -472,6 +484,458 @@ export async function registerRoutes(app: Express): Promise<Server> {
         activeStakeholders,
         citCentersCount: centers.length
       });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // =========================================
+  // NUEVAS RUTAS: SISTEMA DE ATENCIÓN AL USUARIO
+  // =========================================
+
+  // Middleware para roles de soporte
+  const requireSupportRole = (req: any, res: any, next: any) => {
+    if (!req.isAuthenticated() || !req.user || 
+        (req.user.role !== "admin" && req.user.role !== "support")) {
+      return res.status(403).json({ message: "Permisos insuficientes" });
+    }
+    next();
+  };
+
+  // Rutas para tickets de soporte
+  app.get("/api/support/tickets", requireSupportRole, async (req, res, next) => {
+    try {
+      // Obtener tickets con posibles filtros
+      if (req.query.status) {
+        const tickets = await storage.getSupportTicketsByStatus(req.query.status as string);
+        return res.json(tickets);
+      }
+
+      if (req.query.assignedTo) {
+        const tickets = await storage.getSupportTicketsByAssignedTo(Number(req.query.assignedTo));
+        return res.json(tickets);
+      }
+
+      if (req.query.channel) {
+        const tickets = await storage.getSupportTicketsByChannel(req.query.channel as string);
+        return res.json(tickets);
+      }
+
+      // Si no hay filtros, obtener todos
+      const tickets = await storage.getSupportTickets();
+      res.json(tickets);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/support/tickets/:id", requireSupportRole, async (req, res, next) => {
+    try {
+      const ticket = await storage.getSupportTicket(Number(req.params.id));
+      if (!ticket) {
+        return res.status(404).json({ message: "Ticket no encontrado" });
+      }
+      res.json(ticket);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/support/tickets/code/:ticketId", async (req, res, next) => {
+    try {
+      const ticket = await storage.getSupportTicketByTicketId(req.params.ticketId);
+      if (!ticket) {
+        return res.status(404).json({ message: "Ticket no encontrado" });
+      }
+      res.json(ticket);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/api/support/tickets", validateRequest(insertSupportTicketSchema), async (req, res, next) => {
+    try {
+      // Si está autenticado, añadir userId
+      let ticketData = { ...req.body };
+      if (req.isAuthenticated()) {
+        ticketData.userId = req.user.id;
+      }
+
+      const ticket = await storage.createSupportTicket(ticketData);
+      res.status(201).json(ticket);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.put("/api/support/tickets/:id", requireSupportRole, async (req, res, next) => {
+    try {
+      const ticketId = Number(req.params.id);
+      const ticket = await storage.getSupportTicket(ticketId);
+      
+      if (!ticket) {
+        return res.status(404).json({ message: "Ticket no encontrado" });
+      }
+      
+      const updatedTicket = await storage.updateSupportTicket(ticketId, req.body);
+      res.json(updatedTicket);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Métricas de soporte
+  app.get("/api/monitoring/support/response-time", requireSupportRole, async (req, res, next) => {
+    try {
+      const period = req.query.period as string || 'last30days';
+      const metrics = await calculateResponseTimeMetrics(period);
+      res.json(metrics);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/monitoring/support/first-contact-resolution", requireSupportRole, async (req, res, next) => {
+    try {
+      const period = req.query.period as string || 'last30days';
+      const metrics = await calculateFCRMetrics(period);
+      res.json(metrics);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/monitoring/support/tickets-by-channel", requireSupportRole, async (req, res, next) => {
+    try {
+      const period = req.query.period as string || 'last30days';
+      const metrics = await calculateTicketsByChannel(period);
+      res.json(metrics);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // =========================================
+  // NUEVAS RUTAS: SISTEMA DE ENCUESTAS
+  // =========================================
+
+  // Rutas para encuestas
+  app.get("/api/surveys", async (req, res, next) => {
+    try {
+      if (req.query.active === 'true') {
+        const surveys = await storage.getActiveSurveys();
+        return res.json(surveys);
+      }
+      
+      // Requiere rol admin para ver todas las encuestas
+      if (!req.isAuthenticated() || req.user.role !== "admin") {
+        return res.status(403).json({ message: "Permisos insuficientes" });
+      }
+      
+      const surveys = await storage.getSurveys();
+      res.json(surveys);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/surveys/active", async (req, res, next) => {
+    try {
+      if (req.isAuthenticated()) {
+        // Si hay un userId, podemos filtrar encuestas que el usuario aún no ha respondido
+        const userId = req.user.id;
+        // Obtener encuestas activas
+        const activeSurveys = await storage.getActiveSurveys();
+        
+        // Para cada encuesta, verificar si el usuario ya la respondió
+        const availableSurveys = [];
+        for (const survey of activeSurveys) {
+          const responses = await storage.getSurveyResponses(survey.id);
+          const userResponded = responses.some(r => r.userId === userId);
+          if (!userResponded) {
+            // Para cada encuesta disponible, obtener sus preguntas
+            const questions = await storage.getSurveyQuestions(survey.id);
+            availableSurveys.push({
+              ...survey,
+              questions
+            });
+          }
+        }
+        
+        return res.json(availableSurveys);
+      } else {
+        // Para usuarios no autenticados, solo devolver encuestas activas
+        const activeSurveys = await storage.getActiveSurveys();
+        
+        // Para cada encuesta, obtener sus preguntas
+        const surveysWithQuestions = [];
+        for (const survey of activeSurveys) {
+          const questions = await storage.getSurveyQuestions(survey.id);
+          surveysWithQuestions.push({
+            ...survey,
+            questions
+          });
+        }
+        
+        return res.json(surveysWithQuestions);
+      }
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/surveys/:id", async (req, res, next) => {
+    try {
+      const survey = await storage.getSurvey(Number(req.params.id));
+      if (!survey) {
+        return res.status(404).json({ message: "Encuesta no encontrada" });
+      }
+      
+      // Obtener preguntas para esta encuesta
+      const questions = await storage.getSurveyQuestions(survey.id);
+      
+      res.json({
+        ...survey,
+        questions
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/api/surveys", requireAdmin, validateRequest(insertSurveySchema), async (req, res, next) => {
+    try {
+      const survey = await storage.createSurvey(req.body);
+      res.status(201).json(survey);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.put("/api/surveys/:id", requireAdmin, async (req, res, next) => {
+    try {
+      const surveyId = Number(req.params.id);
+      const survey = await storage.getSurvey(surveyId);
+      
+      if (!survey) {
+        return res.status(404).json({ message: "Encuesta no encontrada" });
+      }
+      
+      const updatedSurvey = await storage.updateSurvey(surveyId, req.body);
+      res.json(updatedSurvey);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Rutas para preguntas de encuestas
+  app.get("/api/surveys/:surveyId/questions", async (req, res, next) => {
+    try {
+      const questions = await storage.getSurveyQuestions(Number(req.params.surveyId));
+      res.json(questions);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/api/surveys/:surveyId/questions", requireAdmin, validateRequest(insertSurveyQuestionSchema), async (req, res, next) => {
+    try {
+      const surveyId = Number(req.params.surveyId);
+      const question = await storage.createSurveyQuestion({
+        ...req.body,
+        surveyId
+      });
+      res.status(201).json(question);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Rutas para respuestas a encuestas
+  app.post("/api/surveys/:surveyId/responses", validateRequest(insertSurveyResponseSchema), async (req, res, next) => {
+    try {
+      const surveyId = Number(req.params.surveyId);
+      
+      // Verificar que la encuesta existe
+      const survey = await storage.getSurvey(surveyId);
+      if (!survey) {
+        return res.status(404).json({ message: "Encuesta no encontrada" });
+      }
+      
+      // Verificar que la encuesta está activa
+      if (!survey.isActive) {
+        return res.status(400).json({ message: "Esta encuesta ya no está activa" });
+      }
+      
+      // Crear la respuesta a la encuesta
+      let responseData = { ...req.body, surveyId };
+      
+      // Si el usuario está autenticado, añadir userId
+      if (req.isAuthenticated()) {
+        responseData.userId = req.user.id;
+      }
+      
+      const response = await storage.createSurveyResponse(responseData);
+      
+      // Procesar respuestas a preguntas individuales
+      if (req.body.answers && Array.isArray(req.body.answers)) {
+        for (const answerData of req.body.answers) {
+          await storage.createSurveyAnswer({
+            responseId: response.id,
+            questionId: answerData.questionId,
+            answerValueNumeric: answerData.answerValueNumeric || null,
+            answerValueText: answerData.answerValueText || null
+          });
+        }
+      }
+      
+      res.status(201).json(response);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // Métricas de encuestas
+  app.get("/api/monitoring/surveys/:surveyId/results", requireAdmin, async (req, res, next) => {
+    try {
+      const surveyId = Number(req.params.surveyId);
+      const period = req.query.period as string || 'all';
+      const results = await getSurveyResults(surveyId, period);
+      res.json(results);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/monitoring/nps", requireAdmin, async (req, res, next) => {
+    try {
+      const period = req.query.period as string || 'last30days';
+      const npsMetrics = await calculateNPS(period);
+      res.json(npsMetrics);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/monitoring/satisfaction", requireAdmin, async (req, res, next) => {
+    try {
+      const period = req.query.period as string || 'last30days';
+      const satisfactionMetrics = await calculateOverallSatisfaction(period);
+      res.json(satisfactionMetrics);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  // =========================================
+  // NUEVAS RUTAS: ACCIONES CIT
+  // =========================================
+
+  // Rutas para Acciones CIT
+  app.get("/api/cit-actions", async (req, res, next) => {
+    try {
+      if (req.query.citCenterId) {
+        const actions = await storage.getCitActionsByCitCenter(Number(req.query.citCenterId));
+        return res.json(actions);
+      }
+      
+      const actions = await storage.getCitActions();
+      res.json(actions);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.get("/api/cit-actions/:id", async (req, res, next) => {
+    try {
+      const action = await storage.getCitAction(Number(req.params.id));
+      if (!action) {
+        return res.status(404).json({ message: "Acción CIT no encontrada" });
+      }
+      res.json(action);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post("/api/cit-actions", requireAuth, validateRequest(insertCitActionSchema), async (req, res, next) => {
+    try {
+      // Verificar que req.user existe y tiene el rol adecuado
+      if (!req.user || (req.user.role !== "admin" && req.user.role !== "editor")) {
+        return res.status(403).json({ message: "Permisos insuficientes" });
+      }
+      
+      // Convertir explícitamente los campos a los tipos correctos
+      const actionData = {
+        ...req.body,
+        // Convertir la fecha a objeto Date
+        actionDate: new Date(req.body.actionDate),
+        // Asegurar que citCenterId sea null o un número
+        citCenterId: req.body.citCenterId === 0 || req.body.citCenterId === "0" ? 
+                    null : 
+                    req.body.citCenterId ? Number(req.body.citCenterId) : null
+      };
+      
+      const action = await storage.createCitAction(actionData);
+      res.status(201).json(action);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.put("/api/cit-actions/:id", requireAuth, async (req, res, next) => {
+    try {
+      // Verificar que req.user existe y tiene el rol adecuado
+      if (!req.user || (req.user.role !== "admin" && req.user.role !== "editor")) {
+        return res.status(403).json({ message: "Permisos insuficientes" });
+      }
+      
+      const actionId = Number(req.params.id);
+      const action = await storage.getCitAction(actionId);
+      
+      if (!action) {
+        return res.status(404).json({ message: "Acción CIT no encontrada" });
+      }
+      
+      // Convertir explícitamente los campos a los tipos correctos
+      const actionData = {
+        ...req.body,
+        // Convertir la fecha a objeto Date si se proporciona
+        actionDate: req.body.actionDate ? new Date(req.body.actionDate) : undefined,
+        // Asegurar que citCenterId sea null o un número
+        citCenterId: req.body.citCenterId === 0 || req.body.citCenterId === "0" ? 
+                   null : 
+                   req.body.citCenterId ? Number(req.body.citCenterId) : undefined
+      };
+      
+      const updatedAction = await storage.updateCitAction(actionId, actionData);
+      res.json(updatedAction);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.delete("/api/cit-actions/:id", requireAuth, async (req, res, next) => {
+    try {
+      // Verificar que req.user existe y tiene el rol adecuado
+      if (!req.user || (req.user.role !== "admin" && req.user.role !== "editor")) {
+        return res.status(403).json({ message: "Permisos insuficientes" });
+      }
+      
+      const actionId = Number(req.params.id);
+      const action = await storage.getCitAction(actionId);
+      
+      if (!action) {
+        return res.status(404).json({ message: "Acción CIT no encontrada" });
+      }
+      
+      const success = await storage.deleteCitAction(actionId);
+      
+      if (!success) {
+        return res.status(500).json({ message: "Error al eliminar la acción CIT" });
+      }
+      
+      res.status(200).json({ message: "Acción CIT eliminada correctamente" });
     } catch (error) {
       next(error);
     }

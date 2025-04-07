@@ -633,16 +633,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // =========================================
 
   // Rutas para encuestas
-  app.get("/api/surveys", async (req, res, next) => {
+  app.get("/api/surveys", requireAuth, async (req, res, next) => {
     try {
       if (req.query.active === 'true') {
         const surveys = await storage.getActiveSurveys();
         return res.json(surveys);
       }
       
-      // Requiere rol admin para ver todas las encuestas
-      if (!req.isAuthenticated() || req.user.role !== "admin") {
-        return res.status(403).json({ message: "Permisos insuficientes" });
+      // Requiere rol admin o manager para ver todas las encuestas
+      if (req.user.role !== "admin" && req.user.role !== "manager") {
+        const surveys = await storage.getActiveSurveys();
+        return res.json(surveys);
       }
       
       const surveys = await storage.getSurveys();

@@ -12,32 +12,32 @@ export const ROLE_PERMISSIONS: Record<string, UserRole[]> = {
   // Páginas accesibles a todos los usuarios autenticados
   dashboard: ["admin", "manager", "coordinator", "collaborator", "guest", "user"],
   
-  // Administración y configuración - solo administradores y gerentes
-  governance: ["admin", "manager"],
+  // Red CIT - accesible para todos los usuarios
+  governance: ["admin", "manager", "coordinator", "collaborator", "guest", "user"],
   
   // Gestión de usuarios - solo administradores
   "users/manage": ["admin"],
   
-  // Proyectos - diferentes niveles de acceso
-  projects: ["admin", "manager", "coordinator", "collaborator"],
+  // Proyectos - accesible para todos los usuarios
+  projects: ["admin", "manager", "coordinator", "collaborator", "guest", "user"],
   "projects/create": ["admin", "manager", "coordinator"],
   "projects/edit": ["admin", "manager", "coordinator"],
   "projects/delete": ["admin"],
   
-  // Territorio - diferentes niveles de acceso
-  territory: ["admin", "manager", "coordinator", "collaborator", "guest"],
+  // Territorio - accesible para todos los usuarios
+  territory: ["admin", "manager", "coordinator", "collaborator", "guest", "user"],
   "territory/manage": ["admin", "manager", "coordinator"],
   
-  // Eventos - diferentes niveles de acceso
+  // Eventos - accesible para todos los usuarios autenticados
   events: ["admin", "manager", "coordinator", "collaborator", "guest", "user"],
   "events/create": ["admin", "manager", "coordinator"],
   "events/edit": ["admin", "manager", "coordinator"],
   "events/delete": ["admin"],
   
-  // Evaluación - acceso restringido
+  // Evaluación - accesible para todos los usuarios
   evaluation: ["admin", "manager", "coordinator", "collaborator", "guest", "user"],
   
-  // Documentos - diferentes niveles de acceso
+  // Documentos - accesible para todos los usuarios
   documents: ["admin", "manager", "coordinator", "collaborator", "guest", "user"],
   "documents/upload": ["admin", "manager", "coordinator"],
   "documents/delete": ["admin", "manager"],

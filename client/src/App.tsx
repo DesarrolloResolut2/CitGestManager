@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, Redirect } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -22,13 +22,44 @@ import SurveyResults from "@/pages/survey-results";
 import UsersManagement from "@/pages/users-management";
 import UserProfile from "@/pages/user-profile";
 import UserEvaluation from "@/pages/user-evaluation";
-import { ProtectedRoute } from "./lib/protected-route";
-import { AuthProvider } from "@/hooks/use-auth";
+import { ProtectedRoute, UserRole } from "./lib/protected-route";
+import { AuthProvider, useAuth } from "@/hooks/use-auth";
+import { Loader2 } from "lucide-react";
+
+// Componente para redirigir a los usuarios según su rol
+function RootRedirect() {
+  const { user, isLoading } = useAuth();
+  
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <span className="ml-2 text-neutral-600">Cargando...</span>
+      </div>
+    );
+  }
+  
+  // Si no hay usuario, redirigir a la página de autenticación
+  if (!user) {
+    return <Redirect to="/auth" />;
+  }
+  
+  // Si el usuario es admin, redirigir al panel de control
+  if (user.role === "admin") {
+    return <Redirect to="/dashboard" />;
+  }
+  
+  // Para otros roles, redirigir a la página de perfil de usuario
+  return <Redirect to="/perfil" />;
+}
 
 function Router() {
   return (
     <Switch>
-      <ProtectedRoute path="/" component={Dashboard} requiredModule="dashboard" />
+      <Route path="/">
+        <RootRedirect />
+      </Route>
+      <ProtectedRoute path="/dashboard" component={Dashboard} requiredModule="dashboard" />
       <ProtectedRoute path="/gobernanza" component={Governance} requiredModule="governance" />
       <ProtectedRoute path="/centro-cit/:id" component={CITCenterDetail} requiredModule="governance" />
       <ProtectedRoute path="/proyectos" component={Projects} requiredModule="projects" />

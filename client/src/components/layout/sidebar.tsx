@@ -160,10 +160,10 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               {/* Panel de Control para admin o Mi Perfil para usuarios regulares */}
               {userRole === "admin" ? (
                 <NavItem 
-                  href="/" 
+                  href="/dashboard" 
                   icon={<HomeIcon className="h-4 w-4" />} 
                   label="PANEL DE CONTROL" 
-                  active={location === "/"} 
+                  active={location === "/dashboard" || location === "/"} 
                   onClick={onClose}
                 />
               ) : (
@@ -171,21 +171,19 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                   href="/perfil" 
                   icon={<UserIcon className="h-4 w-4" />} 
                   label="MI PERFIL" 
-                  active={location === "/perfil"} 
+                  active={location === "/perfil" || location === "/"} 
                   onClick={onClose}
                 />
               )}
               
-              {/* RED CIT - solo administradores y gerentes */}
-              {can("governance") && (
-                <NavItem 
-                  href="/gobernanza" 
-                  icon={<ScrollIcon className="h-4 w-4" />} 
-                  label="RED CIT" 
-                  active={location === "/gobernanza"} 
-                  onClick={onClose}
-                />
-              )}
+              {/* RED CIT - accesible para todos */}
+              <NavItem 
+                href="/gobernanza" 
+                icon={<ScrollIcon className="h-4 w-4" />} 
+                label="RED CIT" 
+                active={location === "/gobernanza"} 
+                onClick={onClose}
+              />
               
               {/* Proyectos - admin, manager, coordinator, collaborator */}
               {can("projects") && (

@@ -22,6 +22,7 @@ import session from "express-session";
 import createMemoryStore from "memorystore";
 import { createCITCenters } from "./citCenters";
 import { applyStorageImplementations } from "./storageImplementation";
+import { PostgresStorage, postgresStorage } from "./storagePostgres";
 
 // Creamos el tipo MemoryStore
 const MemoryStore = createMemoryStore(session);
@@ -1111,5 +1112,8 @@ applyStorageImplementations(memStorage);
 memStorage.initDemoSurveys();
 memStorage.initDemoActions();
 
-// Exportar la instancia
-export const storage = memStorage;
+// Crear copia de seguridad del memStorage original por si necesitamos volver a él
+export const memStorageBackup = memStorage;
+
+// Exportar la instancia de PostgreSQL para producción
+export const storage = postgresStorage;

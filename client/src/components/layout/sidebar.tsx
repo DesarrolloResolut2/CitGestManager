@@ -215,13 +215,44 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               
               {/* Evaluación - solo para usuarios autenticados */}
               {can("evaluation") && (
-                <NavItem 
-                  href="/evaluacion" 
-                  icon={<BarChart3Icon className="h-4 w-4" />} 
-                  label="Evaluación" 
-                  active={location === "/evaluacion"} 
-                  onClick={onClose}
-                />
+                <>
+                  <NavItem 
+                    href="/evaluacion" 
+                    icon={<BarChart3Icon className="h-4 w-4" />} 
+                    label="Evaluación" 
+                    active={location === "/evaluacion"} 
+                    onClick={onClose}
+                  />
+                  
+                  {/* Subsecciones de Evaluación */}
+                  <div className="pl-8">
+                    <NavItem 
+                      href="/encuestas" 
+                      icon={<ClipboardListIcon className="h-3 w-3" />} 
+                      label="Encuestas" 
+                      active={location === "/encuestas"} 
+                      onClick={onClose}
+                    />
+                    
+                    {(userRole === "admin" || userRole === "manager" || userRole === "coordinator") && (
+                      <NavItem 
+                        href="/encuestas-admin" 
+                        icon={<ClipboardListIcon className="h-3 w-3" />} 
+                        label="Admin. Encuestas" 
+                        active={location === "/encuestas-admin"} 
+                        onClick={onClose}
+                      />
+                    )}
+                    
+                    <NavItem 
+                      href="/acciones-cit" 
+                      icon={<ClipboardListIcon className="h-3 w-3" />} 
+                      label="Acciones CIT" 
+                      active={location === "/acciones-cit"} 
+                      onClick={onClose}
+                    />
+                  </div>
+                </>
               )}
               
               {/* Documentos - accesible para todos los usuarios autenticados */}

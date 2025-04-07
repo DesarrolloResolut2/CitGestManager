@@ -133,6 +133,8 @@ export default function Evaluation() {
                 <TabsTrigger value="projects">Proyectos</TabsTrigger>
                 <TabsTrigger value="territory">Territorio</TabsTrigger>
                 <TabsTrigger value="participation">Participación</TabsTrigger>
+                <TabsTrigger value="surveys">Encuestas</TabsTrigger>
+                <TabsTrigger value="actions">Acciones CIT</TabsTrigger>
               </TabsList>
               
               {/* Pestaña de Proyectos */}
@@ -256,6 +258,113 @@ export default function Evaluation() {
                             />
                           </LineChart>
                         </ResponsiveContainer>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </TabsContent>
+              
+              {/* Pestaña de Encuestas */}
+              <TabsContent value="surveys">
+                <div className="grid grid-cols-1 gap-6">
+                  <Card className="card-shadow">
+                    <CardHeader className="pb-2 flex justify-between items-center">
+                      <CardTitle className="text-lg font-heading">Encuestas de Evaluación</CardTitle>
+                      <div className="flex gap-2">
+                        <Button variant="outline" size="sm" onClick={() => window.location.href = "/encuestas"}>
+                          Ver Encuestas
+                        </Button>
+                        <Button variant="default" size="sm" onClick={() => window.location.href = "/encuestas-admin"}>
+                          Administrar
+                        </Button>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-4">
+                        <p className="text-sm text-muted-foreground">
+                          El sistema de encuestas permite evaluar la satisfacción y el impacto de las actividades 
+                          de los Centros de Innovación Territorial (CIT). Puedes crear, administrar y analizar 
+                          encuestas de diferentes tipos.
+                        </p>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
+                          <Card>
+                            <CardContent className="p-4">
+                              <h3 className="font-medium mb-2">Encuestas Activas</h3>
+                              <div className="text-3xl font-semibold">3</div>
+                              <div className="text-xs text-muted-foreground mt-1">Disponibles para responder</div>
+                            </CardContent>
+                          </Card>
+                          
+                          <Card>
+                            <CardContent className="p-4">
+                              <h3 className="font-medium mb-2">Respuestas Totales</h3>
+                              <div className="text-3xl font-semibold">127</div>
+                              <div className="text-xs text-green-500 mt-1">↑ 22% vs trimestre anterior</div>
+                            </CardContent>
+                          </Card>
+                          
+                          <Card>
+                            <CardContent className="p-4">
+                              <h3 className="font-medium mb-2">Satisfacción Media</h3>
+                              <div className="text-3xl font-semibold">4.2/5</div>
+                              <div className="text-xs text-green-500 mt-1">↑ 0.3 vs trimestre anterior</div>
+                            </CardContent>
+                          </Card>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </TabsContent>
+              
+              {/* Pestaña de Acciones CIT */}
+              <TabsContent value="actions">
+                <div className="grid grid-cols-1 gap-6">
+                  <Card className="card-shadow">
+                    <CardHeader className="pb-2 flex justify-between items-center">
+                      <CardTitle className="text-lg font-heading">Acciones CIT</CardTitle>
+                      <Button 
+                        variant="default" 
+                        size="sm" 
+                        onClick={() => window.location.href = "/acciones-cit"}
+                      >
+                        Gestionar Acciones
+                      </Button>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-4">
+                        <p className="text-sm text-muted-foreground">
+                          Las Acciones CIT son actividades específicas realizadas por cada Centro de Innovación 
+                          Territorial que contribuyen a los objetivos estratégicos de la red. Aquí puedes
+                          visualizar, crear y dar seguimiento a estas acciones.
+                        </p>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
+                          <Card>
+                            <CardContent className="p-4">
+                              <h3 className="font-medium mb-2">Acciones Activas</h3>
+                              <div className="text-3xl font-semibold">18</div>
+                              <div className="text-xs text-green-500 mt-1">↑ 5 en el último mes</div>
+                            </CardContent>
+                          </Card>
+                          
+                          <Card>
+                            <CardContent className="p-4">
+                              <h3 className="font-medium mb-2">Completadas</h3>
+                              <div className="text-3xl font-semibold">42</div>
+                              <div className="text-xs text-green-500 mt-1">↑ 8 en el último trimestre</div>
+                            </CardContent>
+                          </Card>
+                          
+                          <Card>
+                            <CardContent className="p-4">
+                              <h3 className="font-medium mb-2">Nivel de Impacto</h3>
+                              <div className="text-3xl font-semibold">Alto</div>
+                              <div className="text-xs text-green-500 mt-1">Mejora continua</div>
+                            </CardContent>
+                          </Card>
+                        </div>
                       </div>
                     </CardContent>
                   </Card>

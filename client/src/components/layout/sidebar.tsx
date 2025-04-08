@@ -279,7 +279,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             <NavItem 
               href="#" 
               icon={<MenuIcon className="h-6 w-6" />} 
-              label={expanded ? "Colapsar" : ""}
+              label={expanded ? "Cerrar" : ""}
               active={false}
               onClick={() => setExpanded(!expanded)}
               expanded={expanded}

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { MapPlaceholder } from "@/components/ui/map-placeholder";
+import { InteractiveMap } from "@/components/ui/interactive-map";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MapPinIcon, ArrowRightIcon, BuildingIcon, HomeIcon, TargetIcon, LandmarkIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -59,6 +59,38 @@ export function TerritoryOverview() {
     </div>
   );
 
+  // Ubicaciones de ejemplo para el mapa
+  const demoLocations = [
+    {
+      id: 1,
+      name: "CIT Lab Teruel",
+      position: [40.3459, -1.1079] as [number, number],
+      type: 'citCenterMain' as const,
+      description: "Centro principal de innovación territorial"
+    },
+    {
+      id: 2,
+      name: "CIT Lab Badajoz",
+      position: [38.8786, -6.9709] as [number, number],
+      type: 'citCenter' as const,
+      description: "Centro de innovación regional"
+    },
+    {
+      id: 3,
+      name: "CIT Lab Soria",
+      position: [41.7636, -2.4638] as [number, number],
+      type: 'citCenter' as const,
+      description: "Centro de innovación rural"
+    },
+    {
+      id: 4,
+      name: "CIT Lab Cuenca",
+      position: [40.0703, -2.1374] as [number, number],
+      type: 'citCenter' as const,
+      description: "Centro de transformación digital rural"
+    }
+  ];
+  
   return (
     <div className="bg-white rounded-xl overflow-hidden shadow-lg">
       {/* Cabecera con gradiente */}
@@ -84,7 +116,16 @@ export function TerritoryOverview() {
       {/* Mapa */}
       <div className="px-6 pt-6 pb-4">
         <div className="rounded-xl overflow-hidden shadow-md border border-gray-200">
-          <MapPlaceholder height="h-64" />
+          <InteractiveMap
+            height="h-64"
+            initialCenter={[40.0, -3.7]}
+            initialZoom={5}
+            locations={demoLocations}
+            showCitCenters={true}
+            showMunicipalities={false}
+            showPriorityAreas={false}
+            showProjects={false}
+          />
         </div>
         
         {/* Métricas territoriales */}

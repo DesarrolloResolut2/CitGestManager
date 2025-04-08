@@ -183,14 +183,20 @@ export function DashboardCards() {
           onClick={() => navigate(card.linkTo || '/')}
         >
           <div className="p-6">
+            {/* Header con contador */}
             <div className="flex justify-between items-start">
               <div>
                 <h3 className={cn("font-medium text-sm opacity-90", card.colors.textColor)}>
                   {card.title}
                 </h3>
-                <p className={cn("text-3xl font-bold mt-1", card.colors.textColor)}>
-                  {card.value}
-                </p>
+                <div className="flex items-center mt-1">
+                  <p className={cn("text-3xl font-bold", card.colors.textColor)}>
+                    {card.value}
+                  </p>
+                  <div className={cn("ml-2 px-2 py-1 rounded-full text-xs font-semibold", "bg-white/20 text-white")}>
+                    <span>total</span>
+                  </div>
+                </div>
               </div>
               <div className={cn("p-3 rounded-full", card.colors.iconBg)}>
                 {card.icon}
@@ -219,7 +225,12 @@ export function DashboardCards() {
           </div>
           
           {/* Barra de acción */}
-          <div className="flex justify-end p-3 bg-black/10">
+          <div className="flex justify-between items-center p-3 bg-black/10">
+            <span className={cn("text-xs font-semibold px-3 py-1 rounded-full", "bg-white/20 text-white")}>
+              {card.title === "Proyectos" ? "3 categorías" : 
+               card.title === "Acciones CIT" ? "acciones activas" : 
+               card.title === "Territorios Cubiertos" ? "municipios" : "centros"}
+            </span>
             <button 
               className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors text-white"
               onClick={(e) => {

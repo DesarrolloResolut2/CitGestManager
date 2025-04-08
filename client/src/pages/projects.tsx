@@ -290,48 +290,69 @@ export default function Projects() {
           {/* Tarjetas de estadísticas de proyectos */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <div 
-              className="p-6 rounded-xl border shadow-sm flex flex-col items-center text-center"
+              className="p-6 rounded-xl border shadow-sm"
               style={{ 
                 background: "linear-gradient(to bottom right, #fef9c3, #fef3c7)", 
                 borderColor: "#fcd34d" 
               }}
             >
-              <div className="p-3 rounded-full bg-amber-100 border border-amber-200 mb-3">
-                <ClipboardCheckIcon className="h-6 w-6 text-amber-600" />
+              <div className="flex items-center justify-between mb-4">
+                <div className="p-3 rounded-full bg-amber-100 border border-amber-200">
+                  <ClipboardCheckIcon className="h-6 w-6 text-amber-600" />
+                </div>
+                <div className="bg-amber-50 border border-amber-200 rounded-full py-1 px-3">
+                  <span className="text-amber-800 font-semibold">{planificadosProjects.length} proyectos</span>
+                </div>
               </div>
-              <h3 className="text-lg font-bold text-amber-800 mb-1">En Planificación</h3>
-              <p className="text-3xl font-bold text-amber-700 mb-2">{planificadosProjects.length}</p>
-              <p className="text-sm text-amber-600">Proyectos en fase de diseño</p>
+              <h3 className="text-xl font-bold text-amber-900 mb-2">En Planificación</h3>
+              <div className="flex justify-between items-end">
+                <p className="text-sm text-amber-700">Proyectos en fase de diseño</p>
+                <p className="text-4xl font-bold text-amber-700">{planificadosProjects.length}</p>
+              </div>
             </div>
             
             <div 
-              className="p-6 rounded-xl border shadow-sm flex flex-col items-center text-center"
+              className="p-6 rounded-xl border shadow-sm"
               style={{ 
                 background: "linear-gradient(to bottom right, #dcfce7, #d1fae5)", 
                 borderColor: "#6ee7b7" 
               }}
             >
-              <div className="p-3 rounded-full bg-emerald-100 border border-emerald-200 mb-3">
-                <BarChart2Icon className="h-6 w-6 text-emerald-600" />
+              <div className="flex items-center justify-between mb-4">
+                <div className="p-3 rounded-full bg-emerald-100 border border-emerald-200">
+                  <BarChart2Icon className="h-6 w-6 text-emerald-600" />
+                </div>
+                <div className="bg-emerald-50 border border-emerald-200 rounded-full py-1 px-3">
+                  <span className="text-emerald-800 font-semibold">{enEjecucionProjects.length} proyectos</span>
+                </div>
               </div>
-              <h3 className="text-lg font-bold text-emerald-800 mb-1">En Ejecución</h3>
-              <p className="text-3xl font-bold text-emerald-700 mb-2">{enEjecucionProjects.length}</p>
-              <p className="text-sm text-emerald-600">Proyectos activos en desarrollo</p>
+              <h3 className="text-xl font-bold text-emerald-900 mb-2">En Ejecución</h3>
+              <div className="flex justify-between items-end">
+                <p className="text-sm text-emerald-700">Proyectos activos en desarrollo</p>
+                <p className="text-4xl font-bold text-emerald-700">{enEjecucionProjects.length}</p>
+              </div>
             </div>
             
             <div 
-              className="p-6 rounded-xl border shadow-sm flex flex-col items-center text-center"
+              className="p-6 rounded-xl border shadow-sm"
               style={{ 
                 background: "linear-gradient(to bottom right, #dbeafe, #e0f2fe)", 
                 borderColor: "#93c5fd" 
               }}
             >
-              <div className="p-3 rounded-full bg-blue-100 border border-blue-200 mb-3">
-                <FileBarChartIcon className="h-6 w-6 text-blue-600" />
+              <div className="flex items-center justify-between mb-4">
+                <div className="p-3 rounded-full bg-blue-100 border border-blue-200">
+                  <FileBarChartIcon className="h-6 w-6 text-blue-600" />
+                </div>
+                <div className="bg-blue-50 border border-blue-200 rounded-full py-1 px-3">
+                  <span className="text-blue-800 font-semibold">{finalizadosProjects.length} proyectos</span>
+                </div>
               </div>
-              <h3 className="text-lg font-bold text-blue-800 mb-1">Finalizados</h3>
-              <p className="text-3xl font-bold text-blue-700 mb-2">{finalizadosProjects.length}</p>
-              <p className="text-sm text-blue-600">Proyectos completados con éxito</p>
+              <h3 className="text-xl font-bold text-blue-900 mb-2">Finalizados</h3>
+              <div className="flex justify-between items-end">
+                <p className="text-sm text-blue-700">Proyectos completados con éxito</p>
+                <p className="text-4xl font-bold text-blue-700">{finalizadosProjects.length}</p>
+              </div>
             </div>
           </div>
           

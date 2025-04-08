@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Project } from "@shared/schema";
+import { Project as ProjectSchema } from "@shared/schema";
+
+// Extendemos la interfaz Project para incluir citCenterId
+interface Project extends ProjectSchema {
+  citCenterId?: number;
+}
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
@@ -176,6 +181,7 @@ export default function Projects() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [citFilter, setCitFilter] = useState("all");
   
   // Consulta para obtener proyectos
   const { data: projects, isLoading } = useQuery<Project[]>({
@@ -213,8 +219,17 @@ export default function Projects() {
     });
   };
 
-  // Obtener proyectos filtrados
+  // Filtrar proyectos por CIT
+  const getProjectsByCIT = (projects: Project[], citId: string | number) => {
+    if (citId === "all") return projects;
+    return projects.filter(project => project.citCenterId === Number(citId));
+  };
+
+  // Obtener proyectos filtrados por estado
   const filteredProjectsByStatus = getProjectsByStatus(statusFilter);
+  
+  // Obtener proyectos filtrados por estado y CIT
+  const filteredProjectsByCIT = getProjectsByCIT(filteredProjectsByStatus, citFilter);
 
   // Proyectos por estado - para estadísticas
   const planificadosProjects = projects?.filter(project => project.status === "planificación") || [];
@@ -404,6 +419,18 @@ export default function Projects() {
               bgColor="bg-white"
             >
               <div className="p-4 flex flex-wrap gap-2">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  className={cn(
+                    "rounded-full hover:bg-primary/5 hover:text-primary hover:border-primary/20",
+                    citFilter === "all" && "bg-primary/10 text-primary border-primary/30"
+                  )}
+                  onClick={() => setCitFilter("all")}
+                >
+                  <BuildingIcon className="h-3.5 w-3.5 mr-1.5" />
+                  Todos los CITs
+                </Button>
                 {citCenters.map((center: any) => (
                   <Button 
                     key={center.id}
@@ -411,9 +438,9 @@ export default function Projects() {
                     size="sm"
                     className={cn(
                       "rounded-full hover:bg-primary/5 hover:text-primary hover:border-primary/20",
-                      searchTerm === center.name && "bg-primary/10 text-primary border-primary/30"
+                      citFilter === center.id && "bg-primary/10 text-primary border-primary/30"
                     )}
-                    onClick={() => setSearchTerm(center.name === searchTerm ? "" : center.name)}
+                    onClick={() => setCitFilter(center.id)}
                   >
                     <BuildingIcon className="h-3.5 w-3.5 mr-1.5" />
                     {center.name}
@@ -466,13 +493,13 @@ export default function Projects() {
                     </Card>
                   ))
                 ) : searchTerm ? (
-                  // Mostrar resultados de búsqueda con estado filtrado
-                  filteredProjectsByStatus.length > 0 ? (
+                  // Mostrar resultados de búsqueda con estado y CIT filtrados
+                  filteredProjectsByCIT.length > 0 ? (
                     <>
                       <div className="text-sm text-neutral-500 mb-2">
-                        Mostrando {filteredProjectsByStatus.length} resultado{filteredProjectsByStatus.length !== 1 ? 's' : ''} para "{searchTerm}"
+                        Mostrando {filteredProjectsByCIT.length} resultado{filteredProjectsByCIT.length !== 1 ? 's' : ''} para "{searchTerm}"
                       </div>
-                      {filteredProjectsByStatus.map(project => (
+                      {filteredProjectsByCIT.map(project => (
                         <ProjectCard key={project.id} project={project} />
                       ))}
                     </>
@@ -483,9 +510,9 @@ export default function Projects() {
                       <p className="text-neutral-500">No hay proyectos que coincidan con "{searchTerm}"</p>
                     </div>
                   )
-                ) : filteredProjectsByStatus.length > 0 ? (
-                  // Mostrar todos los proyectos con estado filtrado
-                  filteredProjectsByStatus.map(project => (
+                ) : filteredProjectsByCIT.length > 0 ? (
+                  // Mostrar todos los proyectos con estado y CIT filtrados
+                  filteredProjectsByCIT.map(project => (
                     <ProjectCard key={project.id} project={project} />
                   ))
                 ) : (

@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { 
   ClipboardCheckIcon, 
   BuildingIcon, 
@@ -64,6 +65,7 @@ export function DashboardCards() {
   const { data: metrics, isLoading, isError } = useQuery<DashboardMetrics>({
     queryKey: ["/api/dashboard-metrics"],
   });
+  const [_, navigate] = useLocation();
 
   if (isLoading) {
     return (
@@ -92,6 +94,7 @@ export function DashboardCards() {
         accentColor: "bg-blue-400"
       },
       trend: { value: "8%", isPositive: true, text: "respecto al trimestre anterior" },
+      linkTo: "/proyectos", // Enlace a la sección de proyectos
     },
     {
       title: "Territorios Cubiertos",
@@ -104,6 +107,7 @@ export function DashboardCards() {
         accentColor: "bg-purple-400"
       },
       trend: { value: "12%", isPositive: true, text: "de cobertura territorial" },
+      linkTo: "/territorio", // Enlace a la sección de territorio
     },
     {
       title: "Acciones CIT",
@@ -116,6 +120,7 @@ export function DashboardCards() {
         accentColor: "bg-amber-400"
       },
       trend: { text: "Próxima acción en 3 días" },
+      linkTo: "/acciones-cit", // Enlace a la sección de acciones CIT
     },
     {
       title: "Líneas de Trabajo",
@@ -128,6 +133,7 @@ export function DashboardCards() {
         accentColor: "bg-emerald-400"
       },
       trend: { value: "5%", isPositive: true, text: "crecimiento general" },
+      linkTo: "/stakeholders", // Enlace a la sección de stakeholders/líneas de trabajo
     },
   ];
 
@@ -137,10 +143,11 @@ export function DashboardCards() {
         <div 
           key={index} 
           className={cn(
-            "rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1",
+            "rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 cursor-pointer",
             "bg-gradient-to-br", 
             card.colors.bgGradient
           )}
+          onClick={() => navigate(card.linkTo || '/')}
         >
           <div className="p-6">
             <div className="flex justify-between items-start">
@@ -180,7 +187,13 @@ export function DashboardCards() {
           
           {/* Barra de acción */}
           <div className="flex justify-end p-3 bg-black/10">
-            <button className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors text-white">
+            <button 
+              className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors text-white"
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(card.linkTo || '/');
+              }}
+            >
               <ArrowRightIcon className="h-4 w-4" />
             </button>
           </div>

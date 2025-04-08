@@ -48,14 +48,14 @@ const AreaIndicator = ({
   onViewReport, 
   isLoading = false 
 }: AreaIndicatorProps) => (
-  <Card className="card-shadow h-full flex flex-col">
+  <Card className="card-shadow">
     <CardHeader className="pb-2">
       <CardTitle className="text-lg font-heading flex items-center">
         <span className={`mr-2 ${color}`}>{icon}</span>
         {title}
       </CardTitle>
     </CardHeader>
-    <CardContent className="space-y-4 flex-1 flex flex-col justify-between">
+    <CardContent className="space-y-4">
       {isLoading ? (
         // Skeleton para carga
         [...Array(5)].map((_, i) => (
@@ -79,7 +79,7 @@ const AreaIndicator = ({
       {onViewReport && (
         <Button 
           onClick={onViewReport}
-          className="mt-4 w-full py-2 text-sm rounded bg-primary text-white border-none"
+          className={`mt-4 w-full py-2 text-sm border rounded hover:text-white transition-colors ${color.replace('text-', 'text-')} ${color.replace('text-', 'border-')} ${color.replace('text-', 'hover:bg-')}`}
         >
           Ver informe completo
         </Button>

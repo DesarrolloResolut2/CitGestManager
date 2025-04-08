@@ -156,6 +156,7 @@ export const projects = pgTable("projects", {
   endDate: date("end_date"),
   indicators: json("indicators"),
   municipalityId: integer("municipality_id"),
+  citCenterId: integer("cit_center_id"), // ID del CIT Center asociado al proyecto
   isExemplary: boolean("is_exemplary").default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),

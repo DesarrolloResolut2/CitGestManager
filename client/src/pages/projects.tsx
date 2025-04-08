@@ -2,9 +2,9 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Project as ProjectSchema } from "@shared/schema";
 
-// Extendemos la interfaz Project para incluir citCenterId
-interface Project extends ProjectSchema {
-  citCenterId?: number;
+// Definimos interfaz Project compatible con cambios en la base de datos
+interface Project extends Omit<ProjectSchema, 'citCenterId'> {
+  citCenterId?: number | null;
 }
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
@@ -37,6 +37,18 @@ import {
 
 // Componente de tarjeta de proyecto
 const ProjectCard = ({ project }: { project: Project }) => {
+  // Consulta para obtener centros CIT
+  const { data: citCenters } = useQuery({
+    queryKey: ["/api/cit-centers"],
+  });
+  
+  // Buscar el nombre del CIT Center asociado al proyecto
+  const getCITCenterName = (citCenterId?: number | null) => {
+    if (citCenterId === null || citCenterId === undefined || !citCenters || !Array.isArray(citCenters)) return "No asignado";
+    const center = citCenters.find((c: any) => c && c.id === citCenterId);
+    return center && center.name ? center.name : "No asignado";
+  };
+  
   // Obtener color según estado
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -74,21 +86,29 @@ const ProjectCard = ({ project }: { project: Project }) => {
         <div className="flex justify-between items-start mb-3">
           <div>
             <h3 className="font-medium text-lg">{project.name}</h3>
-            <p className="text-sm text-gray-500 flex items-center">
-              <CalendarIcon className="h-3.5 w-3.5 mr-1.5 inline" />
-              {new Date(project.startDate).toLocaleDateString('es-ES', {
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric'
-              })}
-              {project.endDate && (
-                <> - {new Date(project.endDate).toLocaleDateString('es-ES', {
+            <div className="flex items-center gap-4 text-sm text-gray-500">
+              <p className="flex items-center">
+                <CalendarIcon className="h-3.5 w-3.5 mr-1.5 inline" />
+                {new Date(project.startDate).toLocaleDateString('es-ES', {
                   day: 'numeric',
                   month: 'short',
                   year: 'numeric'
-                })}</>
+                })}
+                {project.endDate && (
+                  <> - {new Date(project.endDate).toLocaleDateString('es-ES', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                  })}</>
+                )}
+              </p>
+              {project.citCenterId && (
+                <p className="flex items-center">
+                  <BuildingIcon className="h-3.5 w-3.5 mr-1.5 inline" />
+                  {getCITCenterName(project.citCenterId)}
+                </p>
               )}
-            </p>
+            </div>
           </div>
           <Badge className={getStatusColor(project.status || "")}>
             {getStatusLabel(project.status || "")}
@@ -99,12 +119,12 @@ const ProjectCard = ({ project }: { project: Project }) => {
           {project.description}
         </p>
         
-        {project.indicators && Object.keys(project.indicators).length > 0 && (
+        {project.indicators && typeof project.indicators === 'object' && !Array.isArray(project.indicators) && Object.keys(project.indicators).length > 0 && (
           <div className="grid grid-cols-2 gap-2 mb-4 p-3 bg-gray-50 rounded-lg">
-            {Object.entries(project.indicators).map(([key, value]) => (
+            {Object.entries(project.indicators as Record<string, any>).map(([key, value]) => (
               <div key={key} className="flex flex-col">
                 <span className="text-xs text-gray-500 capitalize">{key.replace(/_/g, " ")}</span>
-                <span className="text-sm font-medium">{value}</span>
+                <span className="text-sm font-medium">{String(value)}</span>
               </div>
             ))}
           </div>
@@ -246,10 +266,18 @@ export default function Projects() {
         <div className="max-w-screen-xl mx-auto w-full pt-8 pb-10 px-6">
           {/* Título y última actualización */}
           <div className="mb-8">
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">
-              Proyectos de Innovación Territorial
-            </h1>
-            <LastUpdate />
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900 mb-2">
+                  Proyectos de Innovación Territorial
+                </h1>
+                <LastUpdate />
+              </div>
+              <div className="flex items-center bg-white p-3 rounded-lg shadow-sm border">
+                <span className="text-lg font-bold text-gray-800 mr-2">{projects?.length || 0}</span>
+                <span className="text-gray-500 text-sm">proyectos registrados</span>
+              </div>
+            </div>
           </div>
           
           <div className="flex justify-end mb-6">

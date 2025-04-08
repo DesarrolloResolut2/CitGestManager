@@ -81,16 +81,34 @@ export function DashboardCards() {
     return <ErrorState />;
   }
 
-  // Consulta para obtener proyectos activos
-  const { data: projects } = useQuery<any[]>({
+  // Consulta para obtener proyectos activos, en planificación y completados
+  const { data: projectsActivos } = useQuery<any[]>({
     queryKey: ["/api/projects", { status: "activo" }],
   });
+  
+  const { data: projectsPlanificacion } = useQuery<any[]>({
+    queryKey: ["/api/projects", { status: "planificación" }],
+  });
+  
+  const { data: projectsCompletados } = useQuery<any[]>({
+    queryKey: ["/api/projects", { status: "completado" }],
+  });
+  
+  // Consulta para obtener acciones CIT
+  const { data: citActions } = useQuery<any[]>({
+    queryKey: ["/api/cit-actions"],
+  });
+
+  // Calculamos el total de proyectos
+  const totalProyectos = (projectsActivos?.length || 0) + 
+                        (projectsPlanificacion?.length || 0) + 
+                        (projectsCompletados?.length || 0);
 
   // Definición moderna de tarjetas con datos reales
   const cards = [
     {
-      title: "Proyectos Activos",
-      value: projects?.length || metrics.activeProjects, // Usar el valor real de proyectos activos
+      title: "Proyectos",
+      value: totalProyectos || metrics.activeProjects, // Total de proyectos
       icon: <ClipboardCheckIcon className="h-8 w-8" />,
       colors: {
         bgGradient: "from-blue-500 to-indigo-600",
@@ -98,8 +116,12 @@ export function DashboardCards() {
         textColor: "text-white",
         accentColor: "bg-blue-400"
       },
-      trend: { value: "8%", isPositive: true, text: "respecto al trimestre anterior" },
-      linkTo: "/proyectos", // Enlace a la sección de proyectos
+      trend: { 
+        value: projectsActivos?.length || "0", 
+        isPositive: true, 
+        text: `en ejecución, ${projectsPlanificacion?.length || "0"} en planificación` 
+      },
+      linkTo: "/projects", // Enlace a la sección de proyectos
     },
     {
       title: "Territorios Cubiertos",
@@ -111,12 +133,16 @@ export function DashboardCards() {
         textColor: "text-white",
         accentColor: "bg-purple-400"
       },
-      trend: { value: "12%", isPositive: true, text: "de cobertura territorial" },
-      linkTo: "/territorio", // Enlace a la sección de territorio
+      trend: { 
+        value: metrics.strategicMunicipalities.toString(),
+        isPositive: true, 
+        text: "municipios estratégicos" 
+      },
+      linkTo: "/territory", // Enlace a la sección de territorio
     },
     {
-      title: "Acciones CIT", // Cambio de "Próximos Eventos" a "Acciones CIT"
-      value: metrics.upcomingEventsCount, // Mantenemos la misma métrica por ahora
+      title: "Acciones CIT", 
+      value: citActions?.length || metrics.upcomingEventsCount,
       icon: <CalendarIcon className="h-8 w-8" />,
       colors: {
         bgGradient: "from-amber-500 to-orange-600",
@@ -125,20 +151,22 @@ export function DashboardCards() {
         accentColor: "bg-amber-400"
       },
       trend: { text: "Iniciativas territoriales activas" },
-      linkTo: "/cit-actions", // Enlace a la nueva sección de acciones CIT
+      linkTo: "/cit-actions", // Enlace a la sección de acciones CIT
     },
     {
-      title: "Líneas de Trabajo",
-      value: metrics.activeStakeholders, // Usando la misma métrica para representar líneas de trabajo
-      icon: <BarChart3Icon className="h-8 w-8" />,
+      title: "Centros CIT",
+      value: metrics.citCentersCount, // Centros de Innovación Territorial
+      icon: <BuildingIcon className="h-8 w-8" />,
       colors: {
         bgGradient: "from-emerald-500 to-teal-600",
         iconBg: "bg-white/20",
         textColor: "text-white",
         accentColor: "bg-emerald-400"
       },
-      trend: { value: "5%", isPositive: true, text: "crecimiento general" },
-      linkTo: "/stakeholders", // Enlace a la sección de stakeholders/líneas de trabajo
+      trend: { 
+        text: "Red de Centros de Innovación Territorial" 
+      },
+      linkTo: "/governance", // Enlace a la sección de gobernanza/centros
     },
   ];
 

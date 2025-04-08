@@ -972,12 +972,12 @@ export class MemStorage implements IStorage {
       longitude: "-2.5307",
     });
     
-    // Crear proyectos de ejemplo
+    // Crear proyectos de ejemplo - con estados específicos para clasificación
     const proyecto1 = this.createProject({
       name: "Digitalización de la agricultura",
       description: "Proyecto piloto para implementar tecnologías IoT en cultivos tradicionales",
       responsibleId: 1, // admin
-      status: "activo",
+      status: "activo", // En ejecución
       startDate: "2024-01-15",
       endDate: "2025-06-30",
       indicators: {
@@ -986,6 +986,7 @@ export class MemStorage implements IStorage {
         "agricultores_capacitados": 120
       },
       municipalityId: 1, // San Martín de la Vega
+      citCenterId: 1, // CIT Teruel
       isExemplary: true,
     });
     
@@ -993,19 +994,43 @@ export class MemStorage implements IStorage {
       name: "Gestión sostenible de residuos",
       description: "Implementación de sistema integral de gestión de residuos urbanos",
       responsibleId: 2, // usuario
-      status: "planificación",
+      status: "planificación", // En planificación
       startDate: "2024-04-01",
       municipalityId: 3, // Almazán
+      citCenterId: 2, // CIT Badajoz
     });
     
     const proyecto3 = this.createProject({
       name: "Laboratorio de innovación rural",
       description: "Espacio de co-creación para soluciones adaptadas a territorios rurales",
       responsibleId: 1, // admin
-      status: "completado",
+      status: "completado", // Terminado
       startDate: "2023-07-10",
       endDate: "2024-02-28",
       municipalityId: 2, // Villaverde de Montejo
+      citCenterId: 3, // CIT Cuenca
+    });
+    
+    // Añadimos más proyectos para tener más datos para las estadísticas
+    const proyecto4 = this.createProject({
+      name: "Red de sensores ambientales",
+      description: "Monitorización en tiempo real de calidad del aire en zonas rurales",
+      responsibleId: 1, // admin
+      status: "activo", // En ejecución
+      startDate: "2024-02-10",
+      endDate: "2025-01-30",
+      municipalityId: 1, // San Martín de la Vega
+      citCenterId: 4, // CIT Lab Badajoz
+    });
+    
+    const proyecto5 = this.createProject({
+      name: "Plataforma de comercio local",
+      description: "Marketplace digital para productores y artesanos de la región",
+      responsibleId: 2, // usuario
+      status: "planificación", // En planificación
+      startDate: "2024-05-15",
+      municipalityId: 2, // Villaverde de Montejo
+      citCenterId: 1, // CIT Teruel
     });
     
     // Crear eventos de ejemplo

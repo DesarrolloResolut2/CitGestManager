@@ -83,134 +83,88 @@ export default function Governance() {
             
             {/* DIRECTORIO CIT */}
             <TabsContent value="directorio">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {loadingCenters ? (
                   // Skeleton loaders para carga
-                  [...Array(2)].map((_, index) => (
-                    <Card key={index} className="card-shadow">
-                      <CardHeader>
-                        <Skeleton className="h-7 w-48 mb-2" />
-                        <Skeleton className="h-4 w-32" />
+                  [...Array(6)].map((_, index) => (
+                    <Card key={index} className="overflow-hidden">
+                      <div className="h-3 bg-gradient-to-r from-primary/30 to-primary/10"></div>
+                      <CardHeader className="pb-2">
+                        <Skeleton className="h-6 w-32 mb-2" />
+                        <Skeleton className="h-3.5 w-24" />
                       </CardHeader>
-                      <CardContent className="space-y-4">
-                        <Skeleton className="h-16 w-full" />
-                        <div className="space-y-2">
-                          <Skeleton className="h-4 w-full" />
-                          <Skeleton className="h-4 w-3/4" />
+                      <CardContent className="pb-3 space-y-3">
+                        <div className="space-y-1.5">
+                          <Skeleton className="h-3.5 w-20" />
+                          <Skeleton className="h-3 w-full" />
                         </div>
-                        <div className="grid grid-cols-2 gap-2">
-                          <Skeleton className="h-5 w-full" />
-                          <Skeleton className="h-5 w-full" />
+                        <div className="space-y-1.5">
+                          <Skeleton className="h-3.5 w-20" />
+                          <Skeleton className="h-3 w-full" />
                         </div>
+                        <Skeleton className="h-8 w-full rounded" />
                       </CardContent>
                     </Card>
                   ))
                 ) : citCenters && Array.isArray(citCenters) && citCenters.length > 0 ? (
-                  // Mostrar centros CIT
+                  // Mostrar centros CIT con diseño mejorado
                   citCenters.map((center: any) => (
                     <Card 
-                      key={center.id} 
-                      className="card-shadow hover:shadow-lg transition-all duration-300 transform hover:-translate-y-1 group border border-neutral-200 hover:border-primary/30"
+                      key={center.id}
+                      className="group overflow-hidden border border-neutral-200/80 hover:border-primary/40 transition-all duration-300 hover:shadow-md"
                     >
-                      <CardHeader className="group-hover:bg-primary/5 transition-colors duration-300">
-                        <CardTitle className="flex items-center gap-2 group-hover:text-primary transition-colors duration-300">
-                          <BuildingIcon className="h-5 w-5 text-primary" />
+                      <div className="h-2 bg-gradient-to-r from-primary to-primary/50 transform origin-left transition-all duration-500 group-hover:scale-x-100"></div>
+                      <CardHeader className="pb-3 group-hover:bg-slate-50 transition-colors duration-300">
+                        <CardTitle className="text-base flex items-center gap-2 group-hover:text-primary transition-colors duration-300">
+                          <div className="p-1.5 rounded-full bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                            <BuildingIcon className="h-4 w-4 text-primary" />
+                          </div>
                           {center.name}
                         </CardTitle>
-                        <CardDescription className="flex items-center gap-1">
-                          <MapPinIcon className="h-3.5 w-3.5" />
+                        <CardDescription className="flex items-center gap-1 text-xs">
+                          <MapPinIcon className="h-3 w-3" />
                           {center.location}
                         </CardDescription>
                       </CardHeader>
-                      <CardContent className="space-y-4">
-                        <div className="space-y-2">
-                          <h4 className="text-sm font-medium mb-1 flex items-center gap-1.5 group-hover:text-primary transition-colors duration-300">
-                            <UsersIcon className="h-4 w-4 text-primary" />
-                            Equipo
-                          </h4>
-                          {/* Usar teamSize como un indicador si está disponible */}
-                          {center.teamSize ? (
-                            <p className="text-xs text-neutral-600 pl-6">
-                              {center.teamSize} profesionales
-                            </p>
-                          ) : (
-                            <p className="text-xs text-neutral-500 italic pl-6">
-                              Información de equipo no disponible
-                            </p>
-                          )}
-                          
-                          {/* Los detalles del equipo se mostrarán en la página de detalle del CIT */}
-                        </div>
-                        
-                        <div className="space-y-2">
-                          <h4 className="text-sm font-medium mb-1 flex items-center gap-1.5 group-hover:text-primary transition-colors duration-300">
-                            <NetworkIcon className="h-4 w-4 text-primary" />
-                            Alianzas
-                          </h4>
-                          {/* Usar allianceCount como un indicador si está disponible */}
-                          {center.allianceCount ? (
-                            <p className="text-xs text-neutral-600 pl-6">
-                              {center.allianceCount} alianzas estratégicas
-                            </p>
-                          ) : (
-                            <p className="text-xs text-neutral-500 italic pl-6">
-                              Información de alianzas no disponible
-                            </p>
-                          )}
-                          
-                          {/* Los detalles de alianzas se mostrarán en la página de detalle del CIT */}
-                        </div>
-                        
-                        <div className="space-y-2">
-                          <h4 className="text-sm font-medium mb-1 flex items-center gap-1.5 group-hover:text-primary transition-colors duration-300">
-                            <BookOpenIcon className="h-4 w-4 text-primary" />
-                            Líneas de trabajo
-                          </h4>
-                          {/* Usar workLines como un indicador si está disponible */}
+                      <CardContent className="p-4 pt-0 space-y-3">
+                        <div className="flex gap-2 flex-wrap">
                           {center.workLines ? (
-                            <p className="text-xs text-neutral-600 pl-6">
-                              {center.workLines.split(',').map((line: string, index: number) => (
-                                <Badge 
-                                  key={index} 
-                                  className="mr-1 mb-1 bg-green-50 hover:bg-green-100 text-green-700 border-green-200 transition-colors"
-                                >
-                                  {line.trim()}
-                                </Badge>
-                              ))}
-                            </p>
-                          ) : (
-                            <p className="text-xs text-neutral-500 italic pl-6">
-                              Información de líneas de trabajo no disponible
-                            </p>
-                          )}
-                          
-                          {/* Los detalles de líneas de trabajo se mostrarán en la página de detalle del CIT */}
+                            center.workLines.split(',').slice(0, 2).map((line: string, index: number) => (
+                              <Badge 
+                                key={index} 
+                                variant="outline"
+                                className="text-[10px] py-0 h-5 bg-green-50 text-green-700 border-green-200 group-hover:bg-green-100 transition-colors"
+                              >
+                                {line.trim()}
+                              </Badge>
+                            ))
+                          ) : null}
+                          {center.workLines && center.workLines.split(',').length > 2 ? (
+                            <Badge variant="outline" className="text-[10px] py-0 h-5 bg-slate-50 text-slate-500 border-slate-200">
+                              +{center.workLines.split(',').length - 2} más
+                            </Badge>
+                          ) : null}
                         </div>
                         
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-2">
-                          {center.contactEmail && (
-                            <div className="flex items-center text-xs text-neutral-600">
-                              <MailIcon className="h-3.5 w-3.5 mr-1.5 text-neutral-500" />
-                              {center.contactEmail}
-                            </div>
-                          )}
-                          
-                          {center.contactPhone && (
-                            <div className="flex items-center text-xs text-neutral-600">
-                              <PhoneIcon className="h-3.5 w-3.5 mr-1.5 text-neutral-500" />
-                              {center.contactPhone}
-                            </div>
-                          )}
+                        <div className="grid grid-cols-2 gap-2 text-xs">
+                          <div className="flex items-center gap-1 text-neutral-600">
+                            <UsersIcon className="h-3 w-3 text-primary/70" />
+                            <span>{center.teamSize || '?'} miembros</span>
+                          </div>
+                          <div className="flex items-center gap-1 text-neutral-600">
+                            <NetworkIcon className="h-3 w-3 text-primary/70" />
+                            <span>{center.allianceCount || '?'} alianzas</span>
+                          </div>
                         </div>
                         
-                        <Link href={`/centro-cit/${center.id}`}>
+                        <Link href={`/centro-cit/${center.id}`} className="block">
                           <Button 
                             variant="outline" 
                             size="sm" 
-                            className="w-full mt-2 group-hover:bg-primary group-hover:text-white transition-colors duration-200 font-medium"
+                            className="w-full text-xs font-medium bg-white group-hover:bg-primary group-hover:text-white transition-colors duration-300"
                           >
-                            Entrar
-                            <ArrowRightIcon className="h-3.5 w-3.5 ml-1" />
+                            Ver Centro
+                            <ArrowRightIcon className="h-3 w-3 ml-1" />
                           </Button>
                         </Link>
                       </CardContent>

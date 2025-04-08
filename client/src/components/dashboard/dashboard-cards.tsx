@@ -83,15 +83,36 @@ export function DashboardCards() {
 
   // Consulta para obtener proyectos activos, en planificación y completados
   const { data: projectsActivos } = useQuery<any[]>({
-    queryKey: ["/api/projects", { status: "activo" }],
+    queryKey: ["/api/projects-by-status-activo"],
+    queryFn: async () => {
+      const response = await fetch('/api/projects?status=activo');
+      if (!response.ok) {
+        throw new Error('Error al cargar proyectos activos');
+      }
+      return response.json();
+    }
   });
   
   const { data: projectsPlanificacion } = useQuery<any[]>({
-    queryKey: ["/api/projects", { status: "planificación" }],
+    queryKey: ["/api/projects-by-status-planificacion"],
+    queryFn: async () => {
+      const response = await fetch('/api/projects?status=planificación');
+      if (!response.ok) {
+        throw new Error('Error al cargar proyectos en planificación');
+      }
+      return response.json();
+    }
   });
   
   const { data: projectsCompletados } = useQuery<any[]>({
-    queryKey: ["/api/projects", { status: "completado" }],
+    queryKey: ["/api/projects-by-status-completado"],
+    queryFn: async () => {
+      const response = await fetch('/api/projects?status=completado');
+      if (!response.ok) {
+        throw new Error('Error al cargar proyectos completados');
+      }
+      return response.json();
+    }
   });
   
   // Consulta para obtener acciones CIT

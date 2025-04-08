@@ -220,7 +220,14 @@ export default function Projects() {
 
   // Consulta para obtener proyectos ejemplares
   const { data: exemplaryProjects } = useQuery<Project[]>({
-    queryKey: ["/api/projects/exemplary"],
+    queryKey: ["/api/projects"],
+    queryFn: async () => {
+      const response = await fetch('/api/projects?exemplary=true');
+      if (!response.ok) {
+        throw new Error('Error al cargar proyectos ejemplares');
+      }
+      return response.json();
+    }
   });
   
   // Consulta para obtener centros CIT

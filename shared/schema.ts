@@ -39,8 +39,10 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
   fullName: text("full_name").notNull(),
   email: text("email").notNull().unique(),
+  phone: text("phone"),
   role: text("role").notNull().default("user"),
   citCenterId: integer("cit_center_id").references(() => citCenters.id), // Centro CIT al que está vinculado el usuario
+  isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

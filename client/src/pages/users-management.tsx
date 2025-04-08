@@ -1,698 +1,888 @@
 import { useState } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { useToast } from "@/hooks/use-toast";
-import { queryClient } from "@/lib/queryClient";
+import { useQuery } from "@tanstack/react-query";
+import { User as BaseUser, CITCenter } from "@shared/schema";
+
+// Interfaz extendida para User que incluye propiedades adicionales
+interface User extends BaseUser {
+  phone: string | null;
+  isActive: boolean | null;
+}
+import { Sidebar } from "@/components/layout/sidebar";
+import { Header } from "@/components/layout/header";
+import { Footer } from "@/components/layout/footer";
+import { 
+  Card, 
+  CardContent, 
+  CardHeader, 
+  CardTitle, 
+  CardDescription,
+  CardFooter 
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableHead, 
+  TableHeader, 
+  TableRow 
+} from "@/components/ui/table";
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogDescription,
+  DialogFooter 
+} from "@/components/ui/dialog";
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
+import { toast } from "@/hooks/use-toast";
+import { 
+  UserIcon, 
+  UserPlusIcon, 
+  SearchIcon, 
+  PencilIcon, 
+  TrashIcon,
+  UserCog,
+  UsersIcon,
+  BuildingIcon,
+  KeyIcon,
+  MailIcon,
+  PhoneIcon,
+  CheckIcon
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { UserRole } from "@/lib/protected-route";
-import { apiRequest } from "@/lib/queryClient";
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
+import { 
+  Form, 
+  FormControl, 
+  FormField, 
+  FormItem, 
+  FormLabel, 
+  FormMessage 
 } from "@/components/ui/form";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import {
-  PlusCircle,
-  Pencil,
-  UserCog,
-  UserPlus,
-  Building,
-  User,
-} from "lucide-react";
+import { z } from "zod";
+import { queryClient } from "@/lib/queryClient";
 
-// Definir el esquema para la creación de usuarios
-const userCreateSchema = z.object({
+// Esquema para validación de formulario de usuario
+const userFormSchema = z.object({
   username: z.string().min(3, "El nombre de usuario debe tener al menos 3 caracteres"),
-  fullName: z.string().min(3, "El nombre completo debe tener al menos 3 caracteres"),
-  email: z.string().email("Email inválido"),
-  password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
-  confirmPassword: z.string(),
-  role: z.enum(["admin", "manager", "coordinator", "collaborator", "guest", "user"]),
-  citCenterId: z.number().optional().nullable(),
-}).refine(data => data.password === data.confirmPassword, {
+  fullName: z.string().min(3, "El nombre completo es requerido"),
+  email: z.string().email("Dirección de correo electrónico inválida"),
+  phone: z.string().optional(),
+  citCenterId: z.number().optional(),
+  role: z.string(),
+  password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres"),
+  confirmPassword: z.string()
+}).refine((data) => data.password === data.confirmPassword, {
   message: "Las contraseñas no coinciden",
-  path: ["confirmPassword"],
+  path: ["confirmPassword"]
 });
 
-// Definir el esquema para la edición de usuarios (sin contraseña obligatoria)
-const userEditSchema = z.object({
-  username: z.string().min(3, "El nombre de usuario debe tener al menos 3 caracteres"),
-  fullName: z.string().min(3, "El nombre completo debe tener al menos 3 caracteres"),
-  email: z.string().email("Email inválido"),
-  password: z.string().optional(),
-  confirmPassword: z.string().optional(),
-  role: z.enum(["admin", "manager", "coordinator", "collaborator", "guest", "user"]),
-  citCenterId: z.number().optional().nullable(),
-}).refine(
-  data => !data.password || data.password === data.confirmPassword, 
-  {
-    message: "Las contraseñas no coinciden",
-    path: ["confirmPassword"],
-  }
-);
+type UserFormValues = z.infer<typeof userFormSchema>;
 
-// Tipos inferidos de los esquemas
-type UserCreateValues = z.infer<typeof userCreateSchema>;
-type UserEditValues = z.infer<typeof userEditSchema>;
-
-// Tipo para los usuarios recuperados del servidor
-interface User {
-  id: number;
-  username: string;
-  fullName: string;
-  email: string;
-  role: UserRole;
-  citCenterId: number | null;
-}
-
-// Tipo para los centros CIT recuperados del servidor
-interface CITCenter {
-  id: number;
-  name: string;
-}
-
+// Componente principal de gestión de usuarios
 export default function UsersManagement() {
-  const { toast } = useToast();
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [isEditMode, setIsEditMode] = useState(false);
-  const [selectedUser, setSelectedUser] = useState<User | null>(null);
-
-  // Formulario para crear/editar usuarios
-  const createForm = useForm<UserCreateValues>({
-    resolver: zodResolver(userCreateSchema),
-    defaultValues: {
-      username: "",
-      fullName: "",
-      email: "",
-      password: "",
-      confirmPassword: "",
-      role: "user",
-      citCenterId: null,
-    },
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  
+  // Consultar usuarios
+  const { data: users, isLoading } = useQuery<User[]>({
+    queryKey: ["/api/users"],
   });
-
-  const editForm = useForm<UserEditValues>({
-    resolver: zodResolver(userEditSchema),
-    defaultValues: {
-      username: "",
-      fullName: "",
-      email: "",
-      role: "user",
-      citCenterId: null,
-    },
+  
+  // Consultar centros CIT para el formulario
+  const { data: citCenters } = useQuery<CITCenter[]>({
+    queryKey: ["/api/cit-centers"],
   });
-
-  // Obtener la lista de usuarios
-  const { 
-    data: usersData, 
-    isLoading: isLoadingUsers, 
-    error: usersError 
-  } = useQuery({
-    queryKey: ['/api/users'],
-    queryFn: async () => {
-      const response = await apiRequest('GET', '/api/users');
-      const data = await response.json();
-      console.log("Datos de usuarios cargados:", data);
-      return data || [];
-    },
-  });
-
-  // Obtener la lista de centros CIT
-  const { 
-    data: citCentersData, 
-    isLoading: isLoadingCitCenters
-  } = useQuery({
-    queryKey: ['/api/cit-centers'],
-    queryFn: async () => {
-      const response = await apiRequest('GET', '/api/cit-centers');
-      const data = await response.json();
-      console.log("Datos de centros CIT cargados:", data);
-      return data || [];
-    },
-  });
-
-  const users = usersData || [];
-  const citCenters = citCentersData || [];
-
-  // Mutación para crear usuarios
-  const createUserMutation = useMutation({
-    mutationFn: async (data: Omit<UserCreateValues, "confirmPassword">) => {
-      console.log("Enviando datos para crear usuario:", data);
-      const response = await apiRequest('POST', '/api/users', data);
-      return await response.json();
-    },
-    onSuccess: () => {
-      toast({
-        title: "Usuario creado",
-        description: "El usuario ha sido creado exitosamente",
-      });
-      setDialogOpen(false);
-      queryClient.invalidateQueries({ queryKey: ['/api/users'] });
-      createForm.reset();
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Error",
-        description: error.message || "No se pudo crear el usuario",
-        variant: "destructive",
-      });
-    },
-  });
-
-  // Mutación para actualizar usuarios
-  const updateUserMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number, data: Partial<UserEditValues> }) => {
-      console.log("Enviando datos para actualizar usuario:", { id, data });
-      const response = await apiRequest('PATCH', `/api/users/${id}`, data);
-      return await response.json();
-    },
-    onSuccess: () => {
-      toast({
-        title: "Usuario actualizado",
-        description: "El usuario ha sido actualizado exitosamente",
-      });
-      setDialogOpen(false);
-      queryClient.invalidateQueries({ queryKey: ['/api/users'] });
-      editForm.reset();
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Error",
-        description: error.message || "No se pudo actualizar el usuario",
-        variant: "destructive",
-      });
-    },
-  });
-
-  // Función para abrir el diálogo de creación de usuario
-  const handleOpenCreateDialog = () => {
-    setIsEditMode(false);
-    setSelectedUser(null);
-    createForm.reset();
-    setDialogOpen(true);
+  
+  // Filtrar usuarios por término de búsqueda
+  const filteredUsers = users?.filter(user => 
+    user.username.toLowerCase().includes(searchTerm.toLowerCase()) || 
+    user.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    user.email.toLowerCase().includes(searchTerm.toLowerCase())
+  ) || [];
+  
+  // Determinar el color de los roles
+  const getRoleColor = (role: string) => {
+    switch (role) {
+      case 'admin':
+        return "bg-red-100 text-red-800";
+      case 'manager':
+        return "bg-blue-100 text-blue-800";
+      case 'coordinator':
+        return "bg-purple-100 text-purple-800";
+      case 'collaborator':
+        return "bg-emerald-100 text-emerald-800";
+      case 'user':
+        return "bg-gray-100 text-gray-800";
+      default:
+        return "bg-slate-100 text-slate-800";
+    }
   };
+  
+  // Mapear roles a nombres legibles en español
+  const roleLabels: Record<string, string> = {
+    admin: "Administrador",
+    manager: "Gerente",
+    coordinator: "Coordinador",
+    collaborator: "Colaborador",
+    guest: "Invitado",
+    user: "Usuario"
+  };
+  
+  // Formulario para crear usuario
+  const form = useForm<UserFormValues>({
+    resolver: zodResolver(userFormSchema),
+    defaultValues: {
+      username: "",
+      fullName: "",
+      email: "",
+      phone: "",
+      role: "user",
+      password: "",
+      confirmPassword: ""
+    }
+  });
+  
+  // Esquema para edición sin requerir contraseña
+  const editUserFormSchema = z.object({
+    username: z.string().min(3, "El nombre de usuario debe tener al menos 3 caracteres"),
+    fullName: z.string().min(3, "El nombre completo es requerido"),
+    email: z.string().email("Dirección de correo electrónico inválida"),
+    phone: z.string().optional(),
+    citCenterId: z.number().optional(),
+    role: z.string(),
+    password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres").optional(),
+    confirmPassword: z.string().optional()
+  }).refine((data) => !data.password || data.password === data.confirmPassword, {
+    message: "Las contraseñas no coinciden",
+    path: ["confirmPassword"]
+  });
 
-  // Función para abrir el diálogo de edición de usuario
-  const handleOpenEditDialog = (user: User) => {
-    setIsEditMode(true);
-    setSelectedUser(user);
+  // Formulario para editar usuario
+  const editForm = useForm<z.infer<typeof editUserFormSchema>>({
+    resolver: zodResolver(editUserFormSchema),
+    defaultValues: {
+      username: "",
+      fullName: "",
+      email: "",
+      phone: "",
+      role: "user"
+    }
+  });
+  
+  // Manejar creación de usuario
+  const handleCreateUser = (values: UserFormValues) => {
+    fetch("/api/users", {
+      method: "POST",
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(values)
+    })
+      .then(() => {
+        toast({
+          title: "Usuario creado",
+          description: "El usuario ha sido creado exitosamente"
+        });
+        setIsCreateModalOpen(false);
+        form.reset();
+        queryClient.invalidateQueries({ queryKey: ["/api/users"] });
+      })
+      .catch(error => {
+        toast({
+          title: "Error",
+          description: error.message || "Hubo un problema al crear el usuario",
+          variant: "destructive"
+        });
+      });
+  };
+  
+  // Preparar formulario para editar usuario
+  const handleEditClick = (user: User) => {
+    setCurrentUser(user);
     editForm.reset({
       username: user.username,
       fullName: user.fullName,
       email: user.email,
-      role: user.role,
-      citCenterId: user.citCenterId,
+      phone: user.phone || "",
+      citCenterId: user.citCenterId || undefined,
+      role: user.role || "user"
     });
-    setDialogOpen(true);
+    setIsEditModalOpen(true);
   };
-
-  // Función para manejar la creación de un usuario
-  const onCreateUser = (values: UserCreateValues) => {
-    const { confirmPassword, ...userData } = values;
-    createUserMutation.mutate(userData);
-  };
-
-  // Función para manejar la actualización de un usuario
-  const onUpdateUser = (values: UserEditValues) => {
-    if (!selectedUser) return;
+  
+  // Manejar edición de usuario
+  const handleEditUser = (values: Partial<UserFormValues>) => {
+    if (!currentUser) return;
     
-    const { confirmPassword, ...userData } = values;
+    // Si las contraseñas están en blanco, eliminarlas del objeto a enviar
+    const dataToSend = { ...values };
+    if (!dataToSend.password) {
+      delete dataToSend.password;
+      delete dataToSend.confirmPassword;
+    }
     
-    // Si no se modificó la contraseña, no incluirla en la actualización
-    if (!userData.password) {
-      const { password, ...dataWithoutPassword } = userData;
-      updateUserMutation.mutate({ id: selectedUser.id, data: dataWithoutPassword });
-    } else {
-      updateUserMutation.mutate({ id: selectedUser.id, data: userData });
-    }
+    fetch(`/api/users/${currentUser.id}`, {
+      method: "PATCH",
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(dataToSend)
+    })
+      .then(() => {
+        toast({
+          title: "Usuario actualizado",
+          description: "El usuario ha sido actualizado exitosamente"
+        });
+        setIsEditModalOpen(false);
+        queryClient.invalidateQueries({ queryKey: ["/api/users"] });
+      })
+      .catch(error => {
+        toast({
+          title: "Error",
+          description: error.message || "Hubo un problema al actualizar el usuario",
+          variant: "destructive"
+        });
+      });
   };
-
-  // Función auxiliar para obtener el nombre del Centro CIT basado en el ID
-  const getCITCenterName = (citCenterId: number | null) => {
-    if (!citCenterId) return "No asignado";
-    const center = citCenters.find((c: CITCenter) => c.id === citCenterId);
-    return center ? center.name : "Desconocido";
+  
+  // Preparar diálogo para eliminar usuario
+  const handleDeleteClick = (user: User) => {
+    setCurrentUser(user);
+    setIsDeleteModalOpen(true);
   };
-
-  // Función auxiliar para mostrar el rol de usuario en español
-  const getRoleLabel = (role: UserRole) => {
-    const roleLabels: Record<UserRole, string> = {
-      admin: "Administrador",
-      manager: "Gerente",
-      coordinator: "Coordinador",
-      collaborator: "Colaborador",
-      guest: "Invitado",
-      user: "Usuario"
-    };
-    return roleLabels[role] || role;
+  
+  // Manejar eliminación de usuario
+  const handleDeleteUser = () => {
+    if (!currentUser) return;
+    
+    fetch(`/api/users/${currentUser.id}`, {
+      method: "DELETE",
+      headers: { 'Content-Type': 'application/json' }
+    })
+      .then(() => {
+        toast({
+          title: "Usuario eliminado",
+          description: "El usuario ha sido eliminado exitosamente"
+        });
+        setIsDeleteModalOpen(false);
+        queryClient.invalidateQueries({ queryKey: ["/api/users"] });
+      })
+      .catch(error => {
+        toast({
+          title: "Error",
+          description: error.message || "Hubo un problema al eliminar el usuario",
+          variant: "destructive"
+        });
+      });
   };
-
-  // Función auxiliar para determinar el color de la insignia según el rol
-  const getRoleBadgeColor = (role: UserRole) => {
-    switch (role) {
-      case "admin":
-        return "bg-red-100 text-red-800 border-red-200";
-      case "manager":
-        return "bg-amber-100 text-amber-800 border-amber-200";
-      case "coordinator":
-        return "bg-green-100 text-green-800 border-green-200";
-      case "collaborator":
-        return "bg-blue-100 text-blue-800 border-blue-200";
-      case "guest":
-        return "bg-purple-100 text-purple-800 border-purple-200";
-      default:
-        return "bg-gray-100 text-gray-800 border-gray-200";
-    }
-  };
-
+  
   return (
-    <div className="container p-4 pt-6 sm:px-6 lg:px-8">
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Gestión de Usuarios</h1>
-          <p className="text-sm text-gray-500 mt-1">
-            Administre los usuarios del sistema y sus permisos
-          </p>
+    <div className="flex h-screen overflow-hidden">
+      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      
+      <main className="flex-1 flex flex-col overflow-y-auto bg-background">
+        <Header onToggleSidebar={() => setSidebarOpen(!sidebarOpen)} />
+        
+        <div className="p-4 md:p-6 space-y-6 flex-1">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight">Gestión de Usuarios</h1>
+              <p className="text-gray-500">Administra los usuarios de la plataforma</p>
+            </div>
+            
+            <Button 
+              onClick={() => setIsCreateModalOpen(true)}
+              className="gap-2 bg-primary hover:bg-primary/90"
+            >
+              <UserPlusIcon className="h-4 w-4" />
+              Nuevo Usuario
+            </Button>
+          </div>
+          
+          {/* Tarjeta de estadísticas */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <Card>
+              <CardContent className="p-4 flex flex-row items-center gap-4">
+                <div className="p-3 rounded-full bg-primary-100">
+                  <UsersIcon className="h-6 w-6 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-500">Total Usuarios</p>
+                  <p className="text-2xl font-bold">{users?.length || 0}</p>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardContent className="p-4 flex flex-row items-center gap-4">
+                <div className="p-3 rounded-full bg-red-100">
+                  <UserCog className="h-6 w-6 text-red-600" />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-500">Administradores</p>
+                  <p className="text-2xl font-bold">
+                    {users?.filter(u => u.role === 'admin').length || 0}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardContent className="p-4 flex flex-row items-center gap-4">
+                <div className="p-3 rounded-full bg-blue-100">
+                  <BuildingIcon className="h-6 w-6 text-blue-600" />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-500">Con CIT Asignado</p>
+                  <p className="text-2xl font-bold">
+                    {users?.filter(u => u.citCenterId).length || 0}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardContent className="p-4 flex flex-row items-center gap-4">
+                <div className="p-3 rounded-full bg-emerald-100">
+                  <CheckIcon className="h-6 w-6 text-emerald-600" />
+                </div>
+                <div>
+                  <p className="text-sm text-gray-500">Usuarios Activos</p>
+                  <p className="text-2xl font-bold">
+                    {users?.filter(u => u.isActive !== false).length || 0}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+          
+          {/* Barra de búsqueda */}
+          <div className="relative mb-6">
+            <SearchIcon className="h-5 w-5 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+            <Input 
+              placeholder="Buscar usuarios por nombre, usuario o correo..." 
+              className="pl-10"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </div>
+          
+          {/* Tabla de usuarios */}
+          <Card>
+            <CardHeader className="pb-0">
+              <CardTitle className="text-xl">Listado de Usuarios</CardTitle>
+              <CardDescription>
+                {searchTerm 
+                  ? `Mostrando ${filteredUsers.length} resultados para "${searchTerm}"`
+                  : "Todos los usuarios registrados en la plataforma"
+                }
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Usuario</TableHead>
+                      <TableHead>Nombre Completo</TableHead>
+                      <TableHead>Correo Electrónico</TableHead>
+                      <TableHead>Teléfono</TableHead>
+                      <TableHead>Centro CIT</TableHead>
+                      <TableHead>Rol</TableHead>
+                      <TableHead className="text-right">Acciones</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {isLoading ? (
+                      // Filas de carga
+                      Array(5).fill(0).map((_, index) => (
+                        <TableRow key={index}>
+                          <TableCell><Skeleton className="h-6 w-24" /></TableCell>
+                          <TableCell><Skeleton className="h-6 w-32" /></TableCell>
+                          <TableCell><Skeleton className="h-6 w-40" /></TableCell>
+                          <TableCell><Skeleton className="h-6 w-24" /></TableCell>
+                          <TableCell><Skeleton className="h-6 w-28" /></TableCell>
+                          <TableCell><Skeleton className="h-6 w-20" /></TableCell>
+                          <TableCell><Skeleton className="h-6 w-24 ml-auto" /></TableCell>
+                        </TableRow>
+                      ))
+                    ) : filteredUsers.length > 0 ? (
+                      filteredUsers.map(user => (
+                        <TableRow key={user.id}>
+                          <TableCell className="font-medium">{user.username}</TableCell>
+                          <TableCell>{user.fullName}</TableCell>
+                          <TableCell>{user.email}</TableCell>
+                          <TableCell>{user.phone || "-"}</TableCell>
+                          <TableCell>
+                            {user.citCenterId 
+                              ? citCenters?.find(c => c.id === user.citCenterId)?.name || `CIT ${user.citCenterId}`
+                              : "-"
+                            }
+                          </TableCell>
+                          <TableCell>
+                            <Badge className={getRoleColor(user.role || "user")}>
+                              {roleLabels[user.role as string] || "Usuario"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex justify-end gap-2">
+                              <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                onClick={() => handleEditClick(user)}
+                                className="h-8 w-8 p-0"
+                              >
+                                <PencilIcon className="h-4 w-4" />
+                                <span className="sr-only">Editar</span>
+                              </Button>
+                              <Button 
+                                variant="ghost" 
+                                size="sm" 
+                                onClick={() => handleDeleteClick(user)}
+                                className="h-8 w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50"
+                              >
+                                <TrashIcon className="h-4 w-4" />
+                                <span className="sr-only">Eliminar</span>
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    ) : (
+                      <TableRow>
+                        <TableCell colSpan={7} className="text-center py-4 text-gray-500">
+                          {searchTerm 
+                            ? "No se encontraron usuarios que coincidan con la búsqueda"
+                            : "No hay usuarios registrados"
+                          }
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
+            </CardContent>
+            <CardFooter className="pt-6">
+              <div className="text-sm text-gray-500">
+                Total de registros: {filteredUsers.length}
+              </div>
+            </CardFooter>
+          </Card>
         </div>
-        <Button onClick={handleOpenCreateDialog} className="flex items-center">
-          <UserPlus className="h-4 w-4 mr-2" />
-          Nuevo Usuario
-        </Button>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Usuarios Registrados</CardTitle>
-          <CardDescription>
-            Lista completa de usuarios con acceso al sistema
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {isLoadingUsers ? (
-            <div className="flex justify-center p-6">
-              <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full"></div>
-            </div>
-          ) : usersError ? (
-            <div className="bg-red-50 text-red-700 p-4 rounded-md">
-              Error al cargar usuarios. Por favor, intente nuevamente.
-            </div>
-          ) : (
-            <Table>
-              <TableCaption>Lista de usuarios del sistema</TableCaption>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Usuario</TableHead>
-                  <TableHead>Nombre</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Rol</TableHead>
-                  <TableHead>Centro CIT</TableHead>
-                  <TableHead className="text-right">Acciones</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {users.map((user: User) => (
-                  <TableRow key={user.id}>
-                    <TableCell className="font-medium">{user.username}</TableCell>
-                    <TableCell>{user.fullName}</TableCell>
-                    <TableCell>{user.email}</TableCell>
-                    <TableCell>
-                      <Badge className={`${getRoleBadgeColor(user.role)}`}>
-                        {getRoleLabel(user.role)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      {user.citCenterId ? (
-                        <span className="flex items-center">
-                          <Building className="h-3 w-3 mr-1" />
-                          {getCITCenterName(user.citCenterId)}
-                        </span>
-                      ) : (
-                        <span className="text-gray-500 text-sm">No asignado</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        onClick={() => handleOpenEditDialog(user)}
-                        className="flex items-center"
-                      >
-                        <Pencil className="h-3 w-3 mr-1" />
-                        Editar
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-                {users.length === 0 && (
-                  <TableRow>
-                    <TableCell colSpan={6} className="text-center py-6 text-gray-500">
-                      No hay usuarios registrados.
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Diálogo para crear/editar usuario */}
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        
+        <Footer />
+      </main>
+      
+      {/* Modal para crear usuario */}
+      <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>
-              {isEditMode ? "Editar Usuario" : "Crear Nuevo Usuario"}
-            </DialogTitle>
+            <DialogTitle>Crear Nuevo Usuario</DialogTitle>
             <DialogDescription>
-              {isEditMode 
-                ? "Actualice la información del usuario" 
-                : "Complete el formulario para crear un nuevo usuario"}
+              Completa los campos para registrar un nuevo usuario en la plataforma.
             </DialogDescription>
           </DialogHeader>
-
-          {isEditMode ? (
-            <Form {...editForm}>
-              <form onSubmit={editForm.handleSubmit(onUpdateUser)} className="space-y-4">
-                <FormField
-                  control={editForm.control}
-                  name="username"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Nombre de Usuario</FormLabel>
+          
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(handleCreateUser)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="username"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nombre de usuario</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <UserIcon className="h-4 w-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                        <Input className="pl-9" placeholder="username" {...field} />
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="fullName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nombre completo</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Nombre Apellidos" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Correo electrónico</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <MailIcon className="h-4 w-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                        <Input className="pl-9" placeholder="correo@ejemplo.com" {...field} />
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="phone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Teléfono (opcional)</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <PhoneIcon className="h-4 w-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                        <Input className="pl-9" placeholder="+34 600 000 000" {...field} />
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="citCenterId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Centro CIT (opcional)</FormLabel>
+                    <Select 
+                      onValueChange={(value) => field.onChange(value ? parseInt(value) : undefined)}
+                      value={field.value?.toString()}
+                    >
                       <FormControl>
-                        <Input placeholder="usuario123" {...field} />
+                        <SelectTrigger>
+                          <SelectValue placeholder="Seleccionar Centro CIT" />
+                        </SelectTrigger>
                       </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={editForm.control}
-                  name="fullName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Nombre Completo</FormLabel>
+                      <SelectContent>
+                        <SelectItem value="">Sin asignar</SelectItem>
+                        {citCenters?.map(center => (
+                          <SelectItem key={center.id} value={center.id.toString()}>
+                            {center.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="role"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Rol</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
-                        <Input placeholder="Juan Pérez" {...field} />
+                        <SelectTrigger>
+                          <SelectValue placeholder="Seleccionar rol" />
+                        </SelectTrigger>
                       </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={editForm.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email</FormLabel>
+                      <SelectContent>
+                        <SelectItem value="admin">Administrador</SelectItem>
+                        <SelectItem value="manager">Gerente</SelectItem>
+                        <SelectItem value="coordinator">Coordinador</SelectItem>
+                        <SelectItem value="collaborator">Colaborador</SelectItem>
+                        <SelectItem value="user">Usuario</SelectItem>
+                        <SelectItem value="guest">Invitado</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Contraseña</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <KeyIcon className="h-4 w-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                        <Input className="pl-9" type="password" {...field} />
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="confirmPassword"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Confirmar contraseña</FormLabel>
+                    <FormControl>
+                      <Input type="password" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <DialogFooter className="gap-2 sm:gap-0">
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => setIsCreateModalOpen(false)}
+                >
+                  Cancelar
+                </Button>
+                <Button type="submit">Crear Usuario</Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Modal para editar usuario */}
+      <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Editar Usuario</DialogTitle>
+            <DialogDescription>
+              Actualiza la información del usuario {currentUser?.username}.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <Form {...editForm}>
+            <form onSubmit={editForm.handleSubmit(handleEditUser)} className="space-y-4">
+              <FormField
+                control={editForm.control}
+                name="username"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nombre de usuario</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <UserIcon className="h-4 w-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                        <Input className="pl-9" placeholder="username" {...field} />
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={editForm.control}
+                name="fullName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nombre completo</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Nombre Apellidos" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={editForm.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Correo electrónico</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <MailIcon className="h-4 w-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                        <Input className="pl-9" placeholder="correo@ejemplo.com" {...field} />
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={editForm.control}
+                name="phone"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Teléfono (opcional)</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <PhoneIcon className="h-4 w-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                        <Input className="pl-9" placeholder="+34 600 000 000" {...field} />
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={editForm.control}
+                name="citCenterId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Centro CIT (opcional)</FormLabel>
+                    <Select 
+                      onValueChange={(value) => field.onChange(value ? parseInt(value) : undefined)}
+                      value={field.value?.toString()}
+                    >
                       <FormControl>
-                        <Input type="email" placeholder="usuario@ejemplo.com" {...field} />
+                        <SelectTrigger>
+                          <SelectValue placeholder="Seleccionar Centro CIT" />
+                        </SelectTrigger>
                       </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
+                      <SelectContent>
+                        <SelectItem value="">Sin asignar</SelectItem>
+                        {citCenters?.map(center => (
+                          <SelectItem key={center.id} value={center.id.toString()}>
+                            {center.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={editForm.control}
+                name="role"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Rol</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Seleccionar rol" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="admin">Administrador</SelectItem>
+                        <SelectItem value="manager">Gerente</SelectItem>
+                        <SelectItem value="coordinator">Coordinador</SelectItem>
+                        <SelectItem value="collaborator">Colaborador</SelectItem>
+                        <SelectItem value="user">Usuario</SelectItem>
+                        <SelectItem value="guest">Invitado</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <div className="border-t pt-4">
+                <p className="text-sm mb-4 text-gray-600">
+                  Deja los siguientes campos en blanco si no deseas cambiar la contraseña.
+                </p>
+                
                 <FormField
                   control={editForm.control}
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Contraseña (dejar en blanco para no cambiar)</FormLabel>
+                      <FormLabel>Nueva contraseña</FormLabel>
                       <FormControl>
-                        <Input type="password" placeholder="••••••" {...field} />
+                        <div className="relative">
+                          <KeyIcon className="h-4 w-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                          <Input className="pl-9" type="password" {...field} />
+                        </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-
+                
                 <FormField
                   control={editForm.control}
                   name="confirmPassword"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Confirmar Contraseña</FormLabel>
+                      <FormLabel>Confirmar nueva contraseña</FormLabel>
                       <FormControl>
-                        <Input type="password" placeholder="••••••" {...field} />
+                        <Input type="password" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-
-                <FormField
-                  control={editForm.control}
-                  name="role"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Rol</FormLabel>
-                      <FormControl>
-                        <Select
-                          value={field.value}
-                          onValueChange={field.onChange}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Seleccionar rol" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="admin">Administrador</SelectItem>
-                            <SelectItem value="manager">Gerente</SelectItem>
-                            <SelectItem value="coordinator">Coordinador</SelectItem>
-                            <SelectItem value="collaborator">Colaborador</SelectItem>
-                            <SelectItem value="guest">Invitado</SelectItem>
-                            <SelectItem value="user">Usuario</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={editForm.control}
-                  name="citCenterId"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Centro CIT</FormLabel>
-                      <FormControl>
-                        <Select
-                          value={field.value?.toString() || ""}
-                          onValueChange={(value) => field.onChange(value === "0" ? null : parseInt(value))}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Seleccionar centro" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="0">Sin asignar</SelectItem>
-                            {citCenters.map((center: CITCenter) => (
-                              <SelectItem key={center.id} value={center.id.toString()}>
-                                {center.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <DialogFooter className="mt-6">
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    onClick={() => setDialogOpen(false)}
-                  >
-                    Cancelar
-                  </Button>
-                  <Button type="submit" disabled={updateUserMutation.isPending}>
-                    {updateUserMutation.isPending ? "Guardando..." : "Guardar Cambios"}
-                  </Button>
-                </DialogFooter>
-              </form>
-            </Form>
-          ) : (
-            <Form {...createForm}>
-              <form onSubmit={createForm.handleSubmit(onCreateUser)} className="space-y-4">
-                <FormField
-                  control={createForm.control}
-                  name="username"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Nombre de Usuario</FormLabel>
-                      <FormControl>
-                        <Input placeholder="usuario123" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={createForm.control}
-                  name="fullName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Nombre Completo</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Juan Pérez" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={createForm.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email</FormLabel>
-                      <FormControl>
-                        <Input type="email" placeholder="usuario@ejemplo.com" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={createForm.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Contraseña</FormLabel>
-                      <FormControl>
-                        <Input type="password" placeholder="••••••" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={createForm.control}
-                  name="confirmPassword"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Confirmar Contraseña</FormLabel>
-                      <FormControl>
-                        <Input type="password" placeholder="••••••" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={createForm.control}
-                  name="role"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Rol</FormLabel>
-                      <FormControl>
-                        <Select
-                          value={field.value}
-                          onValueChange={field.onChange}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Seleccionar rol" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="admin">Administrador</SelectItem>
-                            <SelectItem value="manager">Gerente</SelectItem>
-                            <SelectItem value="coordinator">Coordinador</SelectItem>
-                            <SelectItem value="collaborator">Colaborador</SelectItem>
-                            <SelectItem value="guest">Invitado</SelectItem>
-                            <SelectItem value="user">Usuario</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={createForm.control}
-                  name="citCenterId"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Centro CIT</FormLabel>
-                      <FormControl>
-                        <Select
-                          value={field.value?.toString() || ""}
-                          onValueChange={(value) => field.onChange(value === "0" ? null : parseInt(value))}
-                        >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Seleccionar centro" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="0">Sin asignar</SelectItem>
-                            {citCenters.map((center: CITCenter) => (
-                              <SelectItem key={center.id} value={center.id.toString()}>
-                                {center.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <DialogFooter className="mt-6">
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    onClick={() => setDialogOpen(false)}
-                  >
-                    Cancelar
-                  </Button>
-                  <Button type="submit" disabled={createUserMutation.isPending}>
-                    {createUserMutation.isPending ? "Creando..." : "Crear Usuario"}
-                  </Button>
-                </DialogFooter>
-              </form>
-            </Form>
-          )}
+              </div>
+              
+              <DialogFooter className="gap-2 sm:gap-0">
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => setIsEditModalOpen(false)}
+                >
+                  Cancelar
+                </Button>
+                <Button type="submit">Guardar Cambios</Button>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Modal para eliminar usuario */}
+      <Dialog open={isDeleteModalOpen} onOpenChange={setIsDeleteModalOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Eliminar Usuario</DialogTitle>
+            <DialogDescription>
+              ¿Estás seguro de eliminar al usuario <strong>{currentUser?.username}</strong>?
+              Esta acción no se puede deshacer.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="flex flex-col space-y-2">
+            <div className="p-4 rounded-lg bg-red-50 border border-red-100 text-red-800 text-sm">
+              <p className="mb-1 font-medium">Información del usuario:</p>
+              <p>Nombre: {currentUser?.fullName}</p>
+              <p>Email: {currentUser?.email}</p>
+              <p>Rol: {currentUser?.role ? roleLabels[currentUser.role as string] : "Usuario"}</p>
+            </div>
+          </div>
+          
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={() => setIsDeleteModalOpen(false)}
+            >
+              Cancelar
+            </Button>
+            <Button 
+              variant="destructive" 
+              onClick={handleDeleteUser}
+            >
+              Eliminar Usuario
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

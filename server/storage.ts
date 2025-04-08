@@ -36,6 +36,7 @@ export interface IStorage {
   getAllUsers(): Promise<User[]>;
   getUsersByCITCenter(citCenterId: number): Promise<User[]>;
   updateUser(id: number, userData: Partial<InsertUser>): Promise<User | undefined>;
+  deleteUser(id: number): Promise<boolean>;
   
   // Centros CIT
   getCITCenters(): Promise<CITCenter[]>;
@@ -260,11 +261,16 @@ export class MemStorage implements IStorage {
     const id = this.currentId.users++;
     const now = new Date();
     const user: User = { 
-      ...insertUser, 
       id,
+      username: insertUser.username,
+      password: insertUser.password,
+      fullName: insertUser.fullName,
+      email: insertUser.email,
       createdAt: now,
       citCenterId: insertUser.citCenterId || null, // Centro CIT asociado (opcional)
-      role: insertUser.role || 'user' // Valor por defecto
+      role: insertUser.role || 'user', // Valor por defecto
+      phone: null,
+      isActive: true
     };
     this.usersMap.set(id, user);
     return user;
@@ -297,6 +303,16 @@ export class MemStorage implements IStorage {
     
     this.usersMap.set(id, updatedUser);
     return updatedUser;
+  }
+  
+  async deleteUser(id: number): Promise<boolean> {
+    // Verificar si el usuario existe
+    if (!this.usersMap.has(id)) {
+      return false;
+    }
+    
+    // Eliminar el usuario
+    return this.usersMap.delete(id);
   }
   
   // Implementación de centros CIT

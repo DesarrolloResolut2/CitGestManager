@@ -14,7 +14,8 @@ import {
   SettingsIcon,
   LogOutIcon,
   TrendingUpIcon,
-  MenuIcon
+  MenuIcon,
+  UsersIcon
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -251,6 +252,18 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
                 icon={<ClipboardListIcon className="h-6 w-6" />} 
                 label="Soporte" 
                 active={location === "/support"} 
+                onClick={onClose}
+                expanded={expanded}
+              />
+            )}
+            
+            {/* Gestión de usuarios - solo para administradores */}
+            {userRole === 'admin' && (
+              <NavItem 
+                href="/usuarios" 
+                icon={<UsersIcon className="h-6 w-6" />} 
+                label="Gestión de Usuarios" 
+                active={location === "/usuarios"}
                 onClick={onClose}
                 expanded={expanded}
               />

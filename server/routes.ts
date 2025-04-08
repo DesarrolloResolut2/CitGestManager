@@ -1060,6 +1060,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Eliminar un usuario (sólo admin)
+  app.delete("/api/users/:id", requireAdmin, async (req, res, next) => {
+    try {
+      const userId = Number(req.params.id);
+      const user = await storage.getUser(userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: "Usuario no encontrado" });
+      }
+
+      // Eliminar el usuario
+      const deleted = await storage.deleteUser(userId);
+      
+      if (deleted) {
+        res.status(200).json({ success: true, message: "Usuario eliminado correctamente" });
+      } else {
+        res.status(500).json({ success: false, message: "No se pudo eliminar el usuario" });
+      }
+    } catch (error) {
+      next(error);
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;

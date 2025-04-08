@@ -183,7 +183,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               <NavItem 
                 href="/governance" 
                 icon={<ScrollIcon className="h-6 w-6" />} 
-                label="Gobernanza" 
+                label={userRole === "admin" ? "Gobernanza" : "REDCIT"} 
                 active={location === "/governance"} 
                 onClick={onClose}
                 expanded={expanded}

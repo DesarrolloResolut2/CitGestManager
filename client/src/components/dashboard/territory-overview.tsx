@@ -5,6 +5,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { MapPinIcon, ArrowRightIcon, BuildingIcon, HomeIcon, TargetIcon, LandmarkIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { useState, useEffect } from "react";
+import { type CITCenter } from "@shared/schema";
 
 type TerritoryMetrics = {
   citCentersCount: number;
@@ -17,6 +19,49 @@ export function TerritoryOverview() {
   const { data: metrics, isLoading } = useQuery<TerritoryMetrics>({
     queryKey: ["/api/dashboard-metrics"],
   });
+
+  // Consulta para obtener los centros CIT
+  const { data: citCenters, isLoading: isLoadingCITCenters } = useQuery<CITCenter[]>({
+    queryKey: ["/api/cit-centers"],
+  });
+
+  // Estado para almacenar las ubicaciones del mapa
+  const [mapLocations, setMapLocations] = useState<any[]>([]);
+
+  // Efecto para crear las ubicaciones del mapa usando datos reales
+  useEffect(() => {
+    const locations: any[] = [];
+    
+    // Añadir nodo principal
+    locations.push({ 
+      id: 500, 
+      name: "Nodo CIT MITECO-CIUDEN", 
+      position: [42.6142, -6.5802] as [number, number], 
+      type: "citCenterMain" as const, 
+      description: "Oficina Principal - Nodo CIT MITECO-CIUDEN, Cubillos del Sil (León)"
+    });
+    
+    // Añadir centros CIT desde la API
+    if (citCenters && citCenters.length > 0) {
+      citCenters.forEach(center => {
+        if (center.latitude && center.longitude) {
+          // Convertir las coordenadas a números y asegurar que son un array de 2 elementos
+          const lat = parseFloat(center.latitude);
+          const lng = parseFloat(center.longitude);
+          
+          locations.push({
+            id: center.id,
+            name: center.name,
+            position: [lat, lng] as [number, number],
+            type: "citCenter" as const,
+            description: `Centro de Innovación Territorial de ${center.location.split(",")[0]}`
+          });
+        }
+      });
+    }
+    
+    setMapLocations(locations);
+  }, [citCenters]);
 
   // Stats card component
   const StatCard = ({ 
@@ -116,16 +161,25 @@ export function TerritoryOverview() {
       {/* Mapa */}
       <div className="px-6 pt-6 pb-4">
         <div className="rounded-xl overflow-hidden shadow-md border border-gray-200">
-          <InteractiveMap
-            height="h-64"
-            initialCenter={[40.0, -3.7]}
-            initialZoom={5}
-            locations={demoLocations}
-            showCitCenters={true}
-            showMunicipalities={false}
-            showPriorityAreas={false}
-            showProjects={false}
-          />
+          {isLoadingCITCenters ? (
+            <div className="h-64 bg-gray-100 flex items-center justify-center">
+              <div className="text-center">
+                <MapPinIcon className="h-12 w-12 text-gray-300 mb-2 animate-pulse mx-auto" />
+                <p className="text-gray-400">Cargando mapa territorial...</p>
+              </div>
+            </div>
+          ) : (
+            <InteractiveMap
+              height="h-64"
+              initialCenter={[40.0, -3.7]}
+              initialZoom={5}
+              locations={mapLocations.length > 0 ? mapLocations : demoLocations}
+              showCitCenters={true}
+              showMunicipalities={false}
+              showPriorityAreas={false}
+              showProjects={false}
+            />
+          )}
         </div>
         
         {/* Métricas territoriales */}
@@ -178,7 +232,11 @@ export function TerritoryOverview() {
       <div className="bg-gradient-to-r from-gray-50 to-purple-50 p-4 flex justify-between items-center border-t border-gray-100">
         <div className="flex items-center text-sm text-gray-500">
           <MapPinIcon className="h-4 w-4 mr-2 text-purple-500" />
-          <span>Cobertura territorial: 47 municipios</span>
+          <span>
+            {isLoadingCITCenters
+              ? "Cargando centros CIT..."
+              : `${mapLocations.length} ${mapLocations.length === 1 ? "centro CIT" : "centros CIT"} activos`}
+          </span>
         </div>
         
         <Link href="/territorio">

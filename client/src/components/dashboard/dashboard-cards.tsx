@@ -81,11 +81,16 @@ export function DashboardCards() {
     return <ErrorState />;
   }
 
+  // Consulta para obtener proyectos activos
+  const { data: projects } = useQuery<any[]>({
+    queryKey: ["/api/projects", { status: "activo" }],
+  });
+
   // Definición moderna de tarjetas con datos reales
   const cards = [
     {
       title: "Proyectos Activos",
-      value: metrics.activeProjects,
+      value: projects?.length || metrics.activeProjects, // Usar el valor real de proyectos activos
       icon: <ClipboardCheckIcon className="h-8 w-8" />,
       colors: {
         bgGradient: "from-blue-500 to-indigo-600",
@@ -110,8 +115,8 @@ export function DashboardCards() {
       linkTo: "/territorio", // Enlace a la sección de territorio
     },
     {
-      title: "Próximos Eventos",
-      value: metrics.upcomingEventsCount,
+      title: "Acciones CIT", // Cambio de "Próximos Eventos" a "Acciones CIT"
+      value: metrics.upcomingEventsCount, // Mantenemos la misma métrica por ahora
       icon: <CalendarIcon className="h-8 w-8" />,
       colors: {
         bgGradient: "from-amber-500 to-orange-600",
@@ -119,8 +124,8 @@ export function DashboardCards() {
         textColor: "text-white",
         accentColor: "bg-amber-400"
       },
-      trend: { text: "Próximo evento en 3 días" },
-      linkTo: "/eventos", // Enlace a la sección de eventos
+      trend: { text: "Iniciativas territoriales activas" },
+      linkTo: "/cit-actions", // Enlace a la nueva sección de acciones CIT
     },
     {
       title: "Líneas de Trabajo",

@@ -62,24 +62,10 @@ const ErrorState = () => (
 );
 
 export function DashboardCards() {
+  const [_, navigate] = useLocation();
   const { data: metrics, isLoading, isError } = useQuery<DashboardMetrics>({
     queryKey: ["/api/dashboard-metrics"],
   });
-  const [_, navigate] = useLocation();
-
-  if (isLoading) {
-    return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {[...Array(4)].map((_, i) => (
-          <CardSkeleton key={i} />
-        ))}
-      </div>
-    );
-  }
-
-  if (isError || !metrics) {
-    return <ErrorState />;
-  }
 
   // Consulta para obtener proyectos activos, en planificación y completados
   const { data: projectsActivos } = useQuery<any[]>({
@@ -119,6 +105,20 @@ export function DashboardCards() {
   const { data: citActions } = useQuery<any[]>({
     queryKey: ["/api/cit-actions"],
   });
+
+  if (isLoading) {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {[...Array(4)].map((_, i) => (
+          <CardSkeleton key={i} />
+        ))}
+      </div>
+    );
+  }
+
+  if (isError || !metrics) {
+    return <ErrorState />;
+  }
 
   // Calculamos el total de proyectos
   const totalProyectos = (projectsActivos?.length || 0) + 

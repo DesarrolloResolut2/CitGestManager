@@ -105,22 +105,22 @@ export function RecentDocuments() {
       </div>
       
       {/* Contenido principal */}
-      <div className="p-6">
+      <div className="p-4">
         {isLoading ? (
-          <div className="space-y-4">
-            {[...Array(3)].map((_, index) => (
-              <div key={index} className="flex items-start gap-4 p-4 bg-gray-50 rounded-xl animate-pulse">
-                <Skeleton className="h-12 w-12 rounded-lg" />
+          <div className="space-y-3">
+            {[...Array(2)].map((_, index) => (
+              <div key={index} className="flex items-start gap-3 p-3 bg-gray-50 rounded-xl animate-pulse">
+                <Skeleton className="h-10 w-10 rounded-lg" />
                 <div className="flex-1">
-                  <Skeleton className="h-5 w-48 mb-2" />
-                  <Skeleton className="h-3 w-32" />
+                  <Skeleton className="h-4 w-36 mb-2" />
+                  <Skeleton className="h-3 w-24" />
                 </div>
               </div>
             ))}
           </div>
         ) : (
-          <div className="space-y-4">
-            {documents?.slice(0, 3).map((document) => (
+          <div className="space-y-3">
+            {documents?.slice(0, 2).map((document) => (
               <Link key={document.id} href={`/documentos/${document.id}`}>
                 <div className="flex items-start p-4 rounded-xl transition-all duration-200 hover:bg-gray-50 hover:shadow-md cursor-pointer border border-gray-100 hover:border-gray-200">
                   <div className={cn("h-12 w-12 rounded-lg border flex items-center justify-center mr-4", getDocumentColor(document.fileType))}>

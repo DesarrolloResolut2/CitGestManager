@@ -183,7 +183,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
               <NavItem 
                 href="/governance" 
                 icon={<ScrollIcon className="h-6 w-6" />} 
-                label={userRole === "admin" ? "Gobernanza" : "REDCIT"} 
+                label="REDCIT" 
                 active={location === "/governance"} 
                 onClick={onClose}
                 expanded={expanded}
@@ -279,7 +279,7 @@ export function Sidebar({ isOpen, onClose }: SidebarProps) {
             <NavItem 
               href="#" 
               icon={<MenuIcon className="h-6 w-6" />} 
-              label="Colapsar menú" 
+              label={expanded ? "Colapsar" : ""}
               active={false}
               onClick={() => setExpanded(!expanded)}
               expanded={expanded}

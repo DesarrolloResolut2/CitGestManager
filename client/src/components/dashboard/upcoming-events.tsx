@@ -115,16 +115,16 @@ export function UpcomingEvents() {
       </div>
       
       {/* Contenido principal */}
-      <div className="p-6">
+      <div className="p-4">
         {isLoading ? (
-          <div className="space-y-6">
-            {[...Array(3)].map((_, index) => (
+          <div className="space-y-4">
+            {[...Array(2)].map((_, index) => (
               <EventSkeleton key={index} />
             ))}
           </div>
         ) : (
-          <div className="space-y-6">
-            {events?.slice(0, 3).map((event) => {
+          <div className="space-y-4">
+            {events?.slice(0, 2).map((event) => {
               // Obtener color de gradiente basado en la fecha del evento
               const gradientColor = getEventColor(event.eventDate);
               

@@ -93,21 +93,18 @@ export default function Dashboard() {
             <DashboardCards />
           </div>
           
-          {/* Contenido principal - 3 columnas en desktop, 1 en móvil */}
+          {/* Contenido principal - con layout de filas para mejor equilibrio visual */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            {/* Columna 1 - Proyectos Activos (Ocupa 5/12) */}
-            <div className="lg:col-span-5 space-y-8">
+            {/* Fila 1: Proyectos Activos y Panel lateral */}
+            <div className="lg:col-span-8 flex flex-col">
               <DashboardSection
                 title="Proyectos Activos"
                 icon={<ClipboardCheckIcon className="h-5 w-5" />}
-                className="h-full"
+                className="h-full mb-8"
               >
                 <RecentProjects />
               </DashboardSection>
-            </div>
-            
-            {/* Columna 2 - Mapa territorial (Ocupa 4/12) */}
-            <div className="lg:col-span-4 space-y-8">
+              
               <DashboardSection
                 title="Distribución Territorial" 
                 icon={<MapPinIcon className="h-5 w-5" />}
@@ -117,8 +114,8 @@ export default function Dashboard() {
               </DashboardSection>
             </div>
             
-            {/* Columna 3 - Panel lateral (Ocupa 3/12) */}
-            <div className="lg:col-span-3 space-y-8">
+            {/* Panel lateral - Contenido compacto */}
+            <div className="lg:col-span-4 space-y-6">
               {/* Eventos próximos */}
               <DashboardSection 
                 title="Próximos Eventos"
@@ -126,7 +123,9 @@ export default function Dashboard() {
                 bgColor="bg-gradient-to-br from-amber-50 to-orange-50"
                 className="border border-amber-100"
               >
-                <UpcomingEvents />
+                <div className="max-h-[300px] overflow-y-auto">
+                  <UpcomingEvents />
+                </div>
               </DashboardSection>
               
               {/* Métricas de rendimiento */}
@@ -146,7 +145,9 @@ export default function Dashboard() {
                 bgColor="bg-gradient-to-br from-emerald-50 to-teal-50"
                 className="border border-emerald-100"
               >
-                <RecentDocuments />
+                <div className="max-h-[250px] overflow-y-auto">
+                  <RecentDocuments />
+                </div>
               </DashboardSection>
               
               {/* Footer Links */}

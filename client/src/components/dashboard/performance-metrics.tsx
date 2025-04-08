@@ -1,6 +1,5 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
 type PerformanceMetric = {
   label: string;
@@ -20,25 +19,22 @@ export function PerformanceMetrics({
   // Datos predeterminados en caso de que no se proporcionen métricas
   const defaultMetrics: PerformanceMetric[] = [
     { label: "Progreso de proyectos", value: 76, color: "bg-primary" },
-    { label: "Cobertura territorial", value: 62, color: "bg-secondary" },
-    { label: "Participación stakeholders", value: 45, color: "bg-accent" }
+    { label: "Cobertura territorial", value: 62, color: "bg-blue-500" },
+    { label: "Participación stakeholders", value: 45, color: "bg-indigo-500" }
   ];
 
   const metricsToShow = metrics || defaultMetrics;
 
   return (
-    <Card className="card-shadow">
-      <CardHeader className="pb-2">
-        <CardTitle className="text-lg font-heading">Rendimiento</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <div className="py-2 px-4">
+      <div className="space-y-3">
         {isLoading ? (
           // Skeleton loader para métricas de rendimiento
           [...Array(3)].map((_, index) => (
             <div key={index}>
               <div className="flex justify-between items-center mb-1">
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-4 w-8" />
+                <Skeleton className="h-3 w-24" />
+                <Skeleton className="h-3 w-6" />
               </div>
               <Skeleton className="h-2 w-full rounded-full" />
             </div>
@@ -47,14 +43,19 @@ export function PerformanceMetrics({
           metricsToShow.map((metric, index) => (
             <div key={index}>
               <div className="flex justify-between items-center mb-1">
-                <p className="text-sm text-neutral-600">{metric.label}</p>
-                <p className="text-sm font-medium">{metric.value}%</p>
+                <p className="text-xs text-neutral-600">{metric.label}</p>
+                <p className="text-xs font-medium">{metric.value}%</p>
               </div>
-              <Progress value={metric.value} className="h-2" indicatorClassName={metric.color} />
+              <div className="h-1.5 w-full bg-gray-200 rounded-full overflow-hidden">
+                <div 
+                  className={cn("h-full rounded-full", metric.color)}
+                  style={{ width: `${metric.value}%` }}
+                />
+              </div>
             </div>
           ))
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

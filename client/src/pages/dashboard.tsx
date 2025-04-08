@@ -146,7 +146,7 @@ export default function Dashboard() {
           {/* Título y última actualización */}
           <div className="mb-8">
             <h1 className="text-2xl font-bold text-gray-900 mb-2">
-              {isAdmin ? "Panel de Control" : "Inicio"}
+              {isAdmin ? "Panel de Control" : `Inicio - ${citCenter ? citCenter.name : "CIT"}`}
             </h1>
             <LastUpdate />
           </div>
@@ -303,9 +303,11 @@ export default function Dashboard() {
                           </div>
                         </div>
                         
-                        {/* Equipo del centro */}
+                        {/* Equipo del centro - Mostrando el nombre del CIT asignado en lugar de "CIT" genérico */}
                         <div className="mb-6">
-                          <h3 className="text-lg font-semibold text-gray-800 mb-3">Equipo de trabajo</h3>
+                          <h3 className="text-lg font-semibold text-gray-800 mb-3">
+                            Equipo de trabajo - {citCenter ? citCenter.name : "CIT"}
+                          </h3>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div className="flex items-center p-3 rounded-lg border border-blue-100 bg-blue-50">
                               <Avatar className="h-10 w-10 mr-3">

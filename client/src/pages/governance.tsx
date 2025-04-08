@@ -11,6 +11,14 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+// Importamos iconos de React Icons con estilo más moderno
+import { BsSearch, BsArrowRight, BsBuilding, BsBook } from "react-icons/bs";
+import { IoLocationOutline, IoMailOutline, IoCallOutline } from "react-icons/io5";
+import { HiOutlineUsers } from "react-icons/hi";
+import { FiTarget, FiFile } from "react-icons/fi";
+import { RiUserLine, RiLightbulbLine } from "react-icons/ri";
+import { TbNetwork } from "react-icons/tb";
+// Mantenemos los iconos de Lucide para compatibilidad en otras partes
 import { 
   SearchIcon, 
   MapPinIcon, 
@@ -117,12 +125,12 @@ export default function Governance() {
                       <CardHeader className="pb-3 group-hover:bg-slate-50 transition-colors duration-300">
                         <CardTitle className="text-base flex items-center gap-2 group-hover:text-primary transition-colors duration-300">
                           <div className="p-1.5 rounded-full bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                            <BuildingIcon className="h-4 w-4 text-primary" />
+                            <BsBuilding className="text-lg text-primary" />
                           </div>
                           {center.name}
                         </CardTitle>
                         <CardDescription className="flex items-center gap-1 text-xs">
-                          <MapPinIcon className="h-3 w-3" />
+                          <IoLocationOutline className="text-base" />
                           {center.location}
                         </CardDescription>
                       </CardHeader>
@@ -148,11 +156,11 @@ export default function Governance() {
                         
                         <div className="grid grid-cols-2 gap-2 text-xs">
                           <div className="flex items-center gap-1 text-neutral-600">
-                            <UsersIcon className="h-3 w-3 text-primary/70" />
+                            <HiOutlineUsers className="text-sm text-primary/70" />
                             <span>{center.teamSize || '?'} miembros</span>
                           </div>
                           <div className="flex items-center gap-1 text-neutral-600">
-                            <NetworkIcon className="h-3 w-3 text-primary/70" />
+                            <TbNetwork className="text-sm text-primary/70" />
                             <span>{center.allianceCount || '?'} alianzas</span>
                           </div>
                         </div>
@@ -164,7 +172,7 @@ export default function Governance() {
                             className="w-full text-xs font-medium bg-white group-hover:bg-primary group-hover:text-white transition-colors duration-300"
                           >
                             Ver Centro
-                            <ArrowRightIcon className="h-3 w-3 ml-1" />
+                            <BsArrowRight className="text-xs ml-1" />
                           </Button>
                         </Link>
                       </CardContent>
@@ -173,7 +181,7 @@ export default function Governance() {
                 ) : (
                   // Mensaje cuando no hay centros
                   <div className="col-span-full text-center py-12">
-                    <BuildingIcon className="h-12 w-12 text-neutral-300 mx-auto mb-4" />
+                    <BsBuilding className="text-4xl text-neutral-300 mx-auto mb-4" />
                     <h3 className="text-lg font-medium text-neutral-800 mb-1">No hay centros CIT registrados</h3>
                     <p className="text-neutral-500">Los centros de innovación territorial aparecerán aquí</p>
                   </div>
@@ -214,7 +222,7 @@ export default function Governance() {
                         <div className="flex items-start">
                           <div className="mr-4 group-hover:scale-110 transition-transform duration-300">
                             <div className="p-2 rounded-full bg-red-100 group-hover:bg-red-200 transition-colors duration-300">
-                              <FileTextIcon className="h-6 w-6 text-red-500 group-hover:text-red-600 transition-colors duration-300" />
+                              <FiFile className="text-xl text-red-500 group-hover:text-red-600 transition-colors duration-300" />
                             </div>
                           </div>
                           <div className="flex-1">
@@ -232,7 +240,7 @@ export default function Governance() {
                                   // Aquí iría la lógica de descarga
                                 }}
                               >
-                                <ArrowRightIcon className="h-4 w-4" />
+                                <BsArrowRight className="text-sm" />
                                 Descargar
                               </Button>
                             </div>
@@ -244,7 +252,7 @@ export default function Governance() {
                 ) : (
                   // Mensaje cuando no hay normativas
                   <div className="text-center py-12">
-                    <FileTextIcon className="h-12 w-12 text-neutral-300 mx-auto mb-4" />
+                    <FiFile className="text-5xl text-neutral-300 mx-auto mb-4" />
                     <h3 className="text-lg font-medium text-neutral-800 mb-1">No hay normativas disponibles</h3>
                     <p className="text-neutral-500">Las normativas y guías aparecerán aquí</p>
                   </div>
@@ -256,7 +264,7 @@ export default function Governance() {
             <TabsContent value="stakeholders">
               <div className="mb-6">
                 <div className="relative flex w-full max-w-md mx-auto">
-                  <SearchIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400 h-4 w-4" />
+                  <BsSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400 text-sm" />
                   <Input 
                     placeholder="Buscar stakeholders..." 
                     className="pl-10"
@@ -314,14 +322,14 @@ export default function Governance() {
                         
                         {stakeholder.contactPerson && (
                           <div className="flex items-center text-xs text-neutral-600 mb-1 group-hover:text-neutral-700 transition-colors duration-200">
-                            <UserIcon className="h-3 w-3 mr-1.5 text-neutral-500 group-hover:text-primary transition-colors duration-200" />
+                            <RiUserLine className="text-xs mr-1.5 text-neutral-500 group-hover:text-primary transition-colors duration-200" />
                             {stakeholder.contactPerson}
                           </div>
                         )}
                         
                         {stakeholder.contactEmail && (
                           <div className="flex items-center text-xs text-neutral-600 mb-1 group-hover:text-neutral-700 transition-colors duration-200">
-                            <MailIcon className="h-3 w-3 mr-1.5 text-neutral-500 group-hover:text-primary transition-colors duration-200" />
+                            <IoMailOutline className="text-xs mr-1.5 text-neutral-500 group-hover:text-primary transition-colors duration-200" />
                             {stakeholder.contactEmail}
                           </div>
                         )}
@@ -341,7 +349,7 @@ export default function Governance() {
                             }}
                             title="Ver red de contactos"
                           >
-                            <NetworkIcon className="h-4 w-4" />
+                            <TbNetwork className="text-lg" />
                           </Button>
                         </div>
                       </CardContent>
@@ -350,14 +358,14 @@ export default function Governance() {
                 ) : searchTerm ? (
                   // Mensaje de búsqueda sin resultados
                   <div className="col-span-full text-center py-12">
-                    <SearchIcon className="h-12 w-12 text-neutral-300 mx-auto mb-4" />
+                    <BsSearch className="text-5xl text-neutral-300 mx-auto mb-4" />
                     <h3 className="text-lg font-medium text-neutral-800 mb-1">No se encontraron resultados</h3>
                     <p className="text-neutral-500">No hay stakeholders que coincidan con "{searchTerm}"</p>
                   </div>
                 ) : (
                   // Mensaje cuando no hay stakeholders
                   <div className="col-span-full text-center py-12">
-                    <UsersIcon className="h-12 w-12 text-neutral-300 mx-auto mb-4" />
+                    <HiOutlineUsers className="text-5xl text-neutral-300 mx-auto mb-4" />
                     <h3 className="text-lg font-medium text-neutral-800 mb-1">No hay stakeholders registrados</h3>
                     <p className="text-neutral-500">Los stakeholders aparecerán aquí cuando se registren</p>
                   </div>

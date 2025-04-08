@@ -53,10 +53,13 @@ const ProjectCard = ({ project }: { project: Project }) => {
   const getStatusColor = (status: string) => {
     switch (status) {
       case "planificación":
+      case "planificado":
         return "bg-amber-100 text-amber-700";
       case "activo":
+      case "en_curso":
         return "bg-emerald-100 text-emerald-700";
       case "completado":
+      case "finalizado":
         return "bg-blue-100 text-blue-700";
       default:
         return "bg-gray-100 text-gray-700";
@@ -72,6 +75,12 @@ const ProjectCard = ({ project }: { project: Project }) => {
         return "En ejecución";
       case "completado":
         return "Finalizado";
+      case "planificado": // Para compatibilidad con valores anteriores
+        return "En planificación";
+      case "en_curso": // Para compatibilidad con valores anteriores
+        return "En ejecución";
+      case "finalizado": // Para compatibilidad con valores anteriores
+        return "Finalizado";
       default:
         return status;
     }
@@ -79,9 +88,10 @@ const ProjectCard = ({ project }: { project: Project }) => {
   
   return (
     <Card className="overflow-hidden shadow-sm border-l-4 hover:shadow-md transition-shadow"
-          style={{ borderLeftColor: project.status === "planificación" ? "#fcd34d" : 
-                                    project.status === "activo" ? "#10b981" : 
-                                    project.status === "completado" ? "#3b82f6" : "#e5e7eb" }}>
+          style={{ borderLeftColor: 
+            project.status === "planificación" || project.status === "planificado" ? "#fcd34d" : 
+            project.status === "activo" || project.status === "en_curso" ? "#10b981" : 
+            project.status === "completado" || project.status === "finalizado" ? "#3b82f6" : "#e5e7eb" }}>
       <CardContent className="p-5">
         <div className="flex justify-between items-start mb-3">
           <div>
@@ -232,9 +242,9 @@ export default function Projects() {
   const getProjectsByStatus = (status: string) => {
     if (status === "all") return filteredProjects;
     return filteredProjects.filter(project => {
-      if (status === "planificado") return project.status === "planificación";
-      if (status === "ejecucion") return project.status === "activo";
-      if (status === "finalizado") return project.status === "completado";
+      if (status === "planificado") return project.status === "planificación" || project.status === "planificado";
+      if (status === "ejecucion") return project.status === "activo" || project.status === "en_curso";
+      if (status === "finalizado") return project.status === "completado" || project.status === "finalizado";
       return true;
     });
   };
@@ -251,10 +261,16 @@ export default function Projects() {
   // Obtener proyectos filtrados por estado y CIT
   const filteredProjectsByCIT = getProjectsByCIT(filteredProjectsByStatus, citFilter);
 
-  // Proyectos por estado - para estadísticas
-  const planificadosProjects = projects?.filter(project => project.status === "planificación") || [];
-  const enEjecucionProjects = projects?.filter(project => project.status === "activo") || [];
-  const finalizadosProjects = projects?.filter(project => project.status === "completado") || [];
+  // Proyectos por estado - para estadísticas (incluimos los formatos alternativos)
+  const planificadosProjects = projects?.filter(project => 
+    project.status === "planificación" || project.status === "planificado"
+  ) || [];
+  const enEjecucionProjects = projects?.filter(project => 
+    project.status === "activo" || project.status === "en_curso"
+  ) || [];
+  const finalizadosProjects = projects?.filter(project => 
+    project.status === "completado" || project.status === "finalizado"
+  ) || [];
 
   return (
     <div className="flex h-screen overflow-hidden bg-gray-100">
@@ -380,13 +396,13 @@ export default function Projects() {
                           {project.description}
                         </p>
                         <div className="flex flex-wrap gap-2 mb-4">
-                          {project.status === "activo" && (
+                          {(project.status === "activo" || project.status === "en_curso") && (
                             <Badge className="bg-emerald-100 text-emerald-700 border-0 font-medium">En ejecución</Badge>
                           )}
-                          {project.status === "completado" && (
+                          {(project.status === "completado" || project.status === "finalizado") && (
                             <Badge className="bg-blue-100 text-blue-700 border-0 font-medium">Finalizado</Badge>
                           )}
-                          {project.status === "planificación" && (
+                          {(project.status === "planificación" || project.status === "planificado") && (
                             <Badge className="bg-amber-100 text-amber-700 border-0 font-medium">En planificación</Badge>
                           )}
                           <Badge className="bg-purple-100 text-purple-700 border-0 font-medium">Destacado</Badge>

@@ -974,16 +974,16 @@ export class MemStorage implements IStorage {
     
     // Crear proyectos de ejemplo - con estados específicos para clasificación
     const proyecto1 = this.createProject({
-      name: "Digitalización de la agricultura",
-      description: "Proyecto piloto para implementar tecnologías IoT en cultivos tradicionales",
+      name: "Plataforma de Innovación Abierta",
+      description: "Sistema colaborativo para conectar emprendedores, investigadores y empresas locales",
       responsibleId: 1, // admin
       status: "activo", // En ejecución
-      startDate: "2024-01-15",
-      endDate: "2025-06-30",
+      startDate: "2025-01-15",
+      endDate: "2025-12-31", 
       indicators: {
-        "hectareas_cubiertas": 250,
-        "sensores_instalados": 45,
-        "agricultores_capacitados": 120
+        "usuarios_registrados": 120,
+        "ideas_generadas": 45,
+        "proyectos_iniciados": 18
       },
       municipalityId: 1, // San Martín de la Vega
       citCenterId: 1, // CIT Teruel
@@ -991,46 +991,90 @@ export class MemStorage implements IStorage {
     });
     
     const proyecto2 = this.createProject({
-      name: "Gestión sostenible de residuos",
-      description: "Implementación de sistema integral de gestión de residuos urbanos",
+      name: "Red de Sensores Agrícolas",
+      description: "Implementación de sensores IoT para monitoreo de cultivos en la región",
       responsibleId: 2, // usuario
-      status: "planificación", // En planificación
-      startDate: "2024-04-01",
+      status: "activo", // En ejecución
+      startDate: "2025-02-01",
+      endDate: "2025-10-30",
+      indicators: {
+        "hectareas_cubiertas": 250,
+        "sensores_instalados": 45,
+        "agricultores_capacitados": 28
+      },
       municipalityId: 3, // Almazán
       citCenterId: 2, // CIT Badajoz
     });
     
     const proyecto3 = this.createProject({
-      name: "Laboratorio de innovación rural",
-      description: "Espacio de co-creación para soluciones adaptadas a territorios rurales",
+      name: "Laboratorio Digital Comunitario",
+      description: "Espacio de co-creación y fabricación digital para comunidades locales",
       responsibleId: 1, // admin
-      status: "completado", // Terminado
-      startDate: "2023-07-10",
-      endDate: "2024-02-28",
+      status: "planificación", // En planificación
+      startDate: "2025-05-01",
+      endDate: "2026-04-30",
       municipalityId: 2, // Villaverde de Montejo
       citCenterId: 3, // CIT Cuenca
+      isExemplary: true,
     });
     
     // Añadimos más proyectos para tener más datos para las estadísticas
     const proyecto4 = this.createProject({
-      name: "Red de sensores ambientales",
-      description: "Monitorización en tiempo real de calidad del aire en zonas rurales",
+      name: "Sistema de Gestión Hídrica Inteligente",
+      description: "Optimización del uso de agua en agricultura mediante IA y sensores",
       responsibleId: 1, // admin
       status: "activo", // En ejecución
-      startDate: "2024-02-10",
-      endDate: "2025-01-30",
+      startDate: "2025-03-15",
+      endDate: "2026-03-14",
+      indicators: {
+        "ahorro_agua": "30%",
+        "parcelas_monitorizadas": 15,
+        "eficiencia_riego": "42%"
+      },
       municipalityId: 1, // San Martín de la Vega
       citCenterId: 4, // CIT Lab Badajoz
     });
     
     const proyecto5 = this.createProject({
-      name: "Plataforma de comercio local",
-      description: "Marketplace digital para productores y artesanos de la región",
+      name: "Hub Rural de Emprendimiento",
+      description: "Centro de recursos y formación para emprendedores en zonas rurales",
       responsibleId: 2, // usuario
       status: "planificación", // En planificación
-      startDate: "2024-05-15",
+      startDate: "2025-06-01",
       municipalityId: 2, // Villaverde de Montejo
       citCenterId: 1, // CIT Teruel
+    });
+    
+    const proyecto6 = this.createProject({
+      name: "Observatorio Territorial de Innovación",
+      description: "Sistema de seguimiento y análisis de tendencias de innovación territorial",
+      responsibleId: 1, // admin
+      status: "completado", // Terminado
+      startDate: "2024-04-10",
+      endDate: "2025-02-28",
+      indicators: {
+        "informes_publicados": 12,
+        "indicadores_monitorizados": 26,
+        "territorios_analizados": 8
+      },
+      municipalityId: 3, // Almazán
+      citCenterId: 2, // CIT Badajoz
+    });
+    
+    const proyecto7 = this.createProject({
+      name: "Programa de Digitalización PYME Rural",
+      description: "Asistencia técnica y formación para la transformación digital de pequeñas empresas",
+      responsibleId: 2, // usuario
+      status: "completado", // Terminado
+      startDate: "2024-06-15",
+      endDate: "2025-01-31",
+      indicators: {
+        "empresas_participantes": 34,
+        "horas_formación": 220,
+        "soluciones_implementadas": 48
+      },
+      municipalityId: 1, // San Martín de la Vega
+      citCenterId: 4, // CIT Lab Badajoz
     });
     
     // Crear eventos de ejemplo

@@ -77,7 +77,7 @@ function adjustColor(color: string, amount: number): string {
 }
 
 // Función para obtener un icono según el tipo de evento
-function getEventTypeIcon(eventType: string | undefined) {
+export function getEventTypeIcon(eventType: string | undefined) {
   switch (eventType?.toLowerCase()) {
     case 'taller':
       return <PanelsTopLeft className="h-5 w-5" />;
@@ -216,7 +216,7 @@ function EventDetailsDialog({
               </div>
               
               <div className="p-2 rounded-full bg-white/20 text-white">
-                {getEventTypeIcon(event.eventType)}
+                {getEventTypeIcon(event.eventType || undefined)}
               </div>
             </div>
           </div>

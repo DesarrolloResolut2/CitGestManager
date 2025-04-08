@@ -97,7 +97,7 @@ export function UpcomingEvents() {
       <div className="bg-gradient-to-r from-rose-500 to-orange-600 p-6">
         <div className="flex justify-between items-center">
           <div>
-            <h2 className="text-xl font-bold text-white">Agenda de Acciones CIT</h2>
+            <h2 className="text-xl font-bold text-white">Agenda de Eventos</h2>
             <p className="text-rose-100 text-sm mt-1">Próximas actividades y encuentros</p>
           </div>
           
@@ -200,16 +200,16 @@ export function UpcomingEvents() {
                 <div className="h-20 w-20 bg-rose-50 rounded-full flex items-center justify-center mx-auto mb-4">
                   <CalendarDaysIcon className="h-10 w-10 text-rose-500" />
                 </div>
-                <h3 className="text-xl font-semibold text-gray-800 mb-2">No hay acciones CIT próximas</h3>
+                <h3 className="text-xl font-semibold text-gray-800 mb-2">No hay eventos próximos</h3>
                 <p className="text-gray-500 max-w-md mx-auto mb-6">
-                  No hay acciones CIT programadas para los próximos días. ¿Por qué no creas una nueva?
+                  No hay eventos programados para los próximos días. ¿Por qué no creas uno nuevo?
                 </p>
                 <Button
                   className="bg-gradient-to-r from-rose-500 to-orange-600 text-white hover:from-rose-600 hover:to-orange-700 gap-2"
                   onClick={() => navigate("/eventos/nuevo")}
                 >
                   <TicketIcon className="h-4 w-4" />
-                  Crear nueva acción CIT
+                  Crear nuevo evento
                 </Button>
               </div>
             )}
@@ -221,7 +221,7 @@ export function UpcomingEvents() {
       <div className="bg-gradient-to-r from-gray-50 to-rose-50 p-4 flex justify-between items-center border-t border-gray-100">
         <div className="flex items-center text-sm text-gray-500">
           <CalendarIcon className="h-4 w-4 mr-2 text-rose-500" />
-          <span>{events?.length ? `${events.length} acciones CIT programadas` : 'No hay acciones CIT'}</span>
+          <span>{events?.length ? `${events.length} eventos programados` : 'No hay eventos'}</span>
         </div>
         
         <Button 

@@ -110,7 +110,7 @@ export function DashboardCards() {
       linkTo: "/territorio", // Enlace a la sección de territorio
     },
     {
-      title: "Acciones CIT",
+      title: "Próximos Eventos",
       value: metrics.upcomingEventsCount,
       icon: <CalendarIcon className="h-8 w-8" />,
       colors: {
@@ -119,8 +119,8 @@ export function DashboardCards() {
         textColor: "text-white",
         accentColor: "bg-amber-400"
       },
-      trend: { text: "Próxima acción en 3 días" },
-      linkTo: "/acciones-cit", // Enlace a la sección de acciones CIT
+      trend: { text: "Próximo evento en 3 días" },
+      linkTo: "/eventos", // Enlace a la sección de eventos
     },
     {
       title: "Líneas de Trabajo",

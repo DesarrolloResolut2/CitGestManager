@@ -70,6 +70,11 @@ export class PostgresStorage implements IStorage {
     return results.length > 0 ? results[0] : undefined;
   }
 
+  async deleteUser(id: number): Promise<boolean> {
+    const results = await db.delete(users).where(eq(users.id, id)).returning();
+    return results.length > 0;
+  }
+
   // Centros CIT
   async getCITCenters(): Promise<schema.CITCenter[]> {
     return await db.select().from(citCenters);

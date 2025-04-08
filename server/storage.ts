@@ -1133,22 +1133,13 @@ export class MemStorage implements IStorage {
     
     // Fechas específicas para abril 2025
     const abril01 = new Date(2025, 3, 1, 10, 0); // 1 de abril de 2025, 10:00 AM
-    const abril03 = new Date(2025, 3, 3, 11, 0); // 3 de abril de 2025, 11:00 AM
     const abril05 = new Date(2025, 3, 5, 9, 0);  // 5 de abril de 2025, 9:00 AM
-    const abril06 = new Date(2025, 3, 6, 15, 30); // 6 de abril de 2025, 15:30 PM
     const abril08 = new Date(2025, 3, 8, 16, 0); // 8 de abril de 2025, 16:00 PM
-    const abril10 = new Date(2025, 3, 10, 9, 30); // 10 de abril de 2025, 9:30 AM
     const abril12 = new Date(2025, 3, 12, 11, 0); // 12 de abril de 2025, 11:00 AM
-    const abril14 = new Date(2025, 3, 14, 14, 0); // 14 de abril de 2025, 14:00 PM
     const abril15 = new Date(2025, 3, 15, 17, 0); // 15 de abril de 2025, 17:00 PM
-    const abril18 = new Date(2025, 3, 18, 16, 30); // 18 de abril de 2025, 16:30 PM
     const abril20 = new Date(2025, 3, 20, 10, 30); // 20 de abril de 2025, 10:30 AM
-    const abril22 = new Date(2025, 3, 22, 13, 0); // 22 de abril de 2025, 13:00 PM
-    const abril24 = new Date(2025, 3, 24, 9, 30); // 24 de abril de 2025, 9:30 AM
     const abril25 = new Date(2025, 3, 25, 12, 0); // 25 de abril de 2025, 12:00 PM
-    const abril27 = new Date(2025, 3, 27, 10, 0); // 27 de abril de 2025, 10:00 AM
     const abril28 = new Date(2025, 3, 28, 18, 0); // 28 de abril de 2025, 18:00 PM
-    const abril30 = new Date(2025, 3, 30, 11, 30); // 30 de abril de 2025, 11:30 AM
     
     const evento4 = this.createEvent({
       title: "Jornada de Networking Rural",
@@ -1293,125 +1284,6 @@ export class MemStorage implements IStorage {
       citCenterId: 4, // Otro CIT
       eventType: "hackathon",
       color: "#ef4444" // red-500
-    });
-    
-    // Eventos adicionales en abril
-    const evento15 = this.createEvent({
-      title: "Taller: Gestión del agua en entornos rurales",
-      description: "Presentación de tecnologías innovadoras para la gestión sostenible del agua en zonas rurales",
-      location: "Centro de Interpretación Ambiental, Teruel",
-      eventDate: formatDate(abril03),
-      duration: 180, // 3 horas
-      capacity: 35,
-      organizerId: 1, // admin
-      citCenterId: 1, // CIT Teruel
-      eventType: "taller",
-      color: "#0ea5e9" // sky-500
-    });
-    
-    const evento16 = this.createEvent({
-      title: "Demostración: Drones para agricultura de precisión",
-      description: "Demostración práctica del uso de drones para monitorización de cultivos y optimización de recursos",
-      location: "Finca Experimental, Jaén",
-      eventDate: formatDate(abril06),
-      duration: 210, // 3.5 horas
-      capacity: 30,
-      organizerId: 2, // usuario
-      citCenterId: 3, // CIT Jaén
-      eventType: "demostración",
-      color: "#84cc16" // lime-500
-    });
-    
-    const evento17 = this.createEvent({
-      title: "Conferencia: Bioeconomía circular en zonas rurales",
-      description: "Ponencias sobre oportunidades de la economía circular para el desarrollo rural sostenible",
-      location: "Auditorio Municipal, Badajoz",
-      eventDate: formatDate(abril10),
-      duration: 240, // 4 horas
-      capacity: 120,
-      organizerId: 1, // admin
-      citCenterId: 2, // CIT Badajoz
-      eventType: "conferencia",
-      color: "#059669" // emerald-600
-    });
-    
-    const evento18 = this.createEvent({
-      title: "Seminario: Vivienda rural y repoblación",
-      description: "Análisis de modelos exitosos de rehabilitación y promoción de vivienda en entornos rurales",
-      location: "Centro Cívico, Soria",
-      eventDate: formatDate(abril14),
-      duration: 180, // 3 horas
-      capacity: 50,
-      organizerId: 2, // usuario
-      citCenterId: 5, // CIT Soria (otro CIT)
-      eventType: "seminario",
-      color: "#8b5cf6" // violet-500
-    });
-    
-    const evento19 = this.createEvent({
-      title: "Reunión: Grupo de trabajo sobre energías renovables",
-      description: "Encuentro del grupo de trabajo sobre implementación de energías renovables en municipios rurales",
-      location: "Online",
-      eventDate: formatDate(abril18),
-      isVirtual: true,
-      virtualLink: "https://meet.citgest.org/grupo-renovables",
-      duration: 120, // 2 horas
-      organizerId: 1, // admin
-      citCenterId: null, // NODO
-      eventType: "reunión",
-      color: "#6366f1" // indigo-500
-    });
-    
-    const evento20 = this.createEvent({
-      title: "Foro: Emprendimiento femenino en entornos rurales",
-      description: "Debate y networking entre emprendedoras rurales y expertas en desarrollo empresarial",
-      location: "Casa de la Mujer, Teruel",
-      eventDate: formatDate(abril22),
-      duration: 300, // 5 horas
-      capacity: 45,
-      organizerId: 2, // usuario
-      citCenterId: 1, // CIT Teruel
-      eventType: "foro",
-      color: "#ec4899" // pink-500
-    });
-    
-    const evento21 = this.createEvent({
-      title: "Curso: Gestión de proyectos de innovación territorial",
-      description: "Formación especializada en metodologías ágiles para la gestión de proyectos de innovación rural",
-      location: "Centro de Formación Digital, Cuenca",
-      eventDate: formatDate(abril24),
-      duration: 360, // 6 horas
-      capacity: 25,
-      organizerId: 1, // admin
-      citCenterId: 6, // CIT Cuenca (otro CIT)
-      eventType: "curso",
-      color: "#14b8a6" // teal-500
-    });
-    
-    const evento22 = this.createEvent({
-      title: "Visita guiada: Experiencias de éxito en digitalización rural",
-      description: "Recorrido por iniciativas exitosas de digitalización en la comarca",
-      location: "Varios municipios, Extremadura",
-      eventDate: formatDate(abril27),
-      duration: 300, // 5 horas
-      capacity: 20,
-      organizerId: 2, // usuario
-      citCenterId: 2, // CIT Badajoz
-      eventType: "visita",
-      color: "#f97316" // orange-500
-    });
-    
-    const evento23 = this.createEvent({
-      title: "Panel de expertos: Reto demográfico y políticas públicas",
-      description: "Debate entre responsables políticos y expertos sobre estrategias contra la despoblación",
-      location: "Ministerio para la Transición Ecológica, Madrid",
-      eventDate: formatDate(abril30),
-      duration: 180, // 3 horas
-      capacity: 80,
-      organizerId: 1, // admin
-      citCenterId: null, // NODO
-      eventType: "panel",
-      color: "#d97706" // amber-600
     });
     
     // Crear inscripciones a eventos de ejemplo

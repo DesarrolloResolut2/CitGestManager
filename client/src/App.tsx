@@ -60,14 +60,14 @@ function Router() {
         <RootRedirect />
       </Route>
       <ProtectedRoute path="/dashboard" component={Dashboard} requiredModule="dashboard" />
-      <ProtectedRoute path="/gobernanza" component={Governance} requiredModule="governance" />
+      <ProtectedRoute path="/governance" component={Governance} requiredModule="governance" />
       <ProtectedRoute path="/centro-cit/:id" component={CITCenterDetail} requiredModule="governance" />
       <ProtectedRoute path="/proyectos" component={Projects} requiredModule="projects" />
       <ProtectedRoute path="/territorio" component={Territory} requiredModule="territory" />
       <ProtectedRoute path="/eventos" component={Events} requiredModule="events" />
-      <ProtectedRoute path="/evaluacion" component={Evaluation} requiredModule="evaluation" />
+      <ProtectedRoute path="/evaluation" component={Evaluation} requiredModule="evaluation" />
       <ProtectedRoute path="/documentos" component={Documents} requiredModule="documents" />
-      <ProtectedRoute path="/soporte" component={Support} requiredModule="support" />
+      <ProtectedRoute path="/support" component={Support} requiredModule="support" />
       <ProtectedRoute path="/soporte-admin" component={SupportAdmin} requiredModule="support" />
       <ProtectedRoute path="/acciones-cit" component={CitActions} requiredModule="evaluation" />
       <ProtectedRoute path="/encuestas" component={Surveys} requiredModule="evaluation" />

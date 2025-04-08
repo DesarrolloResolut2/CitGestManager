@@ -1,0 +1,92 @@
+Esto debe estar en la información general del CIT
+Nombre de la pestaña
+●	Acciones CIT
+Contenidos básicos a aportar
+●	Título de la acción: Nombre breve que identifique la actividad.
+●	Fecha de realización: Día, mes y año en que se llevó a cabo.
+●	Objetivo: Razón o meta principal de la acción (por qué se realiza).
+●	Participantes o responsables: Personas o entidades involucradas en la acción.
+●	Descripción: Resumen de qué se hizo, cómo se hizo y a quién estaba dirigido.
+●	Resultados o logros: Aspectos concretos obtenidos o avances alcanzados.
+
+TU opinión nos IMPORTA (encuesta) 
+Encuesta sobre el CIT
+1.	En una escala del 0 al 10, ¿qué tan probable es que recomiendes los servicios/actividades del CIT a otra persona u organización?
+ (0 = Nada probable, 10 = Muy probable)
+
+2.	En términos generales, ¿qué tan satisfecho/a estás con el CIT?
+ (1 = Muy insatisfecho/a … 5 = Muy satisfecho/a)
+
+3.	¿Consideras que las acciones y servicios del CIT responden a las necesidades reales del territorio y de sus actores?
+ (1 = No responde en absoluto … 5 = Responde totalmente)
+
+4.	¿Cómo evaluarías la calidad de la información y los recursos proporcionados (ej. asesorías, capacitaciones, documentación)?
+ (1 = Muy baja … 5 = Muy alta)
+
+5.	¿Qué iniciativas, mejoras o sugerencias te gustaría proponer para que el CIT tenga un mayor impacto?
+ (Espacio para respuesta libre)
+
+Encuesta sobre la aplicación
+1.	Uso y frecuencia
+
+○	“¿Con qué frecuencia utilizas la aplicación?”
+
+○	Opciones:
+
+■	A diario
+
+■	Varias veces por semana
+
+■	Una vez por semana
+
+■	Ocasionalmente
+
+2.	¿Qué tan fácil te resulta navegar y encontrar lo que buscas en la aplicación?
+ (1 = Muy difícil … 5 = Muy fácil)
+
+3.	¿Cómo calificarías la claridad y atractivo visual de la interfaz?
+ (1 = Nada clara/atractiva … 5 = Muy clara/atractiva)
+
+4.	¿Qué tan útiles consideras las herramientas y secciones disponibles (ej.  agenda de eventos, noticias)?
+ (1 = Nada útiles … 5 = Muy útiles)
+5.	¿Qué mejoras o funcionalidades adicionales te gustaría ver incorporadas en la aplicación?”
+ (Espacio para respuesta libre)
+
+Plan de atención multicanal simple y conciso:
+1.	Objetivo principal
+
+○	Ofrecer atención y soporte efectivo al público del CIT a través de múltiples canales, garantizando respuestas rápidas y consistentes.
+
+2.	Canales de atención
+
+○	App / Plataforma web: Formulario de contacto, chat o sistema de tickets.
+Correo electrónico: Dirección dedicada para consultas e información general.
+
+
+
+3.	Flujo de atención
+
+○	Recepción: Se registra la consulta (ticket o mensaje) en el canal en que llega.
+
+○	Asignación: Se deriva al área o persona responsable (equipo de soporte, comunicación, técnico, etc.).
+
+○	Respuesta: Se contesta de forma clara y breve, manteniendo un tono adecuado y profesional.
+
+○	Cierre y seguimiento: Se confirma la solución y, de ser necesario, se realiza un seguimiento posterior para asegurar la satisfacción.
+
+4.	Directrices básicas
+
+○	Tiempo de respuesta: Establecer objetivos de respuesta rápida (ej. 24 horas en días laborables).
+
+○	Guía de comunicación: Mantener un estilo coherente y cercano, independientemente del canal.
+
+○	Registro de incidencias: Documentar consultas frecuentes para anticipar soluciones y mejorar procesos.
+
+5.	Evaluación y mejora continua
+
+○	Indicadores: Número de consultas por canal, tiempos de respuesta, nivel de satisfacción.
+
+○	Revisión periódica: Ajustar recursos y estrategias según la demanda en cada canal.
+○	Retroalimentación: Recoger sugerencias de usuarios para optimizar la atención.
+
+

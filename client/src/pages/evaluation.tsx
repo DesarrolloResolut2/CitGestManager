@@ -3,9 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   LineChart, Line, Legend, PieChart, Pie, Cell
@@ -13,8 +15,18 @@ import {
 import { 
   AlertCircleIcon, 
   DownloadIcon, 
-  RefreshCwIcon 
+  RefreshCwIcon,
+  CheckCircleIcon,
+  BarChart2Icon,
+  FileTextIcon,
+  UserIcon,
+  ClipboardListIcon,
+  CalendarIcon,
+  StarIcon,
+  ChevronRightIcon
 } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import { usePermissions } from "@/hooks/use-permissions";
 
 // Datos de ejemplo para las gráficas (esto sería reemplazado por datos reales de la API)
 const projectData = [
@@ -62,13 +74,114 @@ const participationData = [
   { name: 'Dic', stakeholders: 132, eventos: 4 },
 ];
 
+// Datos de ejemplo de acciones CIT 
+const citActionsData = [
+  {
+    id: 1,
+    title: "Taller de Innovación Agrícola",
+    date: "2025-03-15",
+    objective: "Introducir tecnologías innovadoras para la agricultura local",
+    participants: "Agricultores locales, Universidad Tecnológica, Empresas de agrotecnología",
+    description: "Taller teórico-práctico sobre implementación de sistemas de riego inteligente y monitoreo de cultivos",
+    results: "25 agricultores capacitados, 3 proyectos piloto iniciados",
+    citCenter: "CIT Lab Badajoz"
+  },
+  {
+    id: 2,
+    title: "Seminario de Transformación Digital",
+    date: "2025-04-02",
+    objective: "Fomentar la adopción de herramientas digitales en PYMES locales",
+    participants: "PYMES regionales, Consultores tecnológicos, Cámara de Comercio",
+    description: "Presentación de casos de éxito y asesoramiento personalizado sobre implementación de soluciones digitales",
+    results: "12 empresas asesoradas, 8 planes de transformación digital iniciados",
+    citCenter: "CIT Digital Cáceres"
+  },
+  {
+    id: 3,
+    title: "Networking Empresarial Red CIT",
+    date: "2025-04-10",
+    objective: "Crear sinergias entre empresas e instituciones del territorio",
+    participants: "Empresarios locales, Instituciones públicas, Centros de investigación",
+    description: "Jornada de presentaciones y encuentros bilaterales para identificar oportunidades de colaboración",
+    results: "42 asistentes, 15 acuerdos de colaboración formalizados",
+    citCenter: "CIT Lab Badajoz"
+  }
+];
+
+// Datos de ejemplo de encuestas
+const surveysData = [
+  {
+    id: 1,
+    title: "Encuesta de Satisfacción CIT 2025",
+    description: "Evaluación de la satisfacción con los servicios ofrecidos por el CIT",
+    dateCreated: "2025-02-01",
+    status: "active",
+    responses: 34,
+    averageRating: 4.5,
+    citCenter: "CIT Lab Badajoz"
+  },
+  {
+    id: 2,
+    title: "Evaluación de Impacto de Proyectos",
+    description: "Medición del impacto económico y social de los proyectos territoriales",
+    dateCreated: "2025-03-15",
+    status: "active",
+    responses: 22,
+    averageRating: 4.2,
+    citCenter: "CIT Digital Cáceres"
+  },
+  {
+    id: 3,
+    title: "Opinión sobre Plataforma CITGEST",
+    description: "Evaluación sobre la usabilidad y funcionalidades de la plataforma tecnológica",
+    dateCreated: "2025-04-01",
+    status: "active",
+    responses: 18,
+    averageRating: 3.8,
+    citCenter: "Todos"
+  }
+];
+
 export default function Evaluation() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { user } = useAuth();
+  const { hasRole } = usePermissions();
+  const isAdmin = user?.role === "admin";
+  
+  // Estado para filtrar datos según CIT
+  const [selectedCITCenter, setSelectedCITCenter] = useState<string | null>(null);
   
   // Consulta para obtener métricas (en una implementación real se conectaría a la API)
   const { isLoading, refetch } = useQuery({
     queryKey: ["/api/dashboard-metrics"],
   });
+
+  // Consulta para obtener información del CIT del usuario (simularemos estos datos)
+  const { data: userCitCenter } = useQuery({
+    queryKey: ["/api/user/citCenter"],
+    enabled: !isAdmin, // Solo se ejecuta si no es admin
+    // En una implementación real, aquí obtendríamos el CIT del usuario
+    initialData: {
+      id: 4,
+      name: "CIT Lab Badajoz",
+      location: "Badajoz",
+      // ... otros datos del CIT
+    }
+  });
+  
+  // Filtrar las acciones CIT según el rol y el centro seleccionado
+  const filteredCitActions = isAdmin 
+    ? (selectedCITCenter 
+        ? citActionsData.filter(action => action.citCenter === selectedCITCenter)
+        : citActionsData)
+    : citActionsData.filter(action => action.citCenter === userCitCenter?.name);
+  
+  // Filtrar las encuestas según el rol y el centro seleccionado
+  const filteredSurveys = isAdmin
+    ? (selectedCITCenter 
+        ? surveysData.filter(survey => survey.citCenter === selectedCITCenter || survey.citCenter === "Todos")
+        : surveysData)
+    : surveysData.filter(survey => survey.citCenter === userCitCenter?.name || survey.citCenter === "Todos");
   
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
@@ -77,6 +190,16 @@ export default function Evaluation() {
   // Formatear número con separador de miles
   const formatNumber = (value: number) => {
     return new Intl.NumberFormat('es-ES').format(value);
+  };
+  
+  // Formatear fecha en formato español
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    return new Intl.DateTimeFormat('es-ES', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    }).format(date);
   };
 
   return (
@@ -269,48 +392,134 @@ export default function Evaluation() {
                 <div className="grid grid-cols-1 gap-6">
                   <Card className="card-shadow">
                     <CardHeader className="pb-2 flex justify-between items-center">
-                      <CardTitle className="text-lg font-heading">Encuestas de Evaluación</CardTitle>
+                      <div>
+                        <CardTitle className="text-lg font-heading">Encuestas de Evaluación</CardTitle>
+                        {!isAdmin && userCitCenter && (
+                          <CardDescription>
+                            Mostrando encuestas para {userCitCenter.name}
+                          </CardDescription>
+                        )}
+                      </div>
                       <div className="flex gap-2">
+                        {isAdmin && (
+                          <select 
+                            className="px-3 py-1.5 text-sm border rounded-md" 
+                            value={selectedCITCenter || ""}
+                            onChange={(e) => setSelectedCITCenter(e.target.value || null)}
+                          >
+                            <option value="">Todos los CIT</option>
+                            <option value="CIT Lab Badajoz">CIT Lab Badajoz</option>
+                            <option value="CIT Digital Cáceres">CIT Digital Cáceres</option>
+                          </select>
+                        )}
                         <Button variant="outline" size="sm" onClick={() => window.location.href = "/encuestas"}>
                           Ver Encuestas
                         </Button>
-                        <Button variant="default" size="sm" onClick={() => window.location.href = "/encuestas-admin"}>
-                          Administrar
-                        </Button>
+                        {isAdmin && (
+                          <Button variant="default" size="sm" onClick={() => window.location.href = "/encuestas-admin"}>
+                            Administrar
+                          </Button>
+                        )}
                       </div>
                     </CardHeader>
                     <CardContent>
-                      <div className="space-y-4">
-                        <p className="text-sm text-muted-foreground">
-                          El sistema de encuestas permite evaluar la satisfacción y el impacto de las actividades 
-                          de los Centros de Innovación Territorial (CIT). Puedes crear, administrar y analizar 
-                          encuestas de diferentes tipos.
-                        </p>
+                      <div className="space-y-6">
+                        <div>
+                          <p className="text-sm text-muted-foreground mb-4">
+                            El sistema de encuestas permite evaluar la satisfacción y el impacto de las actividades 
+                            de los Centros de Innovación Territorial (CIT).
+                            {isAdmin ? " Como administrador, puedes ver y gestionar todas las encuestas del sistema." : 
+                              " Puedes ver y responder las encuestas disponibles para tu centro."}
+                          </p>
+                          
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                            <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border-none shadow-sm">
+                              <CardContent className="p-4">
+                                <h3 className="font-medium mb-2 flex items-center">
+                                  <FileTextIcon className="h-4 w-4 mr-2 text-blue-500" />
+                                  Encuestas Activas
+                                </h3>
+                                <div className="text-3xl font-semibold">{filteredSurveys.length}</div>
+                                <div className="text-xs text-muted-foreground mt-1">Disponibles para responder</div>
+                              </CardContent>
+                            </Card>
+                            
+                            <Card className="bg-gradient-to-br from-emerald-50 to-teal-50 border-none shadow-sm">
+                              <CardContent className="p-4">
+                                <h3 className="font-medium mb-2 flex items-center">
+                                  <UserIcon className="h-4 w-4 mr-2 text-emerald-500" />
+                                  Respuestas Totales
+                                </h3>
+                                <div className="text-3xl font-semibold">
+                                  {filteredSurveys.reduce((sum, survey) => sum + survey.responses, 0)}
+                                </div>
+                                <div className="text-xs text-green-500 mt-1">↑ 22% vs trimestre anterior</div>
+                              </CardContent>
+                            </Card>
+                            
+                            <Card className="bg-gradient-to-br from-amber-50 to-yellow-50 border-none shadow-sm">
+                              <CardContent className="p-4">
+                                <h3 className="font-medium mb-2 flex items-center">
+                                  <StarIcon className="h-4 w-4 mr-2 text-amber-500" />
+                                  Satisfacción Media
+                                </h3>
+                                <div className="text-3xl font-semibold">
+                                  {(filteredSurveys.reduce((sum, survey) => sum + survey.averageRating, 0) / 
+                                    (filteredSurveys.length || 1)).toFixed(1)}/5
+                                </div>
+                                <div className="text-xs text-green-500 mt-1">↑ 0.3 vs trimestre anterior</div>
+                              </CardContent>
+                            </Card>
+                          </div>
+                        </div>
                         
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
-                          <Card>
-                            <CardContent className="p-4">
-                              <h3 className="font-medium mb-2">Encuestas Activas</h3>
-                              <div className="text-3xl font-semibold">3</div>
-                              <div className="text-xs text-muted-foreground mt-1">Disponibles para responder</div>
-                            </CardContent>
-                          </Card>
-                          
-                          <Card>
-                            <CardContent className="p-4">
-                              <h3 className="font-medium mb-2">Respuestas Totales</h3>
-                              <div className="text-3xl font-semibold">127</div>
-                              <div className="text-xs text-green-500 mt-1">↑ 22% vs trimestre anterior</div>
-                            </CardContent>
-                          </Card>
-                          
-                          <Card>
-                            <CardContent className="p-4">
-                              <h3 className="font-medium mb-2">Satisfacción Media</h3>
-                              <div className="text-3xl font-semibold">4.2/5</div>
-                              <div className="text-xs text-green-500 mt-1">↑ 0.3 vs trimestre anterior</div>
-                            </CardContent>
-                          </Card>
+                        <Separator />
+                        
+                        <div>
+                          <h3 className="text-lg font-medium mb-4">Encuestas Disponibles</h3>
+                          <div className="space-y-4">
+                            {filteredSurveys.length > 0 ? (
+                              filteredSurveys.map(survey => (
+                                <Card key={survey.id} className="overflow-hidden">
+                                  <div className="flex flex-col md:flex-row md:items-center">
+                                    <div className="flex-1 p-4">
+                                      <h4 className="font-medium">{survey.title}</h4>
+                                      <p className="text-sm text-muted-foreground mt-1">{survey.description}</p>
+                                      <div className="flex items-center gap-4 mt-2">
+                                        <Badge variant="outline" className="bg-blue-50 text-xs">
+                                          {survey.citCenter}
+                                        </Badge>
+                                        <span className="text-xs text-muted-foreground">
+                                          Creada: {formatDate(survey.dateCreated)}
+                                        </span>
+                                        <span className="text-xs text-muted-foreground">
+                                          {survey.responses} respuestas
+                                        </span>
+                                      </div>
+                                    </div>
+                                    <div className="p-4 md:w-48 flex justify-end md:border-l bg-muted/10">
+                                      <Button 
+                                        variant="outline" 
+                                        size="sm"
+                                        onClick={() => window.location.href = `/encuesta/${survey.id}`}
+                                      >
+                                        <ChevronRightIcon className="h-4 w-4" />
+                                        <span className="ml-1">Responder</span>
+                                      </Button>
+                                    </div>
+                                  </div>
+                                </Card>
+                              ))
+                            ) : (
+                              <div className="text-center py-8">
+                                <FileTextIcon className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                                <h3 className="text-lg font-medium">No hay encuestas disponibles</h3>
+                                <p className="text-sm text-muted-foreground mt-1">
+                                  No se encontraron encuestas para tu Centro CIT.
+                                </p>
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </CardContent>
@@ -323,47 +532,140 @@ export default function Evaluation() {
                 <div className="grid grid-cols-1 gap-6">
                   <Card className="card-shadow">
                     <CardHeader className="pb-2 flex justify-between items-center">
-                      <CardTitle className="text-lg font-heading">Acciones CIT</CardTitle>
-                      <Button 
-                        variant="default" 
-                        size="sm" 
-                        onClick={() => window.location.href = "/acciones-cit"}
-                      >
-                        Gestionar Acciones
-                      </Button>
+                      <div>
+                        <CardTitle className="text-lg font-heading">Acciones CIT</CardTitle>
+                        {!isAdmin && userCitCenter && (
+                          <CardDescription>
+                            Mostrando acciones para {userCitCenter.name}
+                          </CardDescription>
+                        )}
+                      </div>
+                      <div className="flex gap-2">
+                        {isAdmin && (
+                          <select 
+                            className="px-3 py-1.5 text-sm border rounded-md" 
+                            value={selectedCITCenter || ""}
+                            onChange={(e) => setSelectedCITCenter(e.target.value || null)}
+                          >
+                            <option value="">Todos los CIT</option>
+                            <option value="CIT Lab Badajoz">CIT Lab Badajoz</option>
+                            <option value="CIT Digital Cáceres">CIT Digital Cáceres</option>
+                          </select>
+                        )}
+                        <Button 
+                          variant="default" 
+                          size="sm" 
+                          onClick={() => window.location.href = "/acciones-cit"}
+                        >
+                          Gestionar Acciones
+                        </Button>
+                      </div>
                     </CardHeader>
                     <CardContent>
-                      <div className="space-y-4">
-                        <p className="text-sm text-muted-foreground">
-                          Las Acciones CIT son actividades específicas realizadas por cada Centro de Innovación 
-                          Territorial que contribuyen a los objetivos estratégicos de la red. Aquí puedes
-                          visualizar, crear y dar seguimiento a estas acciones.
-                        </p>
+                      <div className="space-y-6">
+                        <div>
+                          <p className="text-sm text-muted-foreground mb-4">
+                            Las Acciones CIT son actividades específicas realizadas por cada Centro de Innovación 
+                            Territorial que contribuyen a los objetivos estratégicos de la red.
+                            {isAdmin ? " Como administrador, puedes ver las acciones de todos los CIT." : 
+                              " Aquí puedes ver las acciones realizadas por tu centro."}
+                          </p>
+                          
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                            <Card className="bg-gradient-to-br from-indigo-50 to-purple-50 border-none shadow-sm">
+                              <CardContent className="p-4">
+                                <h3 className="font-medium mb-2 flex items-center">
+                                  <ClipboardListIcon className="h-4 w-4 mr-2 text-indigo-500" />
+                                  Acciones Registradas
+                                </h3>
+                                <div className="text-3xl font-semibold">{filteredCitActions.length}</div>
+                                <div className="text-xs text-green-500 mt-1">↑ 5 en el último mes</div>
+                              </CardContent>
+                            </Card>
+                            
+                            <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border-none shadow-sm">
+                              <CardContent className="p-4">
+                                <h3 className="font-medium mb-2 flex items-center">
+                                  <CheckCircleIcon className="h-4 w-4 mr-2 text-green-500" />
+                                  Completadas
+                                </h3>
+                                <div className="text-3xl font-semibold">
+                                  {Math.floor(filteredCitActions.length * 0.7)}
+                                </div>
+                                <div className="text-xs text-green-500 mt-1">↑ 3 este trimestre</div>
+                              </CardContent>
+                            </Card>
+                            
+                            <Card className="bg-gradient-to-br from-rose-50 to-pink-50 border-none shadow-sm">
+                              <CardContent className="p-4">
+                                <h3 className="font-medium mb-2 flex items-center">
+                                  <CalendarIcon className="h-4 w-4 mr-2 text-rose-500" />
+                                  Próximas
+                                </h3>
+                                <div className="text-3xl font-semibold">
+                                  {Math.floor(filteredCitActions.length * 0.3)}
+                                </div>
+                                <div className="text-xs text-muted-foreground mt-1">Planificadas este mes</div>
+                              </CardContent>
+                            </Card>
+                          </div>
+                        </div>
                         
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
-                          <Card>
-                            <CardContent className="p-4">
-                              <h3 className="font-medium mb-2">Acciones Activas</h3>
-                              <div className="text-3xl font-semibold">18</div>
-                              <div className="text-xs text-green-500 mt-1">↑ 5 en el último mes</div>
-                            </CardContent>
-                          </Card>
-                          
-                          <Card>
-                            <CardContent className="p-4">
-                              <h3 className="font-medium mb-2">Completadas</h3>
-                              <div className="text-3xl font-semibold">42</div>
-                              <div className="text-xs text-green-500 mt-1">↑ 8 en el último trimestre</div>
-                            </CardContent>
-                          </Card>
-                          
-                          <Card>
-                            <CardContent className="p-4">
-                              <h3 className="font-medium mb-2">Nivel de Impacto</h3>
-                              <div className="text-3xl font-semibold">Alto</div>
-                              <div className="text-xs text-green-500 mt-1">Mejora continua</div>
-                            </CardContent>
-                          </Card>
+                        <Separator />
+                        
+                        <div>
+                          <h3 className="text-lg font-medium mb-4">Acciones Recientes</h3>
+                          <div className="space-y-4">
+                            {filteredCitActions.length > 0 ? (
+                              filteredCitActions.map(action => (
+                                <Card key={action.id} className="overflow-hidden">
+                                  <div className="p-4">
+                                    <div className="flex items-center justify-between mb-3">
+                                      <h4 className="font-medium text-lg">{action.title}</h4>
+                                      <Badge variant="outline" className="bg-indigo-50 text-xs">
+                                        {action.citCenter}
+                                      </Badge>
+                                    </div>
+                                    
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                      <div>
+                                        <p className="text-muted-foreground">
+                                          <span className="font-medium text-foreground">Fecha: </span>
+                                          {formatDate(action.date)}
+                                        </p>
+                                        <p className="text-muted-foreground mt-1">
+                                          <span className="font-medium text-foreground">Objetivo: </span>
+                                          {action.objective}
+                                        </p>
+                                        <p className="text-muted-foreground mt-1">
+                                          <span className="font-medium text-foreground">Participantes: </span>
+                                          {action.participants}
+                                        </p>
+                                      </div>
+                                      <div>
+                                        <p className="text-muted-foreground">
+                                          <span className="font-medium text-foreground">Descripción: </span>
+                                          {action.description}
+                                        </p>
+                                        <p className="text-muted-foreground mt-1">
+                                          <span className="font-medium text-foreground">Resultados: </span>
+                                          {action.results}
+                                        </p>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </Card>
+                              ))
+                            ) : (
+                              <div className="text-center py-8">
+                                <ClipboardListIcon className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                                <h3 className="text-lg font-medium">No hay acciones registradas</h3>
+                                <p className="text-sm text-muted-foreground mt-1">
+                                  No se encontraron acciones para tu Centro CIT.
+                                </p>
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </CardContent>

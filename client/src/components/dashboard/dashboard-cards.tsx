@@ -94,8 +94,8 @@ export function DashboardCards() {
       trend: { value: "8%", isPositive: true, text: "respecto al trimestre anterior" },
     },
     {
-      title: "Municipios Cubiertos",
-      value: metrics.totalMunicipalities,
+      title: "Territorios Cubiertos",
+      value: metrics.citCentersCount, // Relacionado con el número de CITs
       icon: <MapPinIcon className="h-8 w-8" />,
       colors: {
         bgGradient: "from-purple-500 to-pink-600",
@@ -103,10 +103,10 @@ export function DashboardCards() {
         textColor: "text-white",
         accentColor: "bg-purple-400"
       },
-      trend: { value: "12%", isPositive: true, text: "respecto al trimestre anterior" },
+      trend: { value: "12%", isPositive: true, text: "de cobertura territorial" },
     },
     {
-      title: "Eventos Próximos",
+      title: "Acciones CIT",
       value: metrics.upcomingEventsCount,
       icon: <CalendarIcon className="h-8 w-8" />,
       colors: {
@@ -115,19 +115,19 @@ export function DashboardCards() {
         textColor: "text-white",
         accentColor: "bg-amber-400"
       },
-      trend: { text: "Próximo evento en 3 días" },
+      trend: { text: "Próxima acción en 3 días" },
     },
     {
-      title: "Stakeholders",
-      value: metrics.activeStakeholders,
-      icon: <UsersIcon className="h-8 w-8" />,
+      title: "Líneas de Trabajo",
+      value: metrics.activeStakeholders, // Usando la misma métrica para representar líneas de trabajo
+      icon: <BarChart3Icon className="h-8 w-8" />,
       colors: {
         bgGradient: "from-emerald-500 to-teal-600",
         iconBg: "bg-white/20",
         textColor: "text-white",
         accentColor: "bg-emerald-400"
       },
-      trend: { value: "5%", isPositive: true, text: "nuevas colaboraciones" },
+      trend: { value: "5%", isPositive: true, text: "crecimiento general" },
     },
   ];
 

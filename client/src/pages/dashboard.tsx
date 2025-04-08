@@ -182,9 +182,9 @@ export default function Dashboard() {
                 
                 {/* Panel lateral - Contenido compacto */}
                 <div className="lg:col-span-4 space-y-6">
-                  {/* Eventos próximos */}
+                  {/* Acciones CIT */}
                   <DashboardSection 
-                    title="Próximos Eventos"
+                    title="Acciones CIT"
                     icon={<CalendarIcon className="h-5 w-5" />}
                     bgColor="bg-gradient-to-br from-amber-50 to-orange-50"
                     className="border border-amber-100"
@@ -451,9 +451,9 @@ export default function Dashboard() {
                 
                 {/* Panel lateral - Solo eventos próximos y documentos */}
                 <div className="lg:col-span-4 space-y-6">
-                  {/* Eventos próximos */}
+                  {/* Acciones CIT */}
                   <DashboardSection 
-                    title="Próximos Eventos"
+                    title="Acciones CIT"
                     icon={<CalendarIcon className="h-5 w-5" />}
                     bgColor="bg-gradient-to-br from-amber-50 to-orange-50"
                     className="border border-amber-100"

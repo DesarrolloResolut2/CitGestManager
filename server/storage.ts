@@ -1062,6 +1062,16 @@ export class MemStorage implements IStorage {
     const fecha10dias = new Date(fechaHoy.getTime() + 10 * 24 * 60 * 60 * 1000);
     const fecha20dias = new Date(fechaHoy.getTime() + 20 * 24 * 60 * 60 * 1000);
     
+    // Fechas específicas para abril 2025
+    const abril01 = new Date(2025, 3, 1, 10, 0); // 1 de abril de 2025, 10:00 AM
+    const abril05 = new Date(2025, 3, 5, 9, 0);  // 5 de abril de 2025, 9:00 AM
+    const abril08 = new Date(2025, 3, 8, 16, 0); // 8 de abril de 2025, 16:00 PM
+    const abril12 = new Date(2025, 3, 12, 11, 0); // 12 de abril de 2025, 11:00 AM
+    const abril15 = new Date(2025, 3, 15, 17, 0); // 15 de abril de 2025, 17:00 PM
+    const abril20 = new Date(2025, 3, 20, 10, 30); // 20 de abril de 2025, 10:30 AM
+    const abril25 = new Date(2025, 3, 25, 12, 0); // 25 de abril de 2025, 12:00 PM
+    const abril28 = new Date(2025, 3, 28, 18, 0); // 28 de abril de 2025, 18:00 PM
+    
     const evento4 = this.createEvent({
       title: "Jornada de Networking Rural",
       description: "Encuentro para establecer conexiones entre emprendedores rurales y mentores",
@@ -1099,6 +1109,112 @@ export class MemStorage implements IStorage {
       citCenterId: 2, // CIT Badajoz
       eventType: "conferencia",
       color: "#059669" // emerald-600
+    });
+    
+    // Nuevos eventos para abril 2025
+    const evento7 = this.createEvent({
+      title: "Taller de Inteligencia Artificial aplicada al sector agrícola",
+      description: "Presentación de casos prácticos de IA para optimización de cultivos y gestión agraria",
+      location: "Centro de Innovación Agraria, Jaén",
+      eventDate: formatDate(abril01),
+      duration: 240, // 4 horas
+      capacity: 40,
+      organizerId: 1, // admin
+      citCenterId: 3, // CIT Jaén
+      eventType: "taller",
+      color: "#0ea5e9" // sky-500
+    });
+    
+    const evento8 = this.createEvent({
+      title: "Seminario: Financiación europea para proyectos rurales",
+      description: "Análisis de las oportunidades de financiación a través de fondos europeos para territorios rurales",
+      location: "Salón de Actos, Diputación Provincial",
+      eventDate: formatDate(abril05),
+      duration: 180, // 3 horas
+      capacity: 65,
+      organizerId: 2, // usuario
+      citCenterId: 4, // Otro CIT
+      eventType: "seminario",
+      color: "#ec4899" // pink-500
+    });
+    
+    const evento9 = this.createEvent({
+      title: "Reunión de coordinación: Red de Centros CIT",
+      description: "Encuentro trimestral de coordinación entre los diferentes Centros de Innovación Territorial",
+      location: "Online",
+      eventDate: formatDate(abril08),
+      isVirtual: true,
+      virtualLink: "https://meet.citgest.org/coordinacion-redcit",
+      duration: 120, // 2 horas
+      organizerId: 1, // admin
+      citCenterId: null, // NODO
+      eventType: "reunión",
+      color: "#8b5cf6" // violet-500
+    });
+    
+    const evento10 = this.createEvent({
+      title: "Presentación: Plataforma de comercio local digital",
+      description: "Presentación del marketplace digital para productos locales y artesanales",
+      location: "Casa de la Cultura, Teruel",
+      eventDate: formatDate(abril12),
+      duration: 90, // 1.5 horas
+      capacity: 80,
+      organizerId: 1, // admin
+      citCenterId: 1, // CIT Teruel
+      eventType: "presentación",
+      color: "#f97316" // orange-500
+    });
+    
+    const evento11 = this.createEvent({
+      title: "Curso: Marketing digital para emprendedores rurales",
+      description: "Formación intensiva en estrategias de marketing digital adaptadas a negocios rurales",
+      location: "Centro de Formación Empresarial, Badajoz",
+      eventDate: formatDate(abril15),
+      duration: 360, // 6 horas
+      capacity: 25,
+      organizerId: 2, // usuario
+      citCenterId: 2, // CIT Badajoz
+      eventType: "curso",
+      color: "#84cc16" // lime-500
+    });
+    
+    const evento12 = this.createEvent({
+      title: "Mesa redonda: Turismo rural sostenible",
+      description: "Debate entre expertos sobre modelos de turismo sostenible para revitalizar zonas rurales",
+      location: "Hotel Rural El Mirador, Sierra Norte",
+      eventDate: formatDate(abril20),
+      duration: 150, // 2.5 horas
+      capacity: 35,
+      organizerId: 1, // admin
+      citCenterId: 3, // CIT Jaén
+      eventType: "debate",
+      color: "#14b8a6" // teal-500
+    });
+    
+    const evento13 = this.createEvent({
+      title: "Jornada: Digitalización de servicios municipales",
+      description: "Presentación de soluciones digitales para la modernización de administraciones locales",
+      location: "Sede CIT Extremadura",
+      eventDate: formatDate(abril25),
+      duration: 270, // 4.5 horas
+      capacity: 45,
+      organizerId: 2, // usuario
+      citCenterId: null, // NODO 
+      eventType: "jornada",
+      color: "#6366f1" // indigo-500
+    });
+    
+    const evento14 = this.createEvent({
+      title: "Hackathon: Soluciones para la España rural",
+      description: "Competición tecnológica para desarrollar aplicaciones que resuelvan desafíos rurales",
+      location: "Campus Tecnológico, Universidad de Granada",
+      eventDate: formatDate(abril28),
+      duration: 720, // 12 horas
+      capacity: 100,
+      organizerId: 1, // admin
+      citCenterId: 4, // Otro CIT
+      eventType: "hackathon",
+      color: "#ef4444" // red-500
     });
     
     // Crear inscripciones a eventos de ejemplo

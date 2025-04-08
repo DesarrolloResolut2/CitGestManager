@@ -29,10 +29,83 @@ import {
   InfoIcon,
   VideoIcon,
   Edit,
-  Trash2
+  Trash2,
+  BarChart4,
+  Trophy,
+  BookOpenText,
+  PanelsTopLeft,
+  Users2,
+  Network,
+  Lightbulb,
+  Presentation,
+  School,
+  MessageSquare
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
+
+// Función para ajustar el color (aclarar u oscurecer)
+function adjustColor(color: string, amount: number): string {
+  try {
+    // Convertir el color hexadecimal a RGB
+    let hex = color.replace('#', '');
+    if (hex.length === 3) {
+      hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+    }
+    
+    const r = parseInt(hex.substring(0, 2), 16);
+    const g = parseInt(hex.substring(2, 4), 16);
+    const b = parseInt(hex.substring(4, 6), 16);
+    
+    // Ajustar la luminosidad
+    const adjustedR = Math.min(Math.max(0, r + amount), 255);
+    const adjustedG = Math.min(Math.max(0, g + amount), 255);
+    const adjustedB = Math.min(Math.max(0, b + amount), 255);
+    
+    // Convertir de nuevo a hexadecimal
+    const adjustedHex = 
+      '#' + 
+      ((1 << 24) + (adjustedR << 16) + (adjustedG << 8) + adjustedB)
+        .toString(16)
+        .slice(1);
+    
+    return adjustedHex;
+  } catch (e) {
+    console.error('Error al ajustar el color:', e);
+    return color; // Devolver el color original si hay un error
+  }
+}
+
+// Función para obtener un icono según el tipo de evento
+function getEventTypeIcon(eventType: string | undefined) {
+  switch (eventType?.toLowerCase()) {
+    case 'taller':
+      return <PanelsTopLeft className="h-5 w-5" />;
+    case 'seminario':
+      return <BookOpenText className="h-5 w-5" />;
+    case 'webinar':
+      return <VideoIcon className="h-5 w-5" />;
+    case 'conferencia':
+      return <Presentation className="h-5 w-5" />;
+    case 'networking':
+      return <Network className="h-5 w-5" />;
+    case 'presentación':
+      return <Presentation className="h-5 w-5" />;
+    case 'reunión':
+      return <Users2 className="h-5 w-5" />;
+    case 'curso':
+      return <School className="h-5 w-5" />;
+    case 'debate':
+    case 'mesa redonda':
+      return <MessageSquare className="h-5 w-5" />;
+    case 'jornada':
+      return <CalendarIcon className="h-5 w-5" />;
+    case 'hackathon':
+      return <Trophy className="h-5 w-5" />;
+    default:
+      return <Lightbulb className="h-5 w-5" />;
+  }
+}
 
 import moment from "moment";
 import "moment/locale/es";
@@ -124,89 +197,135 @@ function EventDetailsDialog({
   return (
     <>
       <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="mb-2">{event.title}</DialogTitle>
-            <DialogDescription className="flex items-center text-sm mb-2">
-              <CalendarIcon className="h-4 w-4 mr-1 text-neutral-500" />
-              <span>{formattedDate}</span>
-            </DialogDescription>
-          </DialogHeader>
+        <DialogContent className="max-w-xl p-0 overflow-hidden">
+          {/* Encabezado con diseño moderno similar a la página de inicio */}
+          <div 
+            className="bg-gradient-to-r p-6"
+            style={{ 
+              backgroundColor: event.color || "#4f46e5",
+              backgroundImage: event.color ? `linear-gradient(to right, ${event.color}, ${adjustColor(event.color, 20)})` : "linear-gradient(to right, #4f46e5, #6366f1)" 
+            }}
+          >
+            <div className="flex justify-between items-start">
+              <div>
+                <DialogTitle className="text-xl font-bold text-white mb-2">{event.title}</DialogTitle>
+                <DialogDescription className="flex items-center text-sm mb-0 text-white/90">
+                  <CalendarIcon className="h-4 w-4 mr-1 opacity-80" />
+                  <span>{formattedDate}</span>
+                </DialogDescription>
+              </div>
+              
+              <div className="p-2 rounded-full bg-white/20 text-white">
+                {getEventTypeIcon(event.eventType)}
+              </div>
+            </div>
+          </div>
           
-          <div className="space-y-4">
-            <p className="text-sm">{event.description}</p>
+          {/* Cuerpo con información en tarjetas */}
+          <div className="p-6">
+            <div className="mb-4">
+              <p className="text-sm text-gray-700">{event.description}</p>
+            </div>
             
-            <div className="grid grid-cols-2 gap-3 text-sm">
-              <div className="flex items-start">
-                <MapPinIcon className="h-4 w-4 text-neutral-500 mr-1 mt-0.5" />
-                <span>
-                  {event.isVirtual ? (
-                    <Badge variant="outline" className="font-normal">Virtual</Badge>
-                  ) : (
-                    event.location
-                  )}
-                </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+              <div className="bg-gray-50 rounded-xl p-3 border border-gray-100 flex items-start">
+                <div className="p-2 rounded-lg bg-gray-100 text-gray-600 mr-3">
+                  <MapPinIcon className="h-4 w-4" />
+                </div>
+                <div>
+                  <h3 className="text-xs font-medium text-gray-500 mb-1">Ubicación</h3>
+                  <p className="text-sm font-medium text-gray-800">
+                    {event.isVirtual ? (
+                      <Badge variant="outline" className="font-normal">Virtual</Badge>
+                    ) : (
+                      event.location
+                    )}
+                  </p>
+                </div>
               </div>
               
               {event.duration && (
-                <div className="flex items-start">
-                  <ClockIcon className="h-4 w-4 text-neutral-500 mr-1 mt-0.5" />
-                  <span>{Math.floor(event.duration / 60)}h {event.duration % 60}min</span>
+                <div className="bg-blue-50 rounded-xl p-3 border border-blue-100 flex items-start">
+                  <div className="p-2 rounded-lg bg-blue-100 text-blue-600 mr-3">
+                    <ClockIcon className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-xs font-medium text-blue-500 mb-1">Duración</h3>
+                    <p className="text-sm font-medium text-blue-800">
+                      {Math.floor(event.duration / 60)}h {event.duration % 60}min
+                    </p>
+                  </div>
                 </div>
               )}
               
               {event.capacity && (
-                <div className="flex items-start">
-                  <UsersIcon className="h-4 w-4 text-neutral-500 mr-1 mt-0.5" />
-                  <span>Capacidad: {event.capacity} personas</span>
+                <div className="bg-amber-50 rounded-xl p-3 border border-amber-100 flex items-start">
+                  <div className="p-2 rounded-lg bg-amber-100 text-amber-600 mr-3">
+                    <UsersIcon className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-xs font-medium text-amber-500 mb-1">Capacidad</h3>
+                    <p className="text-sm font-medium text-amber-800">
+                      {event.capacity} participantes
+                    </p>
+                  </div>
                 </div>
               )}
               
               {event.isVirtual && event.virtualLink && (
-                <div className="flex items-start col-span-2">
-                  <VideoIcon className="h-4 w-4 text-neutral-500 mr-1 mt-0.5" />
-                  <a 
-                    href={event.virtualLink} 
-                    target="_blank" 
-                    rel="noopener noreferrer" 
-                    className="text-primary hover:underline"
-                  >
-                    Enlace de acceso
-                  </a>
+                <div className="bg-purple-50 rounded-xl p-3 border border-purple-100 flex items-start">
+                  <div className="p-2 rounded-lg bg-purple-100 text-purple-600 mr-3">
+                    <VideoIcon className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h3 className="text-xs font-medium text-purple-500 mb-1">Acceso</h3>
+                    <a 
+                      href={event.virtualLink} 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
+                      className="text-sm font-medium text-purple-800 hover:underline"
+                    >
+                      Enlace de conexión
+                    </a>
+                  </div>
                 </div>
               )}
             </div>
           </div>
           
-          <DialogFooter className="flex flex-col sm:flex-row gap-2 justify-between mt-4">
-            {canManage && (
-              <div className="flex gap-2 w-full sm:w-auto">
-                <Button 
-                  variant="outline" 
-                  className="flex items-center gap-1 flex-1 sm:flex-initial"
-                  onClick={handleEditClick}
-                >
-                  <Edit className="h-4 w-4" />
-                  Editar
-                </Button>
-                
-                <Button 
-                  variant="outline" 
-                  className="flex items-center gap-1 flex-1 sm:flex-initial"
-                  onClick={handleDeleteClick}
-                >
-                  <Trash2 className="h-4 w-4 text-red-500" />
-                  <span className="text-red-500">Eliminar</span>
-                </Button>
-              </div>
-            )}
-            <Button 
-              variant="default" 
-              className="flex items-center w-full sm:w-auto"
-            >
-              Inscribirse
-            </Button>
-          </DialogFooter>
+          {/* Footer con opciones de acción */}
+          <div className="border-t border-gray-100 bg-gray-50 p-4">
+            <div className="flex flex-col sm:flex-row gap-2 justify-between">
+              {canManage && (
+                <div className="flex gap-2 w-full sm:w-auto">
+                  <Button 
+                    variant="outline" 
+                    className="flex items-center gap-1 flex-1 sm:flex-initial"
+                    onClick={handleEditClick}
+                  >
+                    <Edit className="h-4 w-4" />
+                    Editar
+                  </Button>
+                  
+                  <Button 
+                    variant="outline" 
+                    className="flex items-center gap-1 flex-1 sm:flex-initial"
+                    onClick={handleDeleteClick}
+                  >
+                    <Trash2 className="h-4 w-4 text-red-500" />
+                    <span className="text-red-500">Eliminar</span>
+                  </Button>
+                </div>
+              )}
+              <Button 
+                variant="default" 
+                className="flex items-center w-full sm:w-auto gap-1"
+              >
+                <CalendarIcon className="h-4 w-4" />
+                Inscribirse
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
       

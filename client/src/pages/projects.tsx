@@ -23,7 +23,8 @@ import {
   ImageIcon,
   FileBarChartIcon,
   ClockIcon,
-  MapPinIcon
+  MapPinIcon,
+  BuildingIcon
 } from "lucide-react";
 
 export default function Projects() {
@@ -38,6 +39,11 @@ export default function Projects() {
   // Consulta para obtener proyectos ejemplares
   const { data: exemplaryProjects } = useQuery<Project[]>({
     queryKey: ["/api/projects/exemplary"],
+  });
+  
+  // Consulta para obtener centros CIT
+  const { data: citCenters } = useQuery({
+    queryKey: ["/api/cit-centers"],
   });
   
   const toggleSidebar = () => {
@@ -136,13 +142,34 @@ export default function Projects() {
             </Button>
           </div>
           
-          {/* Lista de proyectos */}
+          {/* Lista de proyectos - Filtros principales */}
           <Tabs defaultValue="all" className="w-full">
             <TabsList className="mb-6">
               <TabsTrigger value="all">Todos los Proyectos</TabsTrigger>
               <TabsTrigger value="active">Activos</TabsTrigger>
               <TabsTrigger value="completed">Completados</TabsTrigger>
             </TabsList>
+            
+            {/* Filtros por CIT */}
+            {Array.isArray(citCenters) && citCenters.length > 0 && (
+              <div className="mb-6 mt-4">
+                <h3 className="text-sm font-medium text-neutral-500 mb-3">Filtrar por Centro CIT</h3>
+                <div className="flex flex-wrap gap-2">
+                  {citCenters.map((center: any) => (
+                    <Button 
+                      key={center.id}
+                      variant="outline" 
+                      size="sm"
+                      className="rounded-full hover:bg-primary/5 hover:text-primary hover:border-primary/20"
+                      onClick={() => setSearchTerm(center.name)}
+                    >
+                      <BuildingIcon className="h-3.5 w-3.5 mr-1.5" />
+                      {center.name}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            )}
             
             <TabsContent value="all">
               <div className="space-y-4">
@@ -377,7 +404,7 @@ const ProjectCard = ({ project }: { project: Project }) => {
           </Button>
         </div>
         
-        {project.indicators && typeof project.indicators === 'object' && (
+        {project.indicators && typeof project.indicators === 'object' && Object.keys(project.indicators).length > 0 && (
           <div className="flex items-center gap-2 mt-4 pt-4 border-t border-gray-100">
             <BarChart2Icon className="h-4 w-4 text-blue-500" />
             <div className="text-xs text-gray-600">

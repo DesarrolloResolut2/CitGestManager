@@ -342,25 +342,18 @@ export function EventCalendar() {
     },
   });
   
-  // Formatear eventos para el calendario
+  // Formatear eventos para el calendario - Siempre mostrar todos los eventos
   const calendarEvents = useMemo(() => {
-    let filteredEvents: Event[] = [];
+    if (!events) return [];
     
-    if (filter === "all" && events) {
-      filteredEvents = events;
-    } else if (filter === "node" && nodeEvents) {
-      filteredEvents = nodeEvents;
-    } else if (filter.startsWith("cit-") && centerEvents) {
-      filteredEvents = centerEvents;
-    }
-    
-    return filteredEvents.map(event => ({
+    // Con la modificación, siempre mostramos todos los eventos
+    return events.map(event => ({
       ...event,
       start: new Date(event.eventDate),
       end: new Date(new Date(event.eventDate).getTime() + (event.duration ? event.duration * 60000 : 3600000)),
       title: event.title,
     }));
-  }, [events, nodeEvents, centerEvents, filter]);
+  }, [events]);
   
   // Manejadores de eventos del calendario
   const handleSelectEvent = useCallback((event: any) => {
@@ -398,32 +391,7 @@ export function EventCalendar() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <CardTitle className="text-lg font-heading">Calendario de Eventos</CardTitle>
           
-          {/* Filtros para eventos */}
-          <Tabs 
-            value={filter} 
-            onValueChange={setFilter}
-            className="w-full md:w-auto"
-          >
-            <TabsList className="grid grid-cols-2 md:flex md:grid-cols-none w-full">
-              <TabsTrigger value="all">Todos</TabsTrigger>
-              <TabsTrigger value="node" className="flex items-center">
-                <span className="h-2 w-2 rounded-full mr-1 bg-amber-500"></span>
-                NODO
-              </TabsTrigger>
-              {!isLoadingCenters && citCenters?.map(center => (
-                <TabsTrigger 
-                  key={center.id} 
-                  value={`cit-${center.id}`}
-                  className="flex items-center"
-                >
-                  <span 
-                    className={`h-2 w-2 rounded-full mr-1 ${center.id === 1 ? 'bg-indigo-500' : 'bg-emerald-500'}`}
-                  ></span>
-                  {center.name.replace("CIT ", "")}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
+          {/* Se eliminó el filtro por Centro CIT según lo solicitado */}
         </div>
       </CardHeader>
       <CardContent>

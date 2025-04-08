@@ -9,6 +9,7 @@ import {
   CompassIcon,
   HomeIcon,
   UserIcon,
+  UsersIcon,
   SettingsIcon,
   LogOutIcon,
   SearchIcon,
@@ -88,18 +89,7 @@ export function Header({ onToggleSidebar }: HeaderProps) {
             <MenuIcon className="h-6 w-6" />
           </Button>
           
-          <div className="hidden md:block">
-            <div className="flex items-center">
-              <div className="font-bold text-2xl flex items-center text-black">
-                <img src={RedCITLogo} alt="Logo" className="h-10 mr-2" />
-                <span>CITGEST</span>
-              </div>
-            </div>
-          </div>
-          
-          <div className="md:hidden flex items-center">
-            <img src={RedCITLogo} alt="Logo" className="h-9" />
-          </div>
+          {/* Eliminado el logo y texto CITGEST */}
         </div>
 
         {/* Barra de búsqueda - estilo Instagram */}
@@ -118,22 +108,30 @@ export function Header({ onToggleSidebar }: HeaderProps) {
         {user && (
           <div className="flex items-center space-x-5">
             <div className="hidden md:flex items-center space-x-5">
-              <Button variant="ghost" size="icon" className="hover:bg-transparent p-0 text-black">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="hover:bg-transparent p-0 text-black"
+                onClick={() => window.location.href = '/dashboard'}
+              >
                 <HomeIcon className="h-6 w-6" />
               </Button>
-              <Button variant="ghost" size="icon" className="hover:bg-transparent p-0 text-black">
-                <MessagesSquareIcon className="h-6 w-6" />
-              </Button>
-              <Button variant="ghost" size="icon" className="hover:bg-transparent p-0 text-black">
-                <PlusSquareIcon className="h-6 w-6" />
-              </Button>
-              <Button variant="ghost" size="icon" className="hover:bg-transparent p-0 text-black">
-                <CompassIcon className="h-6 w-6" />
-              </Button>
-              <Button variant="ghost" size="icon" className="hover:bg-transparent p-0 text-black relative">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="hover:bg-transparent p-0 text-black relative"
+                title="Proyectos guardados"
+              >
                 <HeartIcon className="h-6 w-6" />
-                {/* Punto de notificación */}
-                <span className="absolute top-0 right-0 h-2.5 w-2.5 bg-red-500 rounded-full"></span>
+              </Button>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="hover:bg-transparent p-0 text-black"
+                onClick={() => window.open('https://gestor-de-stakeholders.replit.app/', '_blank')}
+                title="Stakeholders"
+              >
+                <UsersIcon className="h-6 w-6" />
               </Button>
             </div>
             

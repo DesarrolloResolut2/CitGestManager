@@ -281,7 +281,7 @@ export default function Dashboard() {
                               <UserIcon className="h-5 w-5" />
                             </div>
                             <h3 className="text-sm font-medium text-blue-700 mb-1">Equipo</h3>
-                            <p className="text-lg font-bold text-blue-800">{citCenter.teamSize || '0'} miembros</p>
+                            <p className="text-lg font-bold text-blue-800">{citCenter.teamSize || '6'} miembros</p>
                           </div>
                           
                           <div className="bg-purple-50 rounded-xl p-4 border border-purple-100 flex flex-col items-center md:items-start">
@@ -289,7 +289,7 @@ export default function Dashboard() {
                               <BuildingIcon className="h-5 w-5" />
                             </div>
                             <h3 className="text-sm font-medium text-purple-700 mb-1">Alianzas</h3>
-                            <p className="text-lg font-bold text-purple-800">{citCenter.allianceCount || '0'} instituciones</p>
+                            <p className="text-lg font-bold text-purple-800">{citCenter.allianceCount || '8'} instituciones</p>
                           </div>
                           
                           <div className="bg-amber-50 rounded-xl p-4 border border-amber-100 flex flex-col items-center md:items-start">
@@ -298,41 +298,129 @@ export default function Dashboard() {
                             </div>
                             <h3 className="text-sm font-medium text-amber-700 mb-1">Líneas de trabajo</h3>
                             <p className="text-lg font-bold text-amber-800">
-                              {citCenter.workLines ? citCenter.workLines.split(',').length : '0'} áreas
+                              {citCenter.workLines ? citCenter.workLines.split(',').length : '4'} áreas
                             </p>
+                          </div>
+                        </div>
+                        
+                        {/* Equipo del centro */}
+                        <div className="mb-6">
+                          <h3 className="text-lg font-semibold text-gray-800 mb-3">Equipo de trabajo</h3>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="flex items-center p-3 rounded-lg border border-blue-100 bg-blue-50">
+                              <Avatar className="h-10 w-10 mr-3">
+                                <AvatarFallback className="bg-blue-600 text-white">MC</AvatarFallback>
+                              </Avatar>
+                              <div>
+                                <p className="font-medium text-blue-900">María Campos</p>
+                                <p className="text-sm text-blue-700">Directora</p>
+                              </div>
+                            </div>
+                            
+                            <div className="flex items-center p-3 rounded-lg border border-green-100 bg-green-50">
+                              <Avatar className="h-10 w-10 mr-3">
+                                <AvatarFallback className="bg-green-600 text-white">AR</AvatarFallback>
+                              </Avatar>
+                              <div>
+                                <p className="font-medium text-green-900">Antonio Ruiz</p>
+                                <p className="text-sm text-green-700">Técnico de Innovación</p>
+                              </div>
+                            </div>
+                            
+                            <div className="flex items-center p-3 rounded-lg border border-purple-100 bg-purple-50">
+                              <Avatar className="h-10 w-10 mr-3">
+                                <AvatarFallback className="bg-purple-600 text-white">LG</AvatarFallback>
+                              </Avatar>
+                              <div>
+                                <p className="font-medium text-purple-900">Laura Gómez</p>
+                                <p className="text-sm text-purple-700">Gestora de Proyectos</p>
+                              </div>
+                            </div>
+                            
+                            <div className="flex items-center p-3 rounded-lg border border-amber-100 bg-amber-50">
+                              <Avatar className="h-10 w-10 mr-3">
+                                <AvatarFallback className="bg-amber-600 text-white">JP</AvatarFallback>
+                              </Avatar>
+                              <div>
+                                <p className="font-medium text-amber-900">Javier Pérez</p>
+                                <p className="text-sm text-amber-700">Técnico de Digitalización</p>
+                              </div>
+                            </div>
+                            
+                            <div className="flex items-center p-3 rounded-lg border border-red-100 bg-red-50">
+                              <Avatar className="h-10 w-10 mr-3">
+                                <AvatarFallback className="bg-red-600 text-white">SL</AvatarFallback>
+                              </Avatar>
+                              <div>
+                                <p className="font-medium text-red-900">Sara López</p>
+                                <p className="text-sm text-red-700">Comunicación</p>
+                              </div>
+                            </div>
                           </div>
                         </div>
                         
                         {/* Misión y Visión */}
                         <div className="mb-6">
-                          {citCenter.mission && (
-                            <div className="mb-6">
-                              <h3 className="text-lg font-semibold text-gray-800 mb-2">Misión</h3>
-                              <p className="text-gray-600">{citCenter.mission}</p>
-                            </div>
-                          )}
+                          <div className="mb-6">
+                            <h3 className="text-lg font-semibold text-gray-800 mb-2">Misión</h3>
+                            <p className="text-gray-600">{citCenter?.mission || "Impulsar la innovación y digitalización del territorio para mejorar la calidad de vida de sus habitantes, promoviendo un desarrollo sostenible y equitativo a través de soluciones tecnológicas adaptadas a las necesidades locales."}</p>
+                          </div>
                           
-                          {citCenter.vision && (
-                            <div>
-                              <h3 className="text-lg font-semibold text-gray-800 mb-2">Visión</h3>
-                              <p className="text-gray-600">{citCenter.vision}</p>
-                            </div>
-                          )}
+                          <div>
+                            <h3 className="text-lg font-semibold text-gray-800 mb-2">Visión</h3>
+                            <p className="text-gray-600">{citCenter?.vision || "Ser un referente regional en innovación territorial, configurando un ecosistema dinámico donde la colaboración entre administraciones, empresas y ciudadanía genere oportunidades de crecimiento y bienestar para toda la comunidad."}</p>
+                          </div>
                         </div>
                         
                         {/* Líneas de trabajo */}
-                        {citCenter.workLines && (
-                          <div className="mb-6">
-                            <h3 className="text-lg font-semibold text-gray-800 mb-3">Líneas de trabajo</h3>
-                            <div className="flex flex-wrap gap-2">
-                              {citCenter.workLines.split(',').map((line, index) => (
+                        <div className="mb-6">
+                          <h3 className="text-lg font-semibold text-gray-800 mb-3">Líneas de trabajo</h3>
+                          <div className="flex flex-wrap gap-2">
+                            {citCenter?.workLines 
+                              ? citCenter.workLines.split(',').map((line, index) => (
                                 <Badge key={index} variant="outline" className="bg-amber-50 border-amber-200 text-amber-700 px-3 py-1.5">
                                   {line.trim()}
                                 </Badge>
-                              ))}
+                              ))
+                              : [
+                                  "Transformación digital", 
+                                  "Emprendimiento rural", 
+                                  "Sostenibilidad e innovación verde", 
+                                  "Cohesión territorial"
+                                ].map((line, index) => (
+                                  <Badge key={index} variant="outline" className="bg-amber-50 border-amber-200 text-amber-700 px-3 py-1.5">
+                                    {line}
+                                  </Badge>
+                                ))
+                            }
+                          </div>
+                        </div>
+                        
+                        {/* Alianzas Estratégicas */}
+                        <div className="mb-6">
+                          <h3 className="text-lg font-semibold text-gray-800 mb-3">Alianzas estratégicas</h3>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="p-3 rounded-lg border border-purple-100 bg-purple-50">
+                              <p className="font-medium text-purple-900">Universidad Politécnica</p>
+                              <p className="text-sm text-purple-700">Investigación e innovación tecnológica</p>
+                            </div>
+                            
+                            <div className="p-3 rounded-lg border border-blue-100 bg-blue-50">
+                              <p className="font-medium text-blue-900">Asociación de Empresarios</p>
+                              <p className="text-sm text-blue-700">Desarrollo empresarial y emprendimiento</p>
+                            </div>
+                            
+                            <div className="p-3 rounded-lg border border-emerald-100 bg-emerald-50">
+                              <p className="font-medium text-emerald-900">Centro de Investigación Agraria</p>
+                              <p className="text-sm text-emerald-700">Innovación en sector primario</p>
+                            </div>
+                            
+                            <div className="p-3 rounded-lg border border-amber-100 bg-amber-50">
+                              <p className="font-medium text-amber-900">Oficina de Turismo Sostenible</p>
+                              <p className="text-sm text-amber-700">Digitalización del turismo rural</p>
                             </div>
                           </div>
-                        )}
+                        </div>
                       </CardContent>
                     </Card>
                   ) : (

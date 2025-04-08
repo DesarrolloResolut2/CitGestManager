@@ -79,17 +79,34 @@ export default function Projects() {
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {exemplaryProjects.map(project => (
-                  <Card key={project.id} className="card-shadow overflow-hidden border-t-4 border-t-primary">
-                    <div className="h-32 bg-neutral-100 flex items-center justify-center">
-                      <ImageIcon className="h-12 w-12 text-neutral-300" />
+                  <Card key={project.id} className="overflow-hidden border-t-4 border-t-primary shadow-md hover:shadow-lg transition-shadow">
+                    <div className="h-32 bg-gradient-to-r from-amber-50 to-orange-50 flex items-center justify-center">
+                      <div className="rounded-full p-4 bg-amber-100">
+                        <StarIcon className="h-10 w-10 text-amber-600" />
+                      </div>
                     </div>
                     <CardContent className="p-4">
                       <h3 className="font-medium text-lg truncate">{project.name}</h3>
-                      <p className="text-sm text-neutral-600 line-clamp-2 mb-4">
+                      <p className="text-sm text-gray-600 line-clamp-2 mt-2 mb-4">
                         {project.description}
                       </p>
+                      <div className="flex flex-wrap gap-2 mb-4">
+                        {project.status === "active" && (
+                          <Badge className="bg-emerald-100 text-emerald-700 border-0 font-medium">En progreso</Badge>
+                        )}
+                        {project.isExemplary && (
+                          <Badge className="bg-amber-100 text-amber-700 border-0 font-medium">Proyecto Ejemplar</Badge>
+                        )}
+                      </div>
                       <div className="flex justify-between items-center">
-                        <StatusBadge status={project.status} />
+                        <div className="flex items-center text-xs text-gray-500">
+                          <CalendarIcon className="h-3.5 w-3.5 mr-1.5" />
+                          {new Date(project.startDate).toLocaleDateString('es-ES', {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric'
+                          })}
+                        </div>
                         <Button size="sm" variant="outline" className="gap-1">
                           Ver detalle
                           <ChevronRightIcon className="h-4 w-4" />
@@ -289,60 +306,82 @@ const ProjectCard = ({ project }: { project: Project }) => {
     });
   };
 
+  // Determinar color del fondo basado en el estado del proyecto
+  const getBgColor = () => {
+    switch (project.status) {
+      case 'active':
+        return 'bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-100';
+      case 'completed':
+        return 'bg-gradient-to-r from-emerald-50 to-teal-50 border-emerald-100';
+      case 'pending':
+        return 'bg-gradient-to-r from-amber-50 to-yellow-50 border-amber-100';
+      default:
+        return 'bg-gradient-to-r from-gray-50 to-slate-50 border-gray-100';
+    }
+  };
+
   return (
-    <Card className="card-shadow">
-      <CardContent className="p-4">
-        <div className="flex justify-between items-start mb-3">
+    <Card className={`shadow-md hover:shadow-lg transition-shadow border ${getBgColor()}`}>
+      <CardContent className="p-5">
+        <div className="flex justify-between items-start mb-4">
           <div>
-            <h3 className="font-medium text-lg line-clamp-1">{project.name}</h3>
-            <div className="flex items-center text-sm text-neutral-500 mt-1">
+            <h3 className="font-medium text-lg line-clamp-1 text-gray-800">{project.name}</h3>
+            <div className="flex items-center text-sm text-gray-500 mt-1">
               <CalendarIcon className="h-3.5 w-3.5 mr-1.5" />
               {formatDate(project.startDate)}
               {project.endDate && <> - {formatDate(project.endDate)}</>}
             </div>
           </div>
-          <StatusBadge status={project.status} />
+          <div>
+            {project.status === 'active' && (
+              <Badge className="bg-blue-100 text-blue-700 border-0 font-medium">En progreso</Badge>
+            )}
+            {project.status === 'completed' && (
+              <Badge className="bg-emerald-100 text-emerald-700 border-0 font-medium">Completado</Badge>
+            )}
+            {project.status === 'pending' && (
+              <Badge className="bg-amber-100 text-amber-700 border-0 font-medium">Pendiente</Badge>
+            )}
+          </div>
         </div>
         
-        <p className="text-sm text-neutral-600 line-clamp-2 mb-4">
+        <p className="text-sm text-gray-600 line-clamp-2 mb-4">
           {project.description}
         </p>
         
+        <div className="flex flex-wrap gap-2 mb-4">
+          {project.isExemplary && (
+            <Badge className="bg-amber-100 text-amber-700 border-0">
+              <StarIcon className="h-3.5 w-3.5 mr-1.5" />
+              Proyecto Ejemplar
+            </Badge>
+          )}
+          
+          {project.municipalityId && (
+            <Badge className="bg-purple-100 text-purple-700 border-0">
+              <MapPinIcon className="h-3.5 w-3.5 mr-1.5" />
+              {project.municipalityId}
+            </Badge>
+          )}
+        </div>
+        
         <div className="flex justify-between items-center">
-          <div className="flex items-center gap-4">
-            <div className="flex items-center text-xs text-neutral-600">
-              <UserIcon className="h-3.5 w-3.5 mr-1.5 text-neutral-500" />
-              ID: {project.responsibleId}
-            </div>
-            
-            {project.municipalityId && (
-              <div className="flex items-center text-xs text-neutral-600">
-                <MapPinIcon className="h-3.5 w-3.5 mr-1.5 text-neutral-500" />
-                Municipio: {project.municipalityId}
-              </div>
-            )}
-            
-            {project.isExemplary && (
-              <Badge variant="secondary" className="text-xs">
-                <StarIcon className="h-3 w-3 mr-1 fill-current" />
-                Ejemplar
-              </Badge>
-            )}
+          <div className="flex items-center text-xs text-gray-500">
+            <UserIcon className="h-4 w-4 mr-1.5" />
+            <span>Responsable: ID {project.responsibleId}</span>
           </div>
           
-          <Button size="sm" variant="outline" className="gap-1">
+          <Button size="sm" className="gap-1 bg-white hover:bg-gray-50 text-gray-800 border border-gray-200">
             Ver detalles
             <ChevronRightIcon className="h-4 w-4" />
           </Button>
         </div>
         
         {project.indicators && typeof project.indicators === 'object' && (
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-4 pt-4 border-t border-t-neutral-100">
-            <div className="flex items-center gap-1.5">
-              <BarChart2Icon className="h-4 w-4 text-neutral-500" />
-              <div className="text-xs overflow-hidden">
-                <p className="text-neutral-500 truncate">Indicadores: {Object.keys(project.indicators).length}</p>
-              </div>
+          <div className="flex items-center gap-2 mt-4 pt-4 border-t border-gray-100">
+            <BarChart2Icon className="h-4 w-4 text-blue-500" />
+            <div className="text-xs text-gray-600">
+              <p>Indicadores: {Object.keys(project.indicators).length}</p>
             </div>
           </div>
         )}

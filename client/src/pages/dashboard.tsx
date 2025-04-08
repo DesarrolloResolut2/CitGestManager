@@ -146,7 +146,7 @@ export default function Dashboard() {
           {/* Título y última actualización */}
           <div className="mb-8">
             <h1 className="text-2xl font-bold text-gray-900 mb-2">
-              {isAdmin ? "Panel de Control" : `Inicio - ${citCenter ? citCenter.name : "CIT"}`}
+              {isAdmin ? "Panel de Control" : `Inicio - ${citCenter ? citCenter.name : user?.citCenterId ? "CIT" : "Mi panel"}`}
             </h1>
             <LastUpdate />
           </div>

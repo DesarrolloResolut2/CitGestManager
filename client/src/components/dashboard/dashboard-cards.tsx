@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
+import { useAuth } from "@/hooks/use-auth";
 import { 
   ClipboardCheckIcon, 
   BuildingIcon, 
@@ -63,8 +64,15 @@ const ErrorState = () => (
 
 export function DashboardCards() {
   const [_, navigate] = useLocation();
+  const { user } = useAuth();
   const { data: metrics, isLoading, isError } = useQuery<DashboardMetrics>({
     queryKey: ["/api/dashboard-metrics"],
+  });
+
+  // Consulta para obtener el centro CIT del usuario actual
+  const { data: citCenter } = useQuery<any>({
+    queryKey: ["/api/cit-centers", user?.citCenterId],
+    enabled: !!user?.citCenterId
   });
 
   // Consulta para obtener proyectos activos, en planificación y completados
@@ -175,7 +183,9 @@ export function DashboardCards() {
       linkTo: "/cit-actions", // Enlace a la sección de acciones CIT
     },
     {
-      title: "Centros CIT",
+      title: user?.citCenterId && citCenter ? 
+        `CIT ${citCenter.name}` : // Nombre del CIT para usuarios con CIT asignado
+        "Centros CIT", // Título genérico para admin o usuarios sin CIT asignado
       value: metrics.citCentersCount, // Centros de Innovación Territorial
       icon: <BuildingIcon className="h-8 w-8" />,
       colors: {
@@ -185,7 +195,9 @@ export function DashboardCards() {
         accentColor: "bg-emerald-400"
       },
       trend: { 
-        text: "Red de Centros de Innovación Territorial" 
+        text: user?.citCenterId && citCenter ? 
+          "Centro de Innovación asignado" : // Descripción para usuarios con CIT asignado 
+          "Red de Centros de Innovación Territorial" // Descripción genérica
       },
       linkTo: "/governance", // Enlace a la sección de gobernanza/centros
     },

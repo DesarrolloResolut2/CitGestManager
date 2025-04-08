@@ -65,17 +65,6 @@ export function DashboardCards() {
   const { data: metrics, isLoading, isError } = useQuery<DashboardMetrics>({
     queryKey: ["/api/dashboard-metrics"],
   });
-  
-  // Consulta para obtener todos los proyectos
-  const { data: projects } = useQuery<any[]>({
-    queryKey: ["/api/projects"],
-  });
-  
-  // Consulta para obtener acciones CIT
-  const { data: citActions } = useQuery<any[]>({
-    queryKey: ["/api/cit-actions"],
-  });
-  
   const [_, navigate] = useLocation();
 
   if (isLoading) {
@@ -91,19 +80,24 @@ export function DashboardCards() {
   if (isError || !metrics) {
     return <ErrorState />;
   }
+
+  // Consulta para obtener proyectos activos, en planificación y completados
+  const { data: projectsActivos } = useQuery<any[]>({
+    queryKey: ["/api/projects", { status: "activo" }],
+  });
   
-  // Filtrar proyectos por estado
-  const projectsActivos = projects?.filter(
-    project => project.status === "activo" || project.status === "en_curso"
-  ) || [];
+  const { data: projectsPlanificacion } = useQuery<any[]>({
+    queryKey: ["/api/projects", { status: "planificación" }],
+  });
   
-  const projectsPlanificacion = projects?.filter(
-    project => project.status === "planificación" || project.status === "planificado"
-  ) || [];
+  const { data: projectsCompletados } = useQuery<any[]>({
+    queryKey: ["/api/projects", { status: "completado" }],
+  });
   
-  const projectsCompletados = projects?.filter(
-    project => project.status === "completado" || project.status === "finalizado"
-  ) || [];
+  // Consulta para obtener acciones CIT
+  const { data: citActions } = useQuery<any[]>({
+    queryKey: ["/api/cit-actions"],
+  });
 
   // Calculamos el total de proyectos
   const totalProyectos = (projectsActivos?.length || 0) + 
